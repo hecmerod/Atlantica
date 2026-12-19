@@ -29,8 +29,7 @@ public static class InstantiateBatallion
                     continue;
                 }
 
-                Vector3 position = GridHelper.GetCellPosition(grid, row, column, isEnemy);
-                position.y += 0.04f;
+                Vector3 position = GridHelper.GetStandPosition(grid, row, column, isEnemy);
                 Quaternion rotation = Quaternion.Euler(0f, isEnemy ? 180f : 0f, 0f);
                 CharacterController instance = Object.Instantiate(prefab, position, rotation, root);
                 instance.Setup(character, row, column, isEnemy);

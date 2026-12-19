@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 829578063152216102}
   - component: {fileID: 5785150796420727361}
   - component: {fileID: 7263974579146565546}
+  - component: {fileID: 6219888236140597399}
   m_Layer: 0
   m_Name: Warrior
   m_TagString: Untagged
@@ -136,6 +137,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6df822866a2b8454aaf3c5eb70a9a706, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AllyController
+  body: {fileID: 6235502010171232080}
+  attackClip: {fileID: 7400000, guid: 5524b60b879d24f29bb654823d1be9b8, type: 2}
+  moveClip: {fileID: 7400000, guid: d968b2cf4d95f413bb7f6da7e31eac96, type: 2}
 --- !u!136 &7263974579146565546
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -159,3 +163,19 @@ CapsuleCollider:
   m_Height: 1.7
   m_Direction: 1
   m_Center: {x: 0, y: 0.85, z: 0}
+--- !u!111 &6219888236140597399
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6285931039523383989}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Animation: {fileID: 0}
+  m_Animations: []
+  m_WrapMode: 1
+  m_PlayAutomatically: 0
+  m_AnimatePhysics: 0
+  m_UpdateMode: 0
+  m_CullingType: 0

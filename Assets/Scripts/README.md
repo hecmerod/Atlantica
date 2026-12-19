@@ -14,7 +14,7 @@ Assets/Scripts/
   Character/    runtime characters, actions, prefabs, ScriptableObjects
   Grid/         cells, occupancy queries, attack cells, cell views
   HUD/          selection HUD and timeline
-  Turn/         intents, enemy brain, fight resolution
+  Turn/         intents, enemy brain, fight resolution, fight animation
 ```
 
 Role folders:
@@ -77,7 +77,9 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `IntentComparison` sorts by speed, then allies before enemies, then order.
 
-`GridHelper` converts row/column to world position.
+`GridHelper` converts row/column to world position. `GetStandPosition` is the stand height used by spawn, Place, and move travel.
+
+`MoveTravelHelper.TryGetTravel` returns the actor stand positions and the living destination occupant for a move.
 
 `FindPrefab` and `BatallionHelpers` look up by id or cell.
 
@@ -122,7 +124,10 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `BattleStart` | `BattleInstantiator` | battle finished spawning |
 | `TurnBegin` | `FightController` | next planning turn |
 | `FightBegin` | `FightController` | resolution started |
-| `IntentResolve` | `FightController` | intent about to execute |
+| `FightPresent` | `FightController` | presentation scheduling started |
+| `IntentPlay` | `AnimationController` | intent being presented |
+| `IntentResolve` | `AnimationController` | intent about to execute |
+| `PresentationEnd` | `AnimationController` | presentation scheduling finished |
 | `FightEnd` | `FightController` | resolution finished |
 
 ### State events
@@ -133,7 +138,7 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `CellSelection` | `HudController` | `GridCellController` |
 | `AttackTargets` | `HudController` | grid cells, `FightController` |
 | `MoveTargets` | `HudController` | grid cells, `FightController` |
-| `IntentPreview` | `TimelineController`, `FightController` | grid cells |
+| `IntentPreview` | `TimelineController`, `FightController`, `AnimationController` | grid cells |
 | `FightController.Changed` | `FightController` | timeline, fight button |
 
 `CellClick.Consume()` and `CharacterClick.Consume()` mark a click as handled after an attack target or a move destination is assigned, so HUD selection stays on the ally and `CellSelection` can clear.
@@ -167,9 +172,19 @@ Only controllers subscribe.
 - `BattleStart` / `TurnBegin`: build intents
 - `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent; if move targeting is active and the cell is a legal ally destination, store the ally move intent
 - `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent; if move targeting is active and the character is a legal ally, store the ally move intent
-- `FightClick`: start resolution when every intent is ready
+- `FightClick`: start resolution when every intent is ready. Set resolving/`IsFighting`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
 - `IntentResolve`: execute the intent against the living occupant of the planned attack cell on the opposing grid, miss if that cell is empty, refresh views after a successful move, and clear dead units
-- after resolution: raise `FightEnd`, then `TurnBegin` if both sides still have living units
+- `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, then `TurnBegin` if both sides still have living units
+
+`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays prefab attack clips and interpolates the prefab root for move travel.
+
+- `FightPresent`: copy the current intents and schedule presentation
+- start each living intent 0.4s after the previous start so unrelated presentations can overlap. An intent starts only when no still-executing intent targets that actor
+- skip a dead or null actor with no `IntentPlay` or `IntentResolve`
+- on start: show `IntentPreview`, raise `IntentPlay`, play the actor prefab attack clip when it exists, otherwise wait 0.4s. A Move interpolates the actor root from the origin cell to the destination cell over 0.4s. A swap starts the living partner traveling destination to origin in the same window
+- when presentation ends: `ResetBodyPose` if an attack clip played; finish actor and partner move travel when those views exist
+- raise `IntentResolve` after that presentation and after every earlier intent has resolved or been skipped
+- after every intent has resolved or been skipped: raise `PresentationEnd`
 
 `GridCellController`
 
@@ -189,6 +204,7 @@ Only controllers subscribe.
 - pointer enter/exit raises `TimelineHover`
 - pointer click raises `TimelineClick`
 - `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
+- `IntentPlay`: fade the matching slot after that intent’s presentation starts; `Show` restores full opacity
 
 `SkillClick` is raised even while that action is still a stub.
 
@@ -198,7 +214,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
-5. Fight starts when every intent has an action. Resolution raises `FightBegin`, previews each intent, raises `IntentResolve`, then `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
+5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. `IntentResolve` runs after that presentation and in speed order. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
 ## How to implement new work
@@ -227,6 +243,7 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(isEnemy), row, column)` 
 2. Add it to a `BatallionSO` with row and column.
 3. Map the same `CharacterSO` to a prefab on `BattleInstantiator`.
 4. Keep runtime identity on `Character.Id`.
+5. Assign attack and move clips on the prefab. `CharacterController` plays the prefab attack clip on Body. The prefab move clip stays authored and unused by fight presentation. Move travel interpolates the prefab root from the origin cell to the destination cell.
 
 ### New controller reaction
 
@@ -236,7 +253,7 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `FightController`
+- Views: `GridCellController`, `HudController`, `FightController`, `AnimationController`
 - Events: noun for the input or state, `Changed` or `Raised`
 - Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
 

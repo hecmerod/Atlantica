@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 1719183739198736188}
   - component: {fileID: 4183728508645775325}
   - component: {fileID: 818667293232145117}
+  - component: {fileID: 7335762837503331100}
   m_Layer: 0
   m_Name: Lancer
   m_TagString: Untagged
@@ -136,6 +137,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6df822866a2b8454aaf3c5eb70a9a706, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AllyController
+  body: {fileID: 568321001173701806}
+  attackClip: {fileID: 7400000, guid: 63999e53635164b8083a59ce67289f15, type: 2}
+  moveClip: {fileID: 7400000, guid: 33d1b73be99304b58a27d7e236e7cc14, type: 2}
 --- !u!136 &818667293232145117
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -159,3 +163,19 @@ CapsuleCollider:
   m_Height: 2.1
   m_Direction: 1
   m_Center: {x: 0, y: 1.05, z: 0}
+--- !u!111 &7335762837503331100
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5386237731715694813}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Animation: {fileID: 0}
+  m_Animations: []
+  m_WrapMode: 1
+  m_PlayAutomatically: 0
+  m_AnimatePhysics: 0
+  m_UpdateMode: 0
+  m_CullingType: 0

@@ -3543,6 +3543,7 @@ GameObject:
   - component: {fileID: 982897212}
   - component: {fileID: 982897217}
   - component: {fileID: 982897218}
+  - component: {fileID: 982897219}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -3700,6 +3701,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FightController
   fightButton: {fileID: 304297686}
+--- !u!114 &982897219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982897211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3087a2cc0b1c4324a362ce3f0559f4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationController
 --- !u!1 &991734751
 GameObject:
   m_ObjectHideFlags: 0

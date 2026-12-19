@@ -19,6 +19,13 @@ public static class GridHelper
         return new Vector3(x, y, z);
     }
 
+    public static Vector3 GetStandPosition(Grid grid, int row, int column, bool isEnemy)
+    {
+        Vector3 position = GetCellPosition(grid, row, column, isEnemy);
+        position.y += 0.04f;
+        return position;
+    }
+
     public static float GetTerrainHeight(float x, float z)
     {
         Terrain terrain = Terrain.activeTerrain;

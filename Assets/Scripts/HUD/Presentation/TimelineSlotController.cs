@@ -8,6 +8,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     static readonly Color EnemyColor = new Color(0.72f, 0.22f, 0.22f, 0.95f);
     static readonly Color CreatedColor = new Color(0.22f, 0.62f, 0.32f, 0.95f);
     static readonly Color PendingColor = new Color(0.45f, 0.45f, 0.45f, 0.95f);
+    const float PlayedAlpha = 0.45f;
 
     [SerializeField] Image background;
     [SerializeField] Text slotName;
@@ -16,6 +17,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     Intent intent;
     bool hovered;
     bool createdClicked;
+    bool played;
 
     void Awake()
     {
@@ -25,6 +27,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     void OnEnable()
     {
         CharacterSelection.Changed += OnSelectionChanged;
+        IntentPlay.Raised += OnIntentPlay;
         RefreshColor();
     }
 
@@ -39,6 +42,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         }
 
         this.intent = intent;
+        played = false;
         gameObject.SetActive(true);
         RefreshColor();
 
@@ -56,6 +60,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     public void Hide()
     {
         intent = null;
+        played = false;
         createdClicked = false;
         if (hovered)
         {
@@ -107,6 +112,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     void OnDisable()
     {
         CharacterSelection.Changed -= OnSelectionChanged;
+        IntentPlay.Raised -= OnIntentPlay;
 
         if (!hovered)
         {
@@ -122,6 +128,15 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         RefreshColor();
     }
 
+    void OnIntentPlay(Intent playedIntent)
+    {
+        if (intent != null && playedIntent == intent)
+        {
+            played = true;
+            RefreshColor();
+        }
+    }
+
     void RefreshColor()
     {
         if (background == null || intent == null)
@@ -130,31 +145,56 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         }
 
         background.color = SlotColor();
+
+        float textAlpha = played ? PlayedAlpha : 1f;
+        if (slotName != null)
+        {
+            Color nameColor = slotName.color;
+            nameColor.a = textAlpha;
+            slotName.color = nameColor;
+        }
+
+        if (action != null)
+        {
+            Color actionColor = action.color;
+            actionColor.a = textAlpha;
+            action.color = actionColor;
+        }
     }
 
     Color SlotColor()
     {
+        Color color;
         if (intent.IsEnemy)
         {
-            return EnemyColor;
+            color = EnemyColor;
         }
-
-        if (intent.Action != IntentAction.Pending)
+        else if (intent.Action != IntentAction.Pending)
         {
             if (createdClicked && CharacterSelection.Current == intent.Actor)
             {
-                return AllyColor;
+                color = AllyColor;
             }
-
-            return CreatedColor;
+            else
+            {
+                color = CreatedColor;
+            }
         }
-
-        if (CharacterSelection.Current == intent.Actor)
+        else if (CharacterSelection.Current == intent.Actor)
         {
-            return AllyColor;
+            color = AllyColor;
+        }
+        else
+        {
+            color = PendingColor;
         }
 
-        return PendingColor;
+        if (played)
+        {
+            color.a = PlayedAlpha;
+        }
+
+        return color;
     }
 
     void Bind()

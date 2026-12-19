@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 643291418823121748}
   - component: {fileID: 8743034766987264374}
   - component: {fileID: 8442867781925925182}
+  - component: {fileID: 6478066822416625660}
   m_Layer: 0
   m_Name: Grunt
   m_TagString: Untagged
@@ -136,6 +137,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 629e200abf4b5417c9e8cb1d086e96a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  body: {fileID: 8105622126494546472}
+  attackClip: {fileID: 7400000, guid: 3b8b5c7b4e36349d6835a24c91516160, type: 2}
+  moveClip: {fileID: 7400000, guid: c2355a24c0e0549e3bd1e263550a1da1, type: 2}
 --- !u!136 &8442867781925925182
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -159,3 +163,19 @@ CapsuleCollider:
   m_Height: 1.4
   m_Direction: 1
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!111 &6478066822416625660
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3560741793966247470}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Animation: {fileID: 0}
+  m_Animations: []
+  m_WrapMode: 1
+  m_PlayAutomatically: 0
+  m_AnimatePhysics: 0
+  m_UpdateMode: 0
+  m_CullingType: 0

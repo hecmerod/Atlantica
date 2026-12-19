@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -8,8 +7,6 @@ using UnityEngine.UI;
 [NoAutoStaticsCleanup]
 public partial class FightController : MonoBehaviour
 {
-    const float StepDelay = 0.55f;
-
     static readonly List<Intent> intents = new List<Intent>();
 
     [SerializeField] Button fightButton;
@@ -59,6 +56,7 @@ public partial class FightController : MonoBehaviour
         CharacterClick.Raised += OnCharacterClick;
         FightClick.Raised += OnFight;
         IntentResolve.Raised += OnIntentResolve;
+        PresentationEnd.Raised += OnPresentationEnd;
         Refresh();
     }
 
@@ -71,6 +69,7 @@ public partial class FightController : MonoBehaviour
         CharacterClick.Raised -= OnCharacterClick;
         FightClick.Raised -= OnFight;
         IntentResolve.Raised -= OnIntentResolve;
+        PresentationEnd.Raised -= OnPresentationEnd;
     }
 
     public static void Begin()
@@ -232,31 +231,20 @@ public partial class FightController : MonoBehaviour
             return;
         }
 
-        StartCoroutine(Resolve());
-    }
-
-    IEnumerator Resolve()
-    {
         resolving = true;
         IsFighting = true;
         Changed?.Invoke(intents);
         Refresh();
         FightBegin.Raise();
         IntentPreview.Clear();
+        FightPresent.Raise();
+    }
 
-        List<Intent> order = new List<Intent>(intents);
-        foreach (Intent intent in order)
+    void OnPresentationEnd()
+    {
+        if (!resolving)
         {
-            if (intent?.Actor == null || !intent.Actor.IsAlive)
-            {
-                continue;
-            }
-
-            IntentPreview.Show(intent);
-            yield return new WaitForSeconds(StepDelay);
-
-            IntentResolve.Raise(intent);
-            yield return new WaitForSeconds(StepDelay);
+            return;
         }
 
         IntentPreview.Clear();
@@ -319,10 +307,7 @@ public partial class FightController : MonoBehaviour
         }
 
         intent.Actor.Attack.Execute(occupant);
-        if (occupant.Life.Current < 0)
-        {
-            occupant.Life.Current = 0;
-        }
+
     }
 
     static void RefreshViews(bool isEnemy, Grid grid, Character[,] occupants)
@@ -350,8 +335,7 @@ public partial class FightController : MonoBehaviour
                         continue;
                     }
 
-                    Vector3 position = GridHelper.GetCellPosition(grid, row, column, isEnemy);
-                    position.y += 0.04f;
+                    Vector3 position = GridHelper.GetStandPosition(grid, row, column, isEnemy);
                     view.Place(row, column, position);
                     break;
                 }
