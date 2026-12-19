@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class GridCellController : MonoBehaviour
+{
+    static readonly Color HoverColor = Color.white;
+    static readonly Color AttackColor = Color.red;
+    static readonly Color ActorColor = Color.yellow;
+
+    [SerializeField] GameObject border;
+
+    LineRenderer line;
+    bool hovered;
+    bool attackable;
+    bool previewActor;
+    bool previewTarget;
+
+    public GridCell Cell { get; private set; }
+    public bool IsEnemy { get; private set; }
+
+    void Awake()
+    {
+        if (border != null)
+        {
+            line = border.GetComponent<LineRenderer>();
+        }
+    }
+
+    void OnEnable()
+    {
+        CellHover.Changed += OnCellHoverChanged;
+        AttackTargets.Changed += OnAttackTargetsChanged;
+        IntentPreview.Changed += OnIntentPreviewChanged;
+    }
+
+    void OnDisable()
+    {
+        CellHover.Changed -= OnCellHoverChanged;
+        AttackTargets.Changed -= OnAttackTargetsChanged;
+        IntentPreview.Changed -= OnIntentPreviewChanged;
+    }
+
+    public void Setup(GridCell cell, bool isEnemy)
+    {
+        Cell = cell;
+        IsEnemy = isEnemy;
+        hovered = false;
+        attackable = false;
+        previewActor = false;
+        previewTarget = false;
+        name = $"{(isEnemy ? "Enemy" : "Ally")}Cell_{cell.Row}_{cell.Column}";
+        RefreshBorder();
+    }
+
+    void OnCellHoverChanged(GridCellController cell)
+    {
+        hovered = cell == this;
+        RefreshBorder();
+    }
+
+    void OnAttackTargetsChanged(IReadOnlyList<GridCell> cells)
+    {
+        attackable = CanBeAttacked(cells);
+        RefreshBorder();
+    }
+
+    void OnIntentPreviewChanged(Intent intent)
+    {
+        previewActor = IsActorCell(intent);
+        previewTarget = IsTargetCell(intent);
+        RefreshBorder();
+    }
+
+    bool IsActorCell(Intent intent)
+    {
+        GridCell actorCell = intent == null ? null : OccupiedByHelper.FindCell(BattleSession.Occupants(intent.IsEnemy), intent.Actor);
+        return intent != null
+            && Cell != null
+            && intent.IsEnemy == IsEnemy
+            && actorCell != null
+            && actorCell.Row == Cell.Row
+            && actorCell.Column == Cell.Column;
+    }
+
+    bool IsTargetCell(Intent intent)
+    {
+        GridCell targetCell = intent?.Target == null
+            ? null
+            : OccupiedByHelper.FindCell(BattleSession.Occupants(!intent.IsEnemy), intent.Target);
+        return intent != null
+            && Cell != null
+            && intent.Target != null
+            && intent.IsEnemy != IsEnemy
+            && targetCell != null
+            && targetCell.Row == Cell.Row
+            && targetCell.Column == Cell.Column;
+    }
+
+    bool CanBeAttacked(IReadOnlyList<GridCell> cells)
+    {
+        if (!IsEnemy || Cell == null || cells == null)
+        {
+            return false;
+        }
+
+        foreach (GridCell cell in cells)
+        {
+            if (cell.Row == Cell.Row && cell.Column == Cell.Column)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    void RefreshBorder()
+    {
+        if (previewActor)
+        {
+            SetBorderColor(ActorColor);
+            SetBorderVisible(true);
+            return;
+        }
+
+        if (previewTarget || attackable)
+        {
+            SetBorderColor(AttackColor);
+            SetBorderVisible(true);
+            return;
+        }
+
+        SetBorderColor(HoverColor);
+        SetBorderVisible(hovered);
+    }
+
+    void SetBorderVisible(bool visible)
+    {
+        if (border != null)
+        {
+            border.SetActive(visible);
+        }
+    }
+
+    void SetBorderColor(Color color)
+    {
+        if (line == null)
+        {
+            return;
+        }
+
+        line.startColor = color;
+        line.endColor = color;
+    }
+}

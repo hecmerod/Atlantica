@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "dotnet.defaultSolution": "Atlantica.sln",
+    "dotnet.preferCSharpExtension": true,
+    "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution",
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution"
+  },
+  "extensions": {
+    "recommendations": [
+      "anysphere.csharp",
+      "ms-dotnettools.vscode-dotnet-runtime"
+    ]
+  }
+}

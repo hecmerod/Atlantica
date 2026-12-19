@@ -1,0 +1,227 @@
+# Atlantica scripts
+
+This folder is the battle architecture. New work follows the same layers, ownership, and event flow already used here.
+
+## Layout
+
+Each domain lives in its own folder. Inside a domain, split by role:
+
+```
+Assets/Scripts/
+  Battle/       session, starter, spawn, events
+  Batallion/    battalion runtime and ScriptableObjects
+  Camera/       hover and click input
+  Character/    runtime characters, actions, prefabs, ScriptableObjects
+  Grid/         cells, occupancy queries, attack cells, cell views
+  HUD/          selection HUD and timeline
+  Turn/         intents, enemy brain, fight resolution
+```
+
+Role folders:
+
+- `Core/` runtime data and pure logic
+- `Core/Helpers/` static helpers that receive their arguments
+- `Presentation/` MonoBehaviours, views, input, spawn
+- `Presentation/Events/` static event classes
+- `SO/` ScriptableObject authoring data
+
+Put a new type in the domain it belongs to, then in the role folder that matches what it does.
+
+## Layers
+
+**ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
+
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Attack`, `Move`, `Skill`, `Batallion`, `Grid`, `GridCell`, `Intent`, `BattleSession`, `Brain`, `AttackResolver`.
+
+**Presentation** holds Unity objects: controllers, views, input, instantiation, and events.
+
+`CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy`. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
+
+## Session ownership
+
+`BattleSession` owns the current battle:
+
+- `Allies` / `Enemies`
+- `AllyGrid` / `EnemyGrid`
+- `AllyOccupants` / `EnemyOccupants`
+
+`BattleSession.Set` creates the grids, builds runtime battalions, allocates occupancy, and fills each cell from the ScriptableObject members.
+
+`BattleSession.Occupants(isEnemy)` returns the matching occupancy array.
+
+Occupancy is `Character[,]`. Row `0` is the front row. The ally grid is 3x3. The enemy grid size comes from `BattleSession.Set`.
+
+Write occupancy on `BattleSession` or on the array the caller already holds. Clear a dead unit with `occupants[row, column] = null`.
+
+## Helpers
+
+Helpers are static methods. The caller passes every value the helper needs.
+
+`OccupiedByHelper` reads an occupancy array:
+
+- `Get(occupants, row, column)`
+- `IsOccupied(occupants, row, column)`
+- `FindCell(occupants, character)`
+
+`AttackResolver.CellsToAttack(attack, characters)` returns legal target cells on the occupancy array it receives.
+
+- Ranged: every living occupant
+- Melee: every living occupant with no living unit in front of it in the same column
+
+`Brain.Decide` builds an enemy intent from attack cells and occupancy.
+
+`IntentComparison` sorts by speed, then allies before enemies, then order.
+
+`GridHelper` converts row/column to world position.
+
+`FindPrefab` and `BatallionHelpers` look up by id or cell.
+
+Helpers:
+
+- take the arrays and objects they need as parameters
+- return values
+- stay free of event subscriptions
+- stay free of HUD, fight, and selection calls
+
+Controllers and session code read `BattleSession`, then pass those values into helpers.
+
+## Events
+
+Every player input and every game-flow step is a static event class under `Battle/Presentation/Events/`.
+
+Shape:
+
+- current payload when the event has state
+- `Changed` for state that stays until the next set/clear
+- `Raised` for a click or a one-shot flow step
+- `Set` / `Clear` / `Raise` as the write API
+- `[NoAutoStaticsCleanup]`
+- `public static partial class`
+
+The project has its own `Action` class. A parameterless event uses `event System.Action`. A typed event uses `Action<T>`.
+
+### Input and flow events
+
+| Event | Raised by | Payload |
+| --- | --- | --- |
+| `CellHover` | `HoverController` | hovered `GridCellController` |
+| `CellClick` | `ClickController` | clicked `GridCellController` |
+| `WorldClick` | `ClickController` | click that hit no cell |
+| `AttackClick` | Attack button | none |
+| `SkillClick` | Skill button | none |
+| `MoveClick` | Move button | none |
+| `FightClick` | Fight button | none |
+| `TimelineHover` | `TimelineSlotController` | hovered `Intent` |
+| `BattleStart` | `BattleInstantiator` | battle finished spawning |
+| `TurnBegin` | `FightController` | next planning turn |
+| `FightBegin` | `FightController` | resolution started |
+| `IntentResolve` | `FightController` | intent about to execute |
+| `FightEnd` | `FightController` | resolution finished |
+
+### State events
+
+| Event | Written by | Readers |
+| --- | --- | --- |
+| `CharacterSelection` | `HudController` | timeline slots |
+| `AttackTargets` | `HudController` | grid cells, `FightController` |
+| `IntentPreview` | `TimelineController`, `FightController` | grid cells |
+| `FightController.Changed` | `FightController` | timeline, fight button |
+
+`CellClick.Consume()` marks a click as handled after an attack target is assigned, so HUD selection stays on the ally.
+
+## Who raises, who listens
+
+Input sources only raise events.
+
+- `HoverController` sets or clears `CellHover`
+- `ClickController` raises `CellClick` or `WorldClick`
+- HUD buttons raise `AttackClick`, `SkillClick`, `MoveClick`
+- Fight button raises `FightClick`
+- Timeline slots raise `TimelineHover`
+- `BattleInstantiator` raises `BattleStart`
+
+Only controllers subscribe.
+
+`HudController`
+
+- `CellClick`: select the occupant, or hide on an empty cell
+- `WorldClick`: hide
+- `AttackClick`: compute targets and raise `AttackTargets.Show`
+- `FightBegin`: hide
+- `IntentResolve`: refresh life
+
+`FightController`
+
+- `BattleStart` / `TurnBegin`: build intents
+- `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent
+- `FightClick`: start resolution when every intent is ready
+- `IntentResolve`: execute the intent and clear dead units
+- after resolution: raise `FightEnd`, then `TurnBegin` if both sides still have living units
+
+`GridCellController`
+
+- `CellHover`: white hover border
+- `AttackTargets.Changed`: red attackable border
+- `IntentPreview.Changed`: actor and target preview borders
+
+`TimelineController`
+
+- `FightController.Changed`: refresh slots
+- `TimelineHover`: show or clear `IntentPreview`
+
+`TimelineSlotController`
+
+- pointer enter/exit raises `TimelineHover`
+- `CharacterSelection.Changed`: slot color
+
+`SkillClick` and `MoveClick` are raised even while those actions are still stubs.
+
+## Battle flow
+
+1. Overworld `BattleStarter` calls `BattleSession.Set`, then loads `Battle`.
+2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
+3. `FightController` builds ally pending intents and enemy intents from `Brain`, sorts them, and raises `Changed`.
+4. The player selects an ally, chooses Attack, and clicks a legal enemy cell.
+5. Fight starts when every intent has an action. Resolution raises `FightBegin`, previews each intent, raises `IntentResolve`, then `FightEnd`.
+6. If both sides still have living units, `TurnBegin` starts the next planning turn.
+
+## How to implement new work
+
+### New player input
+
+1. Add a static event class next to the existing ones.
+2. Raise it from the input source only.
+3. Subscribe from the controller that owns the reaction.
+4. If the reaction changes shared state, write that state through the matching state event.
+
+### New helper
+
+1. Put it in the domain `Core/Helpers/` or `Presentation/Helpers/` folder.
+2. Pass every array, character, and grid the method needs.
+3. Return the result.
+4. Leave event subscription and session reads to controllers.
+
+### New occupancy read or write
+
+Read with `OccupiedByHelper.Get(BattleSession.Occupants(isEnemy), row, column)` from a controller or session method. Write on the occupancy array `BattleSession` owns.
+
+### New character
+
+1. Create an `AllySO` or `EnemySO`.
+2. Add it to a `BatallionSO` with row and column.
+3. Map the same `CharacterSO` to a prefab on `BattleInstantiator`.
+4. Keep runtime identity on `Character.Id`.
+
+### New controller reaction
+
+Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the controller that owns that reaction.
+
+## Naming
+
+- Runtime types: `Character`, `Batallion`, `Intent`
+- Authoring types: `CharacterSO`, `BatallionSO`
+- Views: `GridCellController`, `HudController`, `FightController`
+- Events: noun for the input or state, `Changed` or `Raised`
+- Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
+
+Use `FindObjectsByType<T>()` without a sort mode.
