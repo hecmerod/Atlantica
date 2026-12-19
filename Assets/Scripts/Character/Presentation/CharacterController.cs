@@ -14,4 +14,11 @@ public class CharacterController : MonoBehaviour
         Column = column;
         IsEnemy = isEnemy;
     }
+
+    public void Place(int row, int column, Vector3 position)
+    {
+        Setup(Character, row, column, IsEnemy);
+        transform.position = position;
+        name = $"{Character.Id}_{row}_{column}";
+    }
 }

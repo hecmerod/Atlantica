@@ -136,40 +136,88 @@ public partial class FightController : MonoBehaviour
         }
     }
 
+    static void SetMove(Character actor, GridCell destination)
+    {
+        if (IsFighting || actor == null || !actor.IsAlive || destination == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < intents.Count; i++)
+        {
+            Intent current = intents[i];
+            if (current.IsEnemy || current.Actor != actor)
+            {
+                continue;
+            }
+
+            intents[i] = new Intent(actor, IntentAction.Move, false, current.Order, null, destination);
+            Changed?.Invoke(intents);
+            return;
+        }
+    }
+
     void OnCellClick(GridCellController cell)
     {
-        if (IsFighting || !AttackTargets.IsActive || cell == null || !cell.IsEnemy || cell.Cell == null)
+        if (!IsFighting && AttackTargets.IsActive && cell != null && cell.IsEnemy && cell.Cell != null)
+        {
+            Character occupant = OccupiedByHelper.Get(BattleSession.EnemyOccupants, cell.Cell.Row, cell.Cell.Column);
+            if (occupant == null || !AttackTargets.Contains(cell.Cell))
+            {
+                return;
+            }
+
+            SetAttack(AttackTargets.Actor, cell.Cell);
+            CellClick.Consume();
+            AttackTargets.Clear();
+            return;
+        }
+
+        if (IsFighting || !MoveTargets.IsActive || cell == null || cell.IsEnemy || cell.Cell == null)
         {
             return;
         }
 
-        Character occupant = OccupiedByHelper.Get(BattleSession.EnemyOccupants, cell.Cell.Row, cell.Cell.Column);
-        if (occupant == null || !AttackTargets.Contains(cell.Cell))
+        if (!MoveTargets.Contains(cell.Cell))
         {
             return;
         }
 
-        SetAttack(AttackTargets.Actor, cell.Cell);
+        SetMove(MoveTargets.Actor, cell.Cell);
         CellClick.Consume();
-        AttackTargets.Clear();
+        MoveTargets.Clear();
     }
 
     void OnCharacterClick(CharacterController view)
     {
-        if (IsFighting || !AttackTargets.IsActive || view == null || !view.IsEnemy || view.Character == null)
+        if (!IsFighting && AttackTargets.IsActive && view != null && view.IsEnemy && view.Character != null)
+        {
+            GridCell attackCell = OccupiedByHelper.FindCell(BattleSession.EnemyOccupants, view.Character);
+            if (attackCell == null || !AttackTargets.Contains(attackCell))
+            {
+                return;
+            }
+
+            SetAttack(AttackTargets.Actor, attackCell);
+            CharacterClick.Consume();
+            AttackTargets.Clear();
+            return;
+        }
+
+        if (IsFighting || !MoveTargets.IsActive || view == null || view.IsEnemy || view.Character == null)
         {
             return;
         }
 
-        GridCell targetCell = OccupiedByHelper.FindCell(BattleSession.EnemyOccupants, view.Character);
-        if (targetCell == null || !AttackTargets.Contains(targetCell))
+        GridCell targetCell = OccupiedByHelper.FindCell(BattleSession.AllyOccupants, view.Character);
+        if (targetCell == null || !MoveTargets.Contains(targetCell))
         {
             return;
         }
 
-        SetAttack(AttackTargets.Actor, targetCell);
+        SetMove(MoveTargets.Actor, targetCell);
         CharacterClick.Consume();
-        AttackTargets.Clear();
+        MoveTargets.Clear();
     }
 
     void OnTurnChanged(IReadOnlyList<Intent> _)
@@ -245,13 +293,13 @@ public partial class FightController : MonoBehaviour
             return;
         }
 
-        if (intent.Action == IntentAction.Move && intent.Actor.Move != null && intent.Target != null)
+        if (intent.Action == IntentAction.Move && intent.Actor.Move != null && intent.Destination != null)
         {
-            GridCell targetCell = OccupiedByHelper.FindCell(BattleSession.Occupants(!intent.IsEnemy), intent.Target)
-                ?? OccupiedByHelper.FindCell(BattleSession.Occupants(intent.IsEnemy), intent.Target);
-            if (targetCell != null)
+            Character[,] occupants = BattleSession.Occupants(intent.IsEnemy);
+            Grid grid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
+            if (intent.Actor.Move.Execute(intent.Actor, intent.Destination, occupants))
             {
-                intent.Actor.Move.Execute(targetCell);
+                RefreshViews(intent.IsEnemy, grid, occupants);
             }
         }
     }
@@ -267,6 +315,40 @@ public partial class FightController : MonoBehaviour
         if (intent.Target.Life.Current < 0)
         {
             intent.Target.Life.Current = 0;
+        }
+    }
+
+    static void RefreshViews(bool isEnemy, Grid grid, Character[,] occupants)
+    {
+        if (grid == null || occupants == null)
+        {
+            return;
+        }
+
+        CharacterController[] views = FindObjectsByType<CharacterController>();
+        for (int row = 0; row < occupants.GetLength(0); row++)
+        {
+            for (int column = 0; column < occupants.GetLength(1); column++)
+            {
+                Character character = occupants[row, column];
+                if (character == null || !character.IsAlive)
+                {
+                    continue;
+                }
+
+                foreach (CharacterController view in views)
+                {
+                    if (view.Character != character || view.IsEnemy != isEnemy)
+                    {
+                        continue;
+                    }
+
+                    Vector3 position = GridHelper.GetCellPosition(grid, row, column, isEnemy);
+                    position.y += 0.04f;
+                    view.Place(row, column, position);
+                    break;
+                }
+            }
         }
     }
 

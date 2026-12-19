@@ -51,7 +51,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 Occupancy is `Character[,]`. Row `0` is the front row. The ally grid is 3x3. The enemy grid size comes from `BattleSession.Set`.
 
-Write occupancy on `BattleSession` or on the array the caller already holds. Clear a dead unit with `occupants[row, column] = null`.
+Write occupancy on `BattleSession` or on the array the caller already holds. Clear a dead unit with `occupants[row, column] = null`. `Move.Execute` writes the occupancy array the caller passed in.
 
 ## Helpers
 
@@ -67,6 +67,11 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - Ranged: every living occupant
 - Melee: every living occupant with no living unit in front of it in the same column
+
+`MoveResolver` reads an occupancy array:
+
+- `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, where the occupant is null or living
+- `IsLegalDestination(actor, destination, occupants)` is true when the destination is in `CellsToMove`
 
 `Brain.Decide` builds an enemy intent from attack cells and occupancy.
 
@@ -127,10 +132,11 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `CharacterSelection` | `HudController` | timeline slots |
 | `CellSelection` | `HudController` | `GridCellController` |
 | `AttackTargets` | `HudController` | grid cells, `FightController` |
+| `MoveTargets` | `HudController` | grid cells, `FightController` |
 | `IntentPreview` | `TimelineController`, `FightController` | grid cells |
 | `FightController.Changed` | `FightController` | timeline, fight button |
 
-`CellClick.Consume()` and `CharacterClick.Consume()` mark a click as handled after an attack target is assigned, so HUD selection stays on the ally and `CellSelection` can clear.
+`CellClick.Consume()` and `CharacterClick.Consume()` mark a click as handled after an attack target or a move destination is assigned, so HUD selection stays on the ally and `CellSelection` can clear.
 
 ## Who raises, who listens
 
@@ -147,10 +153,11 @@ Only controllers subscribe.
 
 `HudController`
 
-- `CellClick`: on a completed attack-target click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
-- `CharacterClick`: on a completed attack-target click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
+- `CellClick`: on a completed attack-target or move-destination click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
+- `CharacterClick`: on a completed attack-target or move-destination click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
 - `WorldClick`: hide and clear `CellSelection`
-- `AttackClick`: compute targets and raise `AttackTargets.Show`
+- `AttackClick`: compute targets, clear `MoveTargets`, and raise `AttackTargets.Show`
+- `MoveClick`: compute ally destinations, clear `AttackTargets`, and raise `MoveTargets.Show`
 - `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life
 - `TimelineClick`: if the intent is an ally, `Show(intent.Actor)`
@@ -158,10 +165,10 @@ Only controllers subscribe.
 `FightController`
 
 - `BattleStart` / `TurnBegin`: build intents
-- `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent
-- `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent
+- `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent; if move targeting is active and the cell is a legal ally destination, store the ally move intent
+- `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent; if move targeting is active and the character is a legal ally, store the ally move intent
 - `FightClick`: start resolution when every intent is ready
-- `IntentResolve`: execute the intent and clear dead units
+- `IntentResolve`: execute the intent, refresh views after a successful move, and clear dead units
 - after resolution: raise `FightEnd`, then `TurnBegin` if both sides still have living units
 
 `GridCellController`
@@ -169,7 +176,8 @@ Only controllers subscribe.
 - `CellHover`: white hover border
 - `CellSelection.Changed`: persistent blue selected border
 - `AttackTargets.Changed`: red attackable border
-- `IntentPreview.Changed`: actor and target preview borders
+- `MoveTargets.Changed`: green movable border
+- `IntentPreview.Changed`: actor and target preview borders; a Move destination previews on the actor’s own grid, including empty cells
 
 `TimelineController`
 
@@ -182,14 +190,14 @@ Only controllers subscribe.
 - pointer click raises `TimelineClick`
 - `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
 
-`SkillClick` and `MoveClick` are raised even while those actions are still stubs.
+`SkillClick` is raised even while that action is still a stub.
 
 ## Battle flow
 
 1. Overworld `BattleStarter` calls `BattleSession.Set`, then loads `Battle`.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain`, sorts them, and raises `Changed`.
-4. The player selects an ally, chooses Attack, and clicks a legal enemy cell or character.
+4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
 5. Fight starts when every intent has an action. Resolution raises `FightBegin`, previews each intent, raises `IntentResolve`, then `FightEnd`.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 

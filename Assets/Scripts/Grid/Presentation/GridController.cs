@@ -7,6 +7,7 @@ public class GridCellController : MonoBehaviour
     static readonly Color AttackColor = Color.red;
     static readonly Color ActorColor = Color.yellow;
     static readonly Color SelectionColor = new Color(0.18f, 0.42f, 0.72f, 0.95f);
+    static readonly Color MoveColor = new Color(0.22f, 0.62f, 0.32f, 0.95f);
 
     [SerializeField] GameObject border;
 
@@ -14,6 +15,7 @@ public class GridCellController : MonoBehaviour
     bool hovered;
     bool selected;
     bool attackable;
+    bool movable;
     bool previewActor;
     bool previewTarget;
 
@@ -33,6 +35,7 @@ public class GridCellController : MonoBehaviour
         CellHover.Changed += OnCellHoverChanged;
         CellSelection.Changed += OnCellSelectionChanged;
         AttackTargets.Changed += OnAttackTargetsChanged;
+        MoveTargets.Changed += OnMoveTargetsChanged;
         IntentPreview.Changed += OnIntentPreviewChanged;
     }
 
@@ -41,6 +44,7 @@ public class GridCellController : MonoBehaviour
         CellHover.Changed -= OnCellHoverChanged;
         CellSelection.Changed -= OnCellSelectionChanged;
         AttackTargets.Changed -= OnAttackTargetsChanged;
+        MoveTargets.Changed -= OnMoveTargetsChanged;
         IntentPreview.Changed -= OnIntentPreviewChanged;
     }
 
@@ -51,6 +55,7 @@ public class GridCellController : MonoBehaviour
         hovered = false;
         selected = false;
         attackable = false;
+        movable = false;
         previewActor = false;
         previewTarget = false;
         name = $"{(isEnemy ? "Enemy" : "Ally")}Cell_{cell.Row}_{cell.Column}";
@@ -75,6 +80,12 @@ public class GridCellController : MonoBehaviour
         RefreshBorder();
     }
 
+    void OnMoveTargetsChanged(IReadOnlyList<GridCell> cells)
+    {
+        movable = CanBeMoved(cells);
+        RefreshBorder();
+    }
+
     void OnIntentPreviewChanged(Intent intent)
     {
         previewActor = IsActorCell(intent);
@@ -95,6 +106,15 @@ public class GridCellController : MonoBehaviour
 
     bool IsTargetCell(Intent intent)
     {
+        if (intent != null && intent.Action == IntentAction.Move)
+        {
+            return Cell != null
+                && intent.Destination != null
+                && intent.IsEnemy == IsEnemy
+                && intent.Destination.Row == Cell.Row
+                && intent.Destination.Column == Cell.Column;
+        }
+
         GridCell targetCell = intent?.Target == null
             ? null
             : OccupiedByHelper.FindCell(BattleSession.Occupants(!intent.IsEnemy), intent.Target);
@@ -125,6 +145,24 @@ public class GridCellController : MonoBehaviour
         return false;
     }
 
+    bool CanBeMoved(IReadOnlyList<GridCell> cells)
+    {
+        if (IsEnemy || Cell == null || cells == null)
+        {
+            return false;
+        }
+
+        foreach (GridCell cell in cells)
+        {
+            if (cell.Row == Cell.Row && cell.Column == Cell.Column)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     void RefreshBorder()
     {
         if (previewActor)
@@ -137,6 +175,13 @@ public class GridCellController : MonoBehaviour
         if (previewTarget || attackable)
         {
             SetBorderColor(AttackColor);
+            SetBorderVisible(true);
+            return;
+        }
+
+        if (movable)
+        {
+            SetBorderColor(MoveColor);
             SetBorderVisible(true);
             return;
         }
