@@ -177,7 +177,7 @@ Only controllers subscribe.
 `TimelineSlotController`
 
 - pointer enter/exit raises `TimelineHover`
-- `CharacterSelection.Changed`: slot color
+- `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, enemy intents red
 
 `SkillClick` and `MoveClick` are raised even while those actions are still stubs.
 

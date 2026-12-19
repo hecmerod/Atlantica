@@ -6,6 +6,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
 {
     static readonly Color AllyColor = new Color(0.18f, 0.42f, 0.72f, 0.95f);
     static readonly Color EnemyColor = new Color(0.72f, 0.22f, 0.22f, 0.95f);
+    static readonly Color CreatedColor = new Color(0.22f, 0.62f, 0.32f, 0.95f);
     static readonly Color PendingColor = new Color(0.45f, 0.45f, 0.45f, 0.95f);
 
     [SerializeField] Image background;
@@ -113,7 +114,12 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
             return EnemyColor;
         }
 
-        if (CharacterSelection.Current == intent.Actor || intent.Action != IntentAction.Pending)
+        if (intent.Action != IntentAction.Pending)
+        {
+            return CreatedColor;
+        }
+
+        if (CharacterSelection.Current == intent.Actor)
         {
             return AllyColor;
         }
