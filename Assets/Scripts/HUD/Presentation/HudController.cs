@@ -34,18 +34,20 @@ public class HudController : MonoBehaviour
     void OnEnable()
     {
         CellClick.Raised += OnCellClick;
-        WorldClick.Raised += Hide;
+        CharacterClick.Raised += OnCharacterClick;
+        WorldClick.Raised += OnWorldClick;
         AttackClick.Raised += OnAttack;
-        FightBegin.Raised += Hide;
+        FightBegin.Raised += OnFightBegin;
         IntentResolve.Raised += OnIntentResolve;
     }
 
     void OnDisable()
     {
         CellClick.Raised -= OnCellClick;
-        WorldClick.Raised -= Hide;
+        CharacterClick.Raised -= OnCharacterClick;
+        WorldClick.Raised -= OnWorldClick;
         AttackClick.Raised -= OnAttack;
-        FightBegin.Raised -= Hide;
+        FightBegin.Raised -= OnFightBegin;
         IntentResolve.Raised -= OnIntentResolve;
     }
 
@@ -68,6 +70,7 @@ public class HudController : MonoBehaviour
 
         selected = character;
         CharacterSelection.Set(character);
+        SetCellSelection(character);
         life.gameObject.SetActive(true);
         life.text = character.Life.Current.ToString();
         SetButtonsVisible(character is Ally);
@@ -85,16 +88,19 @@ public class HudController : MonoBehaviour
 
     void OnCellClick(GridCellController cell)
     {
-        if (FightController.IsFighting || cell?.Cell == null || CellClick.Consumed)
+        if (FightController.IsFighting || cell?.Cell == null)
         {
             return;
         }
 
         Character occupant = OccupiedByHelper.Get(BattleSession.Occupants(cell.IsEnemy), cell.Cell.Row, cell.Cell.Column);
-        if (AttackTargets.IsActive && cell.IsEnemy && occupant != null && AttackTargets.Contains(cell.Cell))
+        if (CellClick.Consumed || (AttackTargets.IsActive && cell.IsEnemy && occupant != null && AttackTargets.Contains(cell.Cell)))
         {
+            CellSelection.Clear();
             return;
         }
+
+        CellSelection.Set(cell);
 
         if (occupant == null)
         {
@@ -103,6 +109,49 @@ public class HudController : MonoBehaviour
         }
 
         Show(occupant);
+    }
+
+    void OnCharacterClick(CharacterController view)
+    {
+        if (FightController.IsFighting || view?.Character == null)
+        {
+            return;
+        }
+
+        GridCell targetCell = view.IsEnemy
+            ? OccupiedByHelper.FindCell(BattleSession.EnemyOccupants, view.Character)
+            : null;
+        if (CharacterClick.Consumed || (AttackTargets.IsActive && view.IsEnemy && targetCell != null && AttackTargets.Contains(targetCell)))
+        {
+            CellSelection.Clear();
+            return;
+        }
+
+        SetCellSelection(view.Character);
+        Show(view.Character);
+    }
+
+    void OnWorldClick()
+    {
+        Hide();
+        CellSelection.Clear();
+    }
+
+    void OnFightBegin()
+    {
+        Hide();
+        CellSelection.Clear();
+    }
+
+    static void SetCellSelection(Character character)
+    {
+        bool isEnemy = character is Enemy;
+        GridCell occupied = OccupiedByHelper.FindCell(BattleSession.Occupants(isEnemy), character);
+        GridCellController view = occupied == null
+            ? null
+            : FindCellView.Find(FindObjectsByType<GridCellController>(), occupied.Row, occupied.Column, isEnemy);
+        if (view == null) CellSelection.Clear();
+        else CellSelection.Set(view);
     }
 
     void OnAttack()

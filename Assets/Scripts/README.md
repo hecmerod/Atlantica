@@ -106,7 +106,8 @@ The project has its own `Action` class. A parameterless event uses `event System
 | --- | --- | --- |
 | `CellHover` | `HoverController` | hovered `GridCellController` |
 | `CellClick` | `ClickController` | clicked `GridCellController` |
-| `WorldClick` | `ClickController` | click that hit no cell |
+| `CharacterClick` | `ClickController` | clicked `CharacterController` |
+| `WorldClick` | `ClickController` | click that hit neither character nor cell |
 | `AttackClick` | Attack button | none |
 | `SkillClick` | Skill button | none |
 | `MoveClick` | Move button | none |
@@ -123,18 +124,19 @@ The project has its own `Action` class. A parameterless event uses `event System
 | Event | Written by | Readers |
 | --- | --- | --- |
 | `CharacterSelection` | `HudController` | timeline slots |
+| `CellSelection` | `HudController` | `GridCellController` |
 | `AttackTargets` | `HudController` | grid cells, `FightController` |
 | `IntentPreview` | `TimelineController`, `FightController` | grid cells |
 | `FightController.Changed` | `FightController` | timeline, fight button |
 
-`CellClick.Consume()` marks a click as handled after an attack target is assigned, so HUD selection stays on the ally.
+`CellClick.Consume()` and `CharacterClick.Consume()` mark a click as handled after an attack target is assigned, so HUD selection stays on the ally and `CellSelection` can clear.
 
 ## Who raises, who listens
 
 Input sources only raise events.
 
 - `HoverController` sets or clears `CellHover`
-- `ClickController` raises `CellClick` or `WorldClick`
+- `ClickController` raises `CharacterClick`, `CellClick`, or `WorldClick`
 - HUD buttons raise `AttackClick`, `SkillClick`, `MoveClick`
 - Fight button raises `FightClick`
 - Timeline slots raise `TimelineHover`
@@ -144,16 +146,18 @@ Only controllers subscribe.
 
 `HudController`
 
-- `CellClick`: select the occupant, or hide on an empty cell
-- `WorldClick`: hide
+- `CellClick`: on a completed attack-target click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
+- `CharacterClick`: on a completed attack-target click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
+- `WorldClick`: hide and clear `CellSelection`
 - `AttackClick`: compute targets and raise `AttackTargets.Show`
-- `FightBegin`: hide
+- `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life
 
 `FightController`
 
 - `BattleStart` / `TurnBegin`: build intents
 - `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent
+- `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent
 - `FightClick`: start resolution when every intent is ready
 - `IntentResolve`: execute the intent and clear dead units
 - after resolution: raise `FightEnd`, then `TurnBegin` if both sides still have living units
@@ -161,6 +165,7 @@ Only controllers subscribe.
 `GridCellController`
 
 - `CellHover`: white hover border
+- `CellSelection.Changed`: persistent blue selected border
 - `AttackTargets.Changed`: red attackable border
 - `IntentPreview.Changed`: actor and target preview borders
 
@@ -181,7 +186,7 @@ Only controllers subscribe.
 1. Overworld `BattleStarter` calls `BattleSession.Set`, then loads `Battle`.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain`, sorts them, and raises `Changed`.
-4. The player selects an ally, chooses Attack, and clicks a legal enemy cell.
+4. The player selects an ally, chooses Attack, and clicks a legal enemy cell or character.
 5. Fight starts when every intent has an action. Resolution raises `FightBegin`, previews each intent, raises `IntentResolve`, then `FightEnd`.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 

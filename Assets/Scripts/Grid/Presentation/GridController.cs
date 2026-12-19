@@ -6,11 +6,13 @@ public class GridCellController : MonoBehaviour
     static readonly Color HoverColor = Color.white;
     static readonly Color AttackColor = Color.red;
     static readonly Color ActorColor = Color.yellow;
+    static readonly Color SelectionColor = new Color(0.18f, 0.42f, 0.72f, 0.95f);
 
     [SerializeField] GameObject border;
 
     LineRenderer line;
     bool hovered;
+    bool selected;
     bool attackable;
     bool previewActor;
     bool previewTarget;
@@ -29,6 +31,7 @@ public class GridCellController : MonoBehaviour
     void OnEnable()
     {
         CellHover.Changed += OnCellHoverChanged;
+        CellSelection.Changed += OnCellSelectionChanged;
         AttackTargets.Changed += OnAttackTargetsChanged;
         IntentPreview.Changed += OnIntentPreviewChanged;
     }
@@ -36,6 +39,7 @@ public class GridCellController : MonoBehaviour
     void OnDisable()
     {
         CellHover.Changed -= OnCellHoverChanged;
+        CellSelection.Changed -= OnCellSelectionChanged;
         AttackTargets.Changed -= OnAttackTargetsChanged;
         IntentPreview.Changed -= OnIntentPreviewChanged;
     }
@@ -45,6 +49,7 @@ public class GridCellController : MonoBehaviour
         Cell = cell;
         IsEnemy = isEnemy;
         hovered = false;
+        selected = false;
         attackable = false;
         previewActor = false;
         previewTarget = false;
@@ -55,6 +60,12 @@ public class GridCellController : MonoBehaviour
     void OnCellHoverChanged(GridCellController cell)
     {
         hovered = cell == this;
+        RefreshBorder();
+    }
+
+    void OnCellSelectionChanged(GridCellController cell)
+    {
+        selected = cell == this;
         RefreshBorder();
     }
 
@@ -126,6 +137,13 @@ public class GridCellController : MonoBehaviour
         if (previewTarget || attackable)
         {
             SetBorderColor(AttackColor);
+            SetBorderVisible(true);
+            return;
+        }
+
+        if (selected)
+        {
+            SetBorderColor(SelectionColor);
             SetBorderVisible(true);
             return;
         }

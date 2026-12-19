@@ -29,12 +29,20 @@ public class ClickController : MonoBehaviour
         }
 
         Ray ray = view.ScreenPointToRay(Pointer.current.position.ReadValue());
-        GridCellController cell = null;
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (!Physics.Raycast(ray, out RaycastHit hit))
         {
-            cell = hit.collider.GetComponentInParent<GridCellController>();
+            WorldClick.Raise();
+            return;
         }
 
+        CharacterController character = PointerHitHelper.Character(hit);
+        if (character != null)
+        {
+            CharacterClick.Raise(character);
+            return;
+        }
+
+        GridCellController cell = PointerHitHelper.Cell(hit);
         if (cell != null)
         {
             CellClick.Raise(cell);

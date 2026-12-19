@@ -52,6 +52,12 @@ public class HoverController : MonoBehaviour
             return null;
         }
 
-        return hit.collider.GetComponentInParent<GridCellController>();
+        CharacterController character = PointerHitHelper.Character(hit);
+        if (character != null)
+        {
+            return FindCellView.Find(FindObjectsByType<GridCellController>(), character.Row, character.Column, character.IsEnemy);
+        }
+
+        return PointerHitHelper.Cell(hit);
     }
 }

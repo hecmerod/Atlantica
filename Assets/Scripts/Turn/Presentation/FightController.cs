@@ -56,6 +56,7 @@ public partial class FightController : MonoBehaviour
         BattleStart.Raised += Begin;
         TurnBegin.Raised += Begin;
         CellClick.Raised += OnCellClick;
+        CharacterClick.Raised += OnCharacterClick;
         FightClick.Raised += OnFight;
         IntentResolve.Raised += OnIntentResolve;
         Refresh();
@@ -67,6 +68,7 @@ public partial class FightController : MonoBehaviour
         BattleStart.Raised -= Begin;
         TurnBegin.Raised -= Begin;
         CellClick.Raised -= OnCellClick;
+        CharacterClick.Raised -= OnCharacterClick;
         FightClick.Raised -= OnFight;
         IntentResolve.Raised -= OnIntentResolve;
     }
@@ -149,6 +151,24 @@ public partial class FightController : MonoBehaviour
 
         SetAttack(AttackTargets.Actor, cell.Cell);
         CellClick.Consume();
+        AttackTargets.Clear();
+    }
+
+    void OnCharacterClick(CharacterController view)
+    {
+        if (IsFighting || !AttackTargets.IsActive || view == null || !view.IsEnemy || view.Character == null)
+        {
+            return;
+        }
+
+        GridCell targetCell = OccupiedByHelper.FindCell(BattleSession.EnemyOccupants, view.Character);
+        if (targetCell == null || !AttackTargets.Contains(targetCell))
+        {
+            return;
+        }
+
+        SetAttack(AttackTargets.Actor, targetCell);
+        CharacterClick.Consume();
         AttackTargets.Clear();
     }
 
