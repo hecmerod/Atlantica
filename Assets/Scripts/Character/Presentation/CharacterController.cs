@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class CharacterController : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class CharacterController : MonoBehaviour
     [SerializeField] Transform body;
     [SerializeField] AnimationClip attackClip;
     [SerializeField] AnimationClip moveClip;
+    [SerializeField] AnimationClip deathClip;
 
     Vector3 restLocalPosition;
     Quaternion restLocalRotation;
@@ -25,6 +27,8 @@ public class CharacterController : MonoBehaviour
 
     public bool HasAttackAnimation => attackClip != null;
     public bool HasMoveAnimation => moveClip != null;
+    public bool HasDeathAnimation => deathClip != null;
+    public bool DeathPresented { get; private set; }
 
     void Awake()
     {
@@ -115,8 +119,27 @@ public class CharacterController : MonoBehaviour
         return PlayClip(moveClip);
     }
 
+    public float PlayDeath()
+    {
+        if (DeathPresented)
+        {
+            return 0f;
+        }
+
+        float duration = PlayDeathClip();
+        ApplyDeadAppearance();
+        DisableCollider();
+        DeathPresented = true;
+        return duration;
+    }
+
     public void ResetBodyPose()
     {
+        if (DeathPresented)
+        {
+            return;
+        }
+
         Animation animation = GetComponent<Animation>();
         if (animation != null)
         {
@@ -157,6 +180,89 @@ public class CharacterController : MonoBehaviour
 
         animation.Play(clip.name);
         return clip.length;
+    }
+
+    float PlayDeathClip()
+    {
+        if (deathClip == null)
+        {
+            return 0f;
+        }
+
+        Animation animation = GetComponent<Animation>();
+        if (animation == null)
+        {
+            return 0f;
+        }
+
+        CaptureRestPose();
+        animation.Stop();
+        deathClip.wrapMode = WrapMode.ClampForever;
+        if (animation.GetClip(deathClip.name) == null)
+        {
+            animation.AddClip(deathClip, deathClip.name);
+        }
+
+        animation.Play(deathClip.name);
+        AnimationState state = animation[deathClip.name];
+        if (state != null)
+        {
+            state.wrapMode = WrapMode.ClampForever;
+        }
+
+        return deathClip.length;
+    }
+
+    void ApplyDeadAppearance()
+    {
+        Transform target = ResolveBody();
+        if (target == null)
+        {
+            return;
+        }
+
+        MeshRenderer renderer = target.GetComponent<MeshRenderer>();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        Material material = renderer.material;
+        if (material.HasProperty("_Surface"))
+        {
+            material.SetFloat("_Surface", 1f);
+        }
+
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+        material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        material.SetInt("_ZWrite", 0);
+        material.DisableKeyword("_ALPHATEST_ON");
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.renderQueue = (int)RenderQueue.Transparent;
+
+        if (material.HasProperty("_BaseColor"))
+        {
+            Color color = material.GetColor("_BaseColor");
+            color.a = 0.45f;
+            material.SetColor("_BaseColor", color);
+        }
+
+        if (material.HasProperty("_Color"))
+        {
+            Color color = material.GetColor("_Color");
+            color.a = 0.45f;
+            material.SetColor("_Color", color);
+        }
+    }
+
+    void DisableCollider()
+    {
+        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+        if (capsule != null)
+        {
+            capsule.enabled = false;
+        }
     }
 
     Transform ResolveBody()

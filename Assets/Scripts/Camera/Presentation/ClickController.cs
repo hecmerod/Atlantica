@@ -38,6 +38,23 @@ public class ClickController : MonoBehaviour
         CharacterController character = PointerHitHelper.Character(hit);
         if (character != null)
         {
+            if (character.Character == null || !character.Character.IsAlive)
+            {
+                GridCellController deadCell = FindCellView.Find(
+                    FindObjectsByType<GridCellController>(),
+                    character.Row,
+                    character.Column,
+                    character.IsEnemy);
+                if (deadCell != null)
+                {
+                    CellClick.Raise(deadCell);
+                    return;
+                }
+
+                WorldClick.Raise();
+                return;
+            }
+
             CharacterClick.Raise(character);
             return;
         }

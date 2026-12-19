@@ -72,6 +72,11 @@ public class HudController : MonoBehaviour
             return;
         }
 
+        if (character == null || !character.IsAlive)
+        {
+            return;
+        }
+
         selected = character;
         CharacterSelection.Set(character);
         SetCellSelection(character);
@@ -121,7 +126,7 @@ public class HudController : MonoBehaviour
 
     void OnCharacterClick(CharacterController view)
     {
-        if (FightController.IsFighting || view?.Character == null)
+        if (FightController.IsFighting || view?.Character == null || !view.Character.IsAlive)
         {
             return;
         }

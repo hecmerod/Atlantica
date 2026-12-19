@@ -46,9 +46,10 @@ public class AnimationController : MonoBehaviour
         int resolveIndex = 0;
         bool hasLastStartTime = false;
         float lastStartTime = 0f;
+        float deathWaitUntil = 0f;
         List<Intent> executing = new List<Intent>();
 
-        while (resolveIndex < playbacks.Count)
+        while (resolveIndex < playbacks.Count || Time.time < deathWaitUntil)
         {
             float now = Time.time;
             for (int i = 0; i < playbacks.Count; i++)
@@ -59,7 +60,7 @@ public class AnimationController : MonoBehaviour
                     continue;
                 }
 
-                if (playback.ClipPlayed && playback.View != null)
+                if (playback.ClipPlayed && playback.View != null && !playback.View.DeathPresented)
                 {
                     playback.View.ResetBodyPose();
                 }
@@ -74,6 +75,17 @@ public class AnimationController : MonoBehaviour
                     if (playback.PartnerView != null)
                     {
                         playback.PartnerView.FinishMoveTravel();
+                    }
+
+                    if (playback.CorpseViews != null)
+                    {
+                        foreach (CharacterController corpseView in playback.CorpseViews)
+                        {
+                            if (corpseView != null)
+                            {
+                                corpseView.FinishMoveTravel();
+                            }
+                        }
                     }
                 }
 
@@ -98,10 +110,22 @@ public class AnimationController : MonoBehaviour
                 playback.Resolved = true;
                 executing.Remove(playback.Intent);
                 resolveIndex++;
+
+                float deathDuration = PresentDeaths();
+                if (deathDuration > 0f)
+                {
+                    deathWaitUntil = Time.time + deathDuration;
+                }
             }
 
             if (resolveIndex >= playbacks.Count)
             {
+                if (Time.time < deathWaitUntil)
+                {
+                    yield return null;
+                    continue;
+                }
+
                 break;
             }
 
@@ -129,7 +153,8 @@ public class AnimationController : MonoBehaviour
                     BattleSession.AllyOccupants,
                     BattleSession.EnemyOccupants);
                 bool waitingInterval = hasLastStartTime && Time.time < lastStartTime + PlayInterval;
-                if (!blocked && !waitingInterval)
+                bool waitingDeath = Time.time < deathWaitUntil;
+                if (!blocked && !waitingInterval && !waitingDeath)
                 {
                     CharacterController view = FindActorView(intent);
                     IntentPreview.Show(intent);
@@ -139,6 +164,7 @@ public class AnimationController : MonoBehaviour
                     bool clipPlayed = false;
                     bool moveTraveled = false;
                     CharacterController partnerView = null;
+                    CharacterController[] corpseViews = null;
                     if (intent.Action == IntentAction.Attack && view != null && view.HasAttackAnimation)
                     {
                         duration = view.PlayAttack();
@@ -152,15 +178,31 @@ public class AnimationController : MonoBehaviour
                             && view != null)
                         {
                             view.BeginMoveTravel(from, to, PlayInterval);
+                            CharacterController[] views = FindObjectsByType<CharacterController>();
                             if (partner != null)
                             {
                                 partnerView = FindCharacterView.Find(
-                                    FindObjectsByType<CharacterController>(),
+                                    views,
                                     partner,
                                     intent.IsEnemy);
                                 if (partnerView != null)
                                 {
                                     partnerView.BeginMoveTravel(to, from, PlayInterval);
+                                }
+                            }
+                            else
+                            {
+                                corpseViews = FindCharacterView.FindAllDeadAtCell(
+                                    views,
+                                    intent.Destination.Row,
+                                    intent.Destination.Column,
+                                    intent.IsEnemy);
+                                foreach (CharacterController corpseView in corpseViews)
+                                {
+                                    if (corpseView != null)
+                                    {
+                                        corpseView.BeginMoveTravel(to, from, PlayInterval);
+                                    }
                                 }
                             }
 
@@ -171,6 +213,7 @@ public class AnimationController : MonoBehaviour
 
                     playback.View = view;
                     playback.PartnerView = partnerView;
+                    playback.CorpseViews = corpseViews;
                     playback.EndTime = Time.time + duration;
                     playback.ClipPlayed = clipPlayed;
                     playback.MoveTraveled = moveTraveled;
@@ -200,11 +243,34 @@ public class AnimationController : MonoBehaviour
         return FindCharacterView.Find(views, intent.Actor, intent.IsEnemy);
     }
 
+    static float PresentDeaths()
+    {
+        float duration = 0f;
+        bool anyDeath = false;
+        CharacterController[] views = FindObjectsByType<CharacterController>();
+        foreach (CharacterController view in views)
+        {
+            if (view != null && view.Character != null && !view.Character.IsAlive && !view.DeathPresented)
+            {
+                anyDeath = true;
+                duration = Mathf.Max(duration, view.PlayDeath());
+            }
+        }
+
+        if (anyDeath && duration <= 0f)
+        {
+            return PlayInterval;
+        }
+
+        return duration;
+    }
+
     class IntentPlayback
     {
         public Intent Intent;
         public CharacterController View;
         public CharacterController PartnerView;
+        public CharacterController[] CorpseViews;
         public float EndTime;
         public bool ClipPlayed;
         public bool MoveTraveled;

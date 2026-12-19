@@ -81,6 +81,8 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `MoveTravelHelper.TryGetTravel` returns the actor stand positions and the living destination occupant for a move.
 
+`FindCharacterView` looks up views. `Find` matches a living or dead character. `FindAllDeadAtCell` returns every dead view whose `DeathPresented` is true and whose current `Row`/`Column` match a cell, because occupancy no longer records a corpse.
+
 `FindPrefab` and `BatallionHelpers` look up by id or cell.
 
 Helpers:
@@ -173,17 +175,18 @@ Only controllers subscribe.
 - `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent; if move targeting is active and the cell is a legal ally destination, store the ally move intent
 - `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent; if move targeting is active and the character is a legal ally, store the ally move intent
 - `FightClick`: start resolution when every intent is ready. Set resolving/`IsFighting`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
-- `IntentResolve`: execute the intent against the living occupant of the planned attack cell on the opposing grid, miss if that cell is empty, refresh views after a successful move, and clear dead units
+- `IntentResolve`: execute the intent against the living occupant of the planned attack cell on the opposing grid, miss if that cell is empty, refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active
 - `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, then `TurnBegin` if both sides still have living units
 
-`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays prefab attack clips and interpolates the prefab root for move travel.
+`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays prefab attack clips, interpolates the prefab root for move travel, and plays the prefab death clip.
 
 - `FightPresent`: copy the current intents and schedule presentation
 - start each living intent 0.4s after the previous start so unrelated presentations can overlap. An intent starts only when no still-executing intent targets that actor
 - skip a dead or null actor with no `IntentPlay` or `IntentResolve`
-- on start: show `IntentPreview`, raise `IntentPlay`, play the actor prefab attack clip when it exists, otherwise wait 0.4s. A Move interpolates the actor root from the origin cell to the destination cell over 0.4s. A swap starts the living partner traveling destination to origin in the same window
-- when presentation ends: `ResetBodyPose` if an attack clip played; finish actor and partner move travel when those views exist
+- on start: show `IntentPreview`, raise `IntentPlay`, play the actor prefab attack clip when it exists, otherwise wait 0.4s. A Move interpolates the actor root from the origin cell to the destination cell over 0.4s. A swap starts the living partner traveling destination to origin in the same window. If the destination has no living partner, every laying corpse view on that cell also travels destination to origin in the same window and stays in the death pose
+- when presentation ends: `ResetBodyPose` if an attack clip played; finish actor, partner, and corpse move travel when those views exist
 - raise `IntentResolve` after that presentation and after every earlier intent has resolved or been skipped
+- after `IntentResolve`, play death on newly dead views, hold the laying pose, and wait for the clip before the next intent start and before `PresentationEnd`
 - after every intent has resolved or been skipped: raise `PresentationEnd`
 
 `GridCellController`
@@ -214,7 +217,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
-5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. `IntentResolve` runs after that presentation and in speed order. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
+5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, transparent, with the collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
 ## How to implement new work
@@ -243,7 +246,7 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(isEnemy), row, column)` 
 2. Add it to a `BatallionSO` with row and column.
 3. Map the same `CharacterSO` to a prefab on `BattleInstantiator`.
 4. Keep runtime identity on `Character.Id`.
-5. Assign attack and move clips on the prefab. `CharacterController` plays the prefab attack clip on Body. The prefab move clip stays authored and unused by fight presentation. Move travel interpolates the prefab root from the origin cell to the destination cell.
+5. Assign attack, move, and death clips on the prefab. `CharacterController` plays the prefab attack clip on Body. The prefab move clip stays authored and unused by fight presentation. Move travel interpolates the prefab root from the origin cell to the destination cell. The death clip plays after `IntentResolve` and holds the laying pose.
 
 ### New controller reaction
 

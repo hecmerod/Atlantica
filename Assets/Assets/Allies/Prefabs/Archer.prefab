@@ -50,6 +50,7 @@ MonoBehaviour:
   body: {fileID: 915366841216905659}
   attackClip: {fileID: 7400000, guid: 0c41a80a40ba84f478f9bfe2ac47633c, type: 2}
   moveClip: {fileID: 7400000, guid: 2defcd6fbea2a43d483820aa27e08eb1, type: 2}
+  deathClip: {fileID: 7400000, guid: 7f53b46dbbd3345f0bbfe853c51deb36, type: 2}
 --- !u!136 &3535897418608211896
 CapsuleCollider:
   m_ObjectHideFlags: 0

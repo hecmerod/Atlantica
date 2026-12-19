@@ -189,6 +189,11 @@ public partial class FightController : MonoBehaviour
 
     void OnCharacterClick(CharacterController view)
     {
+        if (view != null && (view.Character == null || !view.Character.IsAlive))
+        {
+            return;
+        }
+
         if (!IsFighting && AttackTargets.IsActive && view != null && view.IsEnemy && view.Character != null)
         {
             GridCell attackCell = OccupiedByHelper.FindCell(BattleSession.EnemyOccupants, view.Character);
@@ -285,9 +290,10 @@ public partial class FightController : MonoBehaviour
         {
             Character[,] occupants = BattleSession.Occupants(intent.IsEnemy);
             Grid grid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
+            GridCell origin = OccupiedByHelper.FindCell(occupants, intent.Actor);
             if (intent.Actor.Move.Execute(intent.Actor, intent.Destination, occupants))
             {
-                RefreshViews(intent.IsEnemy, grid, occupants);
+                RefreshViews(intent.IsEnemy, grid, occupants, origin, intent.Destination);
             }
         }
     }
@@ -310,7 +316,12 @@ public partial class FightController : MonoBehaviour
 
     }
 
-    static void RefreshViews(bool isEnemy, Grid grid, Character[,] occupants)
+    static void RefreshViews(
+        bool isEnemy,
+        Grid grid,
+        Character[,] occupants,
+        GridCell origin,
+        GridCell destination)
     {
         if (grid == null || occupants == null)
         {
@@ -341,6 +352,27 @@ public partial class FightController : MonoBehaviour
                 }
             }
         }
+
+        if (origin == null
+            || destination == null
+            || OccupiedByHelper.Get(occupants, origin.Row, origin.Column) != null)
+        {
+            return;
+        }
+
+        CharacterController[] corpses = FindCharacterView.FindAllDeadAtCell(
+            views,
+            destination.Row,
+            destination.Column,
+            isEnemy);
+        Vector3 originPosition = GridHelper.GetStandPosition(grid, origin.Row, origin.Column, isEnemy);
+        foreach (CharacterController corpse in corpses)
+        {
+            if (corpse != null)
+            {
+                corpse.Place(origin.Row, origin.Column, originPosition);
+            }
+        }
     }
 
     void Refresh()
@@ -355,15 +387,6 @@ public partial class FightController : MonoBehaviour
     {
         ClearDead(false);
         ClearDead(true);
-
-        CharacterController[] views = FindObjectsByType<CharacterController>();
-        foreach (CharacterController view in views)
-        {
-            if (view.Character != null && !view.Character.IsAlive)
-            {
-                view.gameObject.SetActive(false);
-            }
-        }
     }
 
     static void ClearDead(bool isEnemy)
