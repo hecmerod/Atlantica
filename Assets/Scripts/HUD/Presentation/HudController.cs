@@ -39,6 +39,7 @@ public class HudController : MonoBehaviour
         AttackClick.Raised += OnAttack;
         FightBegin.Raised += OnFightBegin;
         IntentResolve.Raised += OnIntentResolve;
+        TimelineClick.Raised += OnTimelineClick;
     }
 
     void OnDisable()
@@ -49,6 +50,7 @@ public class HudController : MonoBehaviour
         AttackClick.Raised -= OnAttack;
         FightBegin.Raised -= OnFightBegin;
         IntentResolve.Raised -= OnIntentResolve;
+        TimelineClick.Raised -= OnTimelineClick;
     }
 
     public void RefreshLife()
@@ -135,6 +137,16 @@ public class HudController : MonoBehaviour
     {
         Hide();
         CellSelection.Clear();
+    }
+
+    void OnTimelineClick(Intent intent)
+    {
+        if (FightController.IsFighting || intent == null || intent.Actor == null || intent.IsEnemy)
+        {
+            return;
+        }
+
+        Show(intent.Actor);
     }
 
     void OnFightBegin()

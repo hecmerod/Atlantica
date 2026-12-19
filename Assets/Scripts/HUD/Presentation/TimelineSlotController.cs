@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     static readonly Color AllyColor = new Color(0.18f, 0.42f, 0.72f, 0.95f);
     static readonly Color EnemyColor = new Color(0.72f, 0.22f, 0.22f, 0.95f);
@@ -15,6 +15,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
 
     Intent intent;
     bool hovered;
+    bool createdClicked;
 
     void Awake()
     {
@@ -30,6 +31,13 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     public void Show(Intent intent)
     {
         Bind();
+        bool createdNow = intent != null && intent.Action != IntentAction.Pending;
+        bool wasCreated = this.intent != null && this.intent.Action != IntentAction.Pending;
+        if (!createdNow || !wasCreated)
+        {
+            createdClicked = false;
+        }
+
         this.intent = intent;
         gameObject.SetActive(true);
         RefreshColor();
@@ -48,6 +56,7 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
     public void Hide()
     {
         intent = null;
+        createdClicked = false;
         if (hovered)
         {
             hovered = false;
@@ -77,6 +86,22 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
 
         hovered = false;
         TimelineHover.Clear();
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (intent == null)
+        {
+            return;
+        }
+
+        if (!intent.IsEnemy && intent.Action != IntentAction.Pending)
+        {
+            createdClicked = true;
+        }
+
+        TimelineClick.Raise(intent);
+        RefreshColor();
     }
 
     void OnDisable()
@@ -116,6 +141,11 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
 
         if (intent.Action != IntentAction.Pending)
         {
+            if (createdClicked && CharacterSelection.Current == intent.Actor)
+            {
+                return AllyColor;
+            }
+
             return CreatedColor;
         }
 

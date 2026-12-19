@@ -113,6 +113,7 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `MoveClick` | Move button | none |
 | `FightClick` | Fight button | none |
 | `TimelineHover` | `TimelineSlotController` | hovered `Intent` |
+| `TimelineClick` | `TimelineSlotController` | clicked `Intent` |
 | `BattleStart` | `BattleInstantiator` | battle finished spawning |
 | `TurnBegin` | `FightController` | next planning turn |
 | `FightBegin` | `FightController` | resolution started |
@@ -139,7 +140,7 @@ Input sources only raise events.
 - `ClickController` raises `CharacterClick`, `CellClick`, or `WorldClick`
 - HUD buttons raise `AttackClick`, `SkillClick`, `MoveClick`
 - Fight button raises `FightClick`
-- Timeline slots raise `TimelineHover`
+- Timeline slots raise `TimelineHover` and `TimelineClick`
 - `BattleInstantiator` raises `BattleStart`
 
 Only controllers subscribe.
@@ -152,6 +153,7 @@ Only controllers subscribe.
 - `AttackClick`: compute targets and raise `AttackTargets.Show`
 - `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life
+- `TimelineClick`: if the intent is an ally, `Show(intent.Actor)`
 
 `FightController`
 
@@ -177,7 +179,8 @@ Only controllers subscribe.
 `TimelineSlotController`
 
 - pointer enter/exit raises `TimelineHover`
-- `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, enemy intents red
+- pointer click raises `TimelineClick`
+- `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
 
 `SkillClick` and `MoveClick` are raised even while those actions are still stubs.
 
