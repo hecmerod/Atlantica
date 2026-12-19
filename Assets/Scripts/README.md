@@ -73,7 +73,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 - `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, where the occupant is null or living
 - `IsLegalDestination(actor, destination, occupants)` is true when the destination is in `CellsToMove`
 
-`Brain.Decide` builds an enemy intent from attack cells and occupancy.
+`Brain.Decide` builds an enemy intent from attack cells and occupancy. The chosen attack cell is stored on `Intent.Destination`.
 
 `IntentComparison` sorts by speed, then allies before enemies, then order.
 
@@ -168,7 +168,7 @@ Only controllers subscribe.
 - `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent; if move targeting is active and the cell is a legal ally destination, store the ally move intent
 - `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent; if move targeting is active and the character is a legal ally, store the ally move intent
 - `FightClick`: start resolution when every intent is ready
-- `IntentResolve`: execute the intent, refresh views after a successful move, and clear dead units
+- `IntentResolve`: execute the intent against the living occupant of the planned attack cell on the opposing grid, miss if that cell is empty, refresh views after a successful move, and clear dead units
 - after resolution: raise `FightEnd`, then `TurnBegin` if both sides still have living units
 
 `GridCellController`
@@ -177,7 +177,7 @@ Only controllers subscribe.
 - `CellSelection.Changed`: persistent blue selected border
 - `AttackTargets.Changed`: red attackable border
 - `MoveTargets.Changed`: green movable border
-- `IntentPreview.Changed`: actor and target preview borders; a Move destination previews on the actor’s own grid, including empty cells
+- `IntentPreview.Changed`: actor and target preview borders; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells
 
 `TimelineController`
 
@@ -198,7 +198,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
-5. Fight starts when every intent has an action. Resolution raises `FightBegin`, previews each intent, raises `IntentResolve`, then `FightEnd`.
+5. Fight starts when every intent has an action. Resolution raises `FightBegin`, previews each intent, raises `IntentResolve`, then `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
 ## How to implement new work

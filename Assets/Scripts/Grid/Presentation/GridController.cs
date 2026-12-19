@@ -115,16 +115,13 @@ public class GridCellController : MonoBehaviour
                 && intent.Destination.Column == Cell.Column;
         }
 
-        GridCell targetCell = intent?.Target == null
-            ? null
-            : OccupiedByHelper.FindCell(BattleSession.Occupants(!intent.IsEnemy), intent.Target);
         return intent != null
             && Cell != null
-            && intent.Target != null
+            && intent.Action == IntentAction.Attack
+            && intent.Destination != null
             && intent.IsEnemy != IsEnemy
-            && targetCell != null
-            && targetCell.Row == Cell.Row
-            && targetCell.Column == Cell.Column;
+            && intent.Destination.Row == Cell.Row
+            && intent.Destination.Column == Cell.Column;
     }
 
     bool CanBeAttacked(IReadOnlyList<GridCell> cells)

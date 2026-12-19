@@ -23,6 +23,6 @@ public static class Brain
             return new Intent(enemy, IntentAction.Wait, true, order);
         }
 
-        return new Intent(enemy, IntentAction.Attack, true, order, target);
+        return new Intent(enemy, IntentAction.Attack, true, order, target, targetCell);
     }
 }

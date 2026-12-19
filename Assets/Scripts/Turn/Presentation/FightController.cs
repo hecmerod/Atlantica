@@ -130,7 +130,7 @@ public partial class FightController : MonoBehaviour
                 continue;
             }
 
-            intents[i] = new Intent(actor, IntentAction.Attack, false, current.Order, target);
+            intents[i] = new Intent(actor, IntentAction.Attack, false, current.Order, target, targetCell);
             Changed?.Invoke(intents);
             return;
         }
@@ -306,15 +306,22 @@ public partial class FightController : MonoBehaviour
 
     static void ExecuteAttack(Intent intent)
     {
-        if (intent.Actor.Attack == null || intent.Target == null || !intent.Target.IsAlive)
+        if (intent.Actor.Attack == null || intent.Destination == null)
         {
             return;
         }
 
-        intent.Actor.Attack.Execute(intent.Target);
-        if (intent.Target.Life.Current < 0)
+        Character[,] occupants = BattleSession.Occupants(!intent.IsEnemy);
+        Character occupant = OccupiedByHelper.Get(occupants, intent.Destination.Row, intent.Destination.Column);
+        if (occupant == null || !occupant.IsAlive)
         {
-            intent.Target.Life.Current = 0;
+            return;
+        }
+
+        intent.Actor.Attack.Execute(occupant);
+        if (occupant.Life.Current < 0)
+        {
+            occupant.Life.Current = 0;
         }
     }
 
