@@ -1,6 +1,6 @@
 # Atlantica scripts
 
-This folder is the battle architecture. New work follows the same layers, ownership, and event flow already used here.
+This folder is the battle architecture. This file is the architecture contract. New work follows the same layers, ownership, and event flow already used here. Agent workflow lives in `AGENTS.md`.
 
 ## Layout
 
@@ -219,6 +219,8 @@ Only controllers subscribe.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
 5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, transparent, with the collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
+
+Play verification starts from Overworld, because `BattleStarter` must call `BattleSession.Set` before `Battle` loads.
 
 ## How to implement new work
 
