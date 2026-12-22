@@ -7,13 +7,10 @@ using UnityEngine.UI;
 [NoAutoStaticsCleanup]
 public partial class FightController : MonoBehaviour
 {
-    static readonly List<Intent> intents = new List<Intent>();
-
     [SerializeField] Button fightButton;
 
     bool resolving;
 
-    public static IReadOnlyList<Intent> Intents => intents;
     public static bool IsFighting { get; private set; }
     public static event Action<IReadOnlyList<Intent>> Changed;
 
@@ -21,12 +18,12 @@ public partial class FightController : MonoBehaviour
     {
         get
         {
-            if (IsFighting || intents.Count == 0)
+            if (IsFighting || BattleSession.Intents.Count == 0)
             {
                 return false;
             }
 
-            foreach (Intent intent in intents)
+            foreach (Intent intent in BattleSession.Intents)
             {
                 if (intent.Action == IntentAction.Pending)
                 {
@@ -74,12 +71,12 @@ public partial class FightController : MonoBehaviour
 
     public static void Begin()
     {
-        intents.Clear();
+        BattleSession.ClearIntents();
         IsFighting = false;
 
         if (BattleSession.Allies?.Characters == null || BattleSession.Enemies?.Characters == null)
         {
-            Changed?.Invoke(intents);
+            Changed?.Invoke(BattleSession.Intents);
             return;
         }
 
@@ -91,7 +88,7 @@ public partial class FightController : MonoBehaviour
                 continue;
             }
 
-            intents.Add(new Intent(character, IntentAction.Pending, false, order));
+            BattleSession.AddIntent(new Intent(character, IntentAction.Pending, false, order));
             order++;
         }
 
@@ -102,12 +99,12 @@ public partial class FightController : MonoBehaviour
                 continue;
             }
 
-            intents.Add(Brain.Decide(character, order));
+            BattleSession.AddIntent(Brain.Decide(character, order));
             order++;
         }
 
-        intents.Sort(IntentComparison.Compare);
-        Changed?.Invoke(intents);
+        BattleSession.SortIntents();
+        Changed?.Invoke(BattleSession.Intents);
     }
 
     static void SetAttack(Character actor, GridCell targetCell)
@@ -121,16 +118,19 @@ public partial class FightController : MonoBehaviour
             return;
         }
 
-        for (int i = 0; i < intents.Count; i++)
+        for (int i = 0; i < BattleSession.Intents.Count; i++)
         {
-            Intent current = intents[i];
+            Intent current = BattleSession.Intents[i];
             if (current.IsEnemy || current.Actor != actor)
             {
                 continue;
             }
 
-            intents[i] = new Intent(actor, IntentAction.Attack, false, current.Order, target, targetCell);
-            Changed?.Invoke(intents);
+            if (BattleSession.ReplaceAllyIntent(actor, new Intent(actor, IntentAction.Attack, false, current.Order, target, targetCell)))
+            {
+                Changed?.Invoke(BattleSession.Intents);
+            }
+
             return;
         }
     }
@@ -142,16 +142,19 @@ public partial class FightController : MonoBehaviour
             return;
         }
 
-        for (int i = 0; i < intents.Count; i++)
+        for (int i = 0; i < BattleSession.Intents.Count; i++)
         {
-            Intent current = intents[i];
+            Intent current = BattleSession.Intents[i];
             if (current.IsEnemy || current.Actor != actor)
             {
                 continue;
             }
 
-            intents[i] = new Intent(actor, IntentAction.Move, false, current.Order, null, destination);
-            Changed?.Invoke(intents);
+            if (BattleSession.ReplaceAllyIntent(actor, new Intent(actor, IntentAction.Move, false, current.Order, null, destination)))
+            {
+                Changed?.Invoke(BattleSession.Intents);
+            }
+
             return;
         }
     }
@@ -238,7 +241,7 @@ public partial class FightController : MonoBehaviour
 
         resolving = true;
         IsFighting = true;
-        Changed?.Invoke(intents);
+        Changed?.Invoke(BattleSession.Intents);
         Refresh();
         FightBegin.Raise();
         IntentPreview.Clear();

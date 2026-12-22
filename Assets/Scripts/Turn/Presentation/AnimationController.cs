@@ -35,7 +35,7 @@ public class AnimationController : MonoBehaviour
 
     IEnumerator Present()
     {
-        List<Intent> order = new List<Intent>(FightController.Intents);
+        List<Intent> order = new List<Intent>(BattleSession.Intents);
         List<IntentPlayback> playbacks = new List<IntentPlayback>(order.Count);
         for (int i = 0; i < order.Count; i++)
         {

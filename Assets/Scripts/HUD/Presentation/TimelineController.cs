@@ -9,7 +9,7 @@ public class TimelineController : MonoBehaviour
     {
         FightController.Changed += Show;
         TimelineHover.Changed += OnTimelineHover;
-        Show(FightController.Intents);
+        Show(BattleSession.Intents);
     }
 
     void OnDisable()
