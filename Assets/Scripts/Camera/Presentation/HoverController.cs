@@ -8,20 +8,13 @@ public class HoverController : MonoBehaviour
 
     void Awake()
     {
-        view = GetComponent<Camera>();
-        if (view == null)
-        {
-            view = Camera.main;
-        }
+        view = Camera.main;
     }
 
     void Update()
     {
         GridCellController next = FindHovered();
-        if (next == current)
-        {
-            return;
-        }
+        if (next == current) return;
 
         current = next;
         if (current != null)
@@ -41,22 +34,19 @@ public class HoverController : MonoBehaviour
 
     GridCellController FindHovered()
     {
-        if (view == null || Pointer.current == null)
-        {
-            return null;
-        }
+        if (view == null || Pointer.current == null) return null;
 
         Ray ray = view.ScreenPointToRay(Pointer.current.position.ReadValue());
-        if (!Physics.Raycast(ray, out RaycastHit hit))
-        {
-            return null;
-        }
+        if (!Physics.Raycast(ray, out RaycastHit hit)) return null;
 
         CharacterController character = PointerHitHelper.Character(hit);
         if (character != null)
-        {
-            return FindCellView.Find(FindObjectsByType<GridCellController>(), character.Row, character.Column, character.IsEnemy);
-        }
+            return FindCellView.Find(
+                FindObjectsByType<GridCellController>(),
+                character.Row,
+                character.Column,
+                character.IsEnemy
+            );        
 
         return PointerHitHelper.Cell(hit);
     }
