@@ -9,24 +9,14 @@ public class ClickController : MonoBehaviour
 
     void Awake()
     {
-        view = GetComponent<Camera>();
-        if (view == null)
-        {
-            view = Camera.main;
-        }
+       view = Camera.main;
     }
 
     void Update()
     {
-        if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame)
-        {
-            return;
-        }
+        if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame) return;
 
-        if (IsPointerOverUi())
-        {
-            return;
-        }
+        if (IsPointerOverUi()) return;
 
         Ray ray = view.ScreenPointToRay(Pointer.current.position.ReadValue());
         if (!Physics.Raycast(ray, out RaycastHit hit))
@@ -35,46 +25,50 @@ public class ClickController : MonoBehaviour
             return;
         }
 
-        CharacterController character = PointerHitHelper.Character(hit);
-        if (character != null)
-        {
-            if (character.Character == null || !character.Character.IsAlive)
-            {
-                GridCellController deadCell = FindCellView.Find(
-                    FindObjectsByType<GridCellController>(),
-                    character.Row,
-                    character.Column,
-                    character.IsEnemy);
-                if (deadCell != null)
-                {
-                    CellClick.Raise(deadCell);
-                    return;
-                }
-
-                WorldClick.Raise();
-                return;
-            }
-
-            CharacterClick.Raise(character);
-            return;
-        }
-
-        GridCellController cell = PointerHitHelper.Cell(hit);
-        if (cell != null)
-        {
-            CellClick.Raise(cell);
-            return;
-        }
+        if (HandleCharacter(hit)) return;
+        if (HandleCell(hit)) return;
 
         WorldClick.Raise();
     }
 
+    bool HandleCharacter(RaycastHit hit)
+    {
+        CharacterController character = PointerHitHelper.Character(hit);
+        if (character == null) return false;
+
+        if (!character.Character.IsAlive)
+        {
+            GridCellController cell = FindCellView.Find(
+                FindObjectsByType<GridCellController>(),
+                character.Row,
+                character.Column,
+                character.IsEnemy);
+            if (cell != null)
+            {
+                CellClick.Raise(cell);
+                return true;
+            }
+
+            WorldClick.Raise();
+            return true;
+        }
+
+        CharacterClick.Raise(character);
+        return true;
+    }
+
+    bool HandleCell(RaycastHit hit)
+    {
+        GridCellController cell = PointerHitHelper.Cell(hit);
+        if (cell == null) return false;
+
+        CellClick.Raise(cell);
+        return true;
+    }
+
     static bool IsPointerOverUi()
     {
-        if (EventSystem.current == null || Pointer.current == null)
-        {
-            return false;
-        }
+        if (EventSystem.current == null || Pointer.current == null) return false;
 
         PointerEventData eventData = new PointerEventData(EventSystem.current)
         {
