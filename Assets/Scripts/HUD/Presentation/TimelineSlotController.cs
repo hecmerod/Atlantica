@@ -2,42 +2,46 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
-{
+public class TimelineSlotController
+    : MonoBehaviour,
+        IPointerEnterHandler,
+        IPointerExitHandler,
+        IPointerClickHandler {
     static readonly Color AllyColor = new Color(0.18f, 0.42f, 0.72f, 0.95f);
     static readonly Color EnemyColor = new Color(0.72f, 0.22f, 0.22f, 0.95f);
     static readonly Color CreatedColor = new Color(0.22f, 0.62f, 0.32f, 0.95f);
     static readonly Color PendingColor = new Color(0.45f, 0.45f, 0.45f, 0.95f);
     const float PlayedAlpha = 0.45f;
 
-    [SerializeField] Image background;
-    [SerializeField] Text slotName;
-    [SerializeField] Text action;
+    [SerializeField]
+    Image background;
+
+    [SerializeField]
+    Text slotName;
+
+    [SerializeField]
+    Text action;
 
     Intent intent;
     bool hovered;
     bool createdClicked;
     bool played;
 
-    void Awake()
-    {
+    void Awake() {
         Bind();
     }
 
-    void OnEnable()
-    {
+    void OnEnable() {
         CharacterSelection.Changed += OnSelectionChanged;
         IntentPlay.Raised += OnIntentPlay;
         RefreshColor();
     }
 
-    public void Show(Intent intent)
-    {
+    public void Show(Intent intent) {
         Bind();
         bool createdNow = intent != null && intent.Action != IntentAction.Pending;
         bool wasCreated = this.intent != null && this.intent.Action != IntentAction.Pending;
-        if (!createdNow || !wasCreated)
-        {
+        if (!createdNow || !wasCreated) {
             createdClicked = false;
         }
 
@@ -46,24 +50,20 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         gameObject.SetActive(true);
         RefreshColor();
 
-        if (slotName != null)
-        {
+        if (slotName != null) {
             slotName.text = SlotName(intent);
         }
 
-        if (action != null)
-        {
+        if (action != null) {
             action.text = intent.Action.ToString();
         }
     }
 
-    public void Hide()
-    {
+    public void Hide() {
         intent = null;
         played = false;
         createdClicked = false;
-        if (hovered)
-        {
+        if (hovered) {
             hovered = false;
             TimelineHover.Clear();
         }
@@ -71,10 +71,8 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         gameObject.SetActive(false);
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (intent == null)
-        {
+    public void OnPointerEnter(PointerEventData eventData) {
+        if (intent == null) {
             return;
         }
 
@@ -82,10 +80,8 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         TimelineHover.Set(intent);
     }
 
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (!hovered)
-        {
+    public void OnPointerExit(PointerEventData eventData) {
+        if (!hovered) {
             return;
         }
 
@@ -93,15 +89,12 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         TimelineHover.Clear();
     }
 
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (intent == null)
-        {
+    public void OnPointerClick(PointerEventData eventData) {
+        if (intent == null) {
             return;
         }
 
-        if (!intent.IsEnemy && intent.Action != IntentAction.Pending)
-        {
+        if (!intent.IsEnemy && intent.Action != IntentAction.Pending) {
             createdClicked = true;
         }
 
@@ -109,13 +102,11 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         RefreshColor();
     }
 
-    void OnDisable()
-    {
+    void OnDisable() {
         CharacterSelection.Changed -= OnSelectionChanged;
         IntentPlay.Raised -= OnIntentPlay;
 
-        if (!hovered)
-        {
+        if (!hovered) {
             return;
         }
 
@@ -123,111 +114,88 @@ public class TimelineSlotController : MonoBehaviour, IPointerEnterHandler, IPoin
         TimelineHover.Clear();
     }
 
-    void OnSelectionChanged(Character character)
-    {
+    void OnSelectionChanged(Character character) {
         RefreshColor();
     }
 
-    void OnIntentPlay(Intent playedIntent)
-    {
-        if (intent != null && playedIntent == intent)
-        {
+    void OnIntentPlay(Intent playedIntent) {
+        if (intent != null && playedIntent == intent) {
             played = true;
             RefreshColor();
         }
     }
 
-    void RefreshColor()
-    {
-        if (background == null || intent == null)
-        {
+    void RefreshColor() {
+        if (background == null || intent == null) {
             return;
         }
 
         background.color = SlotColor();
 
         float textAlpha = played ? PlayedAlpha : 1f;
-        if (slotName != null)
-        {
+        if (slotName != null) {
             Color nameColor = slotName.color;
             nameColor.a = textAlpha;
             slotName.color = nameColor;
         }
 
-        if (action != null)
-        {
+        if (action != null) {
             Color actionColor = action.color;
             actionColor.a = textAlpha;
             action.color = actionColor;
         }
     }
 
-    Color SlotColor()
-    {
+    Color SlotColor() {
         Color color;
-        if (intent.IsEnemy)
-        {
+        if (intent.IsEnemy) {
             color = EnemyColor;
-        }
-        else if (intent.Action != IntentAction.Pending)
-        {
-            if (createdClicked && CharacterSelection.Current == intent.Actor)
-            {
+        } else if (intent.Action != IntentAction.Pending) {
+            if (createdClicked && CharacterSelection.Current == intent.Actor) {
                 color = AllyColor;
-            }
-            else
-            {
+            } else {
                 color = CreatedColor;
             }
-        }
-        else if (CharacterSelection.Current == intent.Actor)
-        {
+        } else if (CharacterSelection.Current == intent.Actor) {
             color = AllyColor;
-        }
-        else
-        {
+        } else {
             color = PendingColor;
         }
 
-        if (played)
-        {
+        if (played) {
             color.a = PlayedAlpha;
         }
 
         return color;
     }
 
-    void Bind()
-    {
-        if (background == null)
-        {
+    void Bind() {
+        if (background == null) {
             background = GetComponent<Image>();
         }
 
-        if (background != null)
-        {
+        if (background != null) {
             background.raycastTarget = true;
         }
 
-        if (slotName == null)
-        {
+        if (slotName == null) {
             Transform child = transform.Find("Name");
             slotName = child != null ? child.GetComponent<Text>() : null;
         }
 
-        if (action == null)
-        {
+        if (action == null) {
             Transform child = transform.Find("Action");
             action = child != null ? child.GetComponent<Text>() : null;
         }
     }
 
-    static string SlotName(Intent intent)
-    {
+    static string SlotName(Intent intent) {
         string name = intent.Actor.Id;
-        GridCell cell = OccupiedByHelper.FindCell(BattleSession.Occupants(intent.IsEnemy), intent.Actor);
-        if (cell == null)
-        {
+        GridCell cell = OccupiedByHelper.FindCell(
+            BattleSession.Occupants(intent.IsEnemy),
+            intent.Actor
+        );
+        if (cell == null) {
             return name;
         }
 

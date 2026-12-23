@@ -1,5 +1,4 @@
-public class Intent
-{
+public class Intent {
     public IntentAction Action { get; }
     public Character Actor { get; }
     public Character Target { get; }
@@ -13,8 +12,8 @@ public class Intent
         bool isEnemy,
         int order,
         Character target = null,
-        GridCell destination = null)
-    {
+        GridCell destination = null
+    ) {
         Actor = actor;
         IsEnemy = isEnemy;
         Order = order;

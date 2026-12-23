@@ -1,17 +1,26 @@
 using UnityEngine;
 
-public abstract class CharacterSO : ScriptableObject
-{
-    [SerializeField] string id;
-    [SerializeField] int life;
-    [SerializeField] int speed;
-    [SerializeReference] Attack attack;
-    [SerializeReference] Move move;
-    [SerializeReference] Skill skill;
+public abstract class CharacterSO : ScriptableObject {
+    [SerializeField]
+    string id;
+
+    [SerializeField]
+    int life;
+
+    [SerializeField]
+    int speed;
+
+    [SerializeReference]
+    Attack attack;
+
+    [SerializeReference]
+    Move move;
+
+    [SerializeReference]
+    Skill skill;
 
     public string Id => id;
-    public int Life
-    {
+    public int Life {
         get => life;
         set => life = value;
     }

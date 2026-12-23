@@ -1,3 +1,1 @@
-public class Ally : Character
-{
-}
+public class Ally : Character { }

@@ -1,5 +1,3 @@
 using UnityEngine;
 
-public class AllyController : CharacterController
-{
-}
+public class AllyController : CharacterController { }

@@ -1,5 +1,4 @@
-public enum AttackRange
-{
+public enum AttackRange {
     Single,
     Vertical2,
     Vertical3,

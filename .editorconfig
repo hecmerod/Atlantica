@@ -1,0 +1,22 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+end_of_line = crlf
+insert_final_newline = true
+charset = utf-8
+
+dotnet_sort_system_directives_first = true
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
+
+# Diagnostics
+dotnet_diagnostic.IDE0005.severity = warning   # unnecessary using
+dotnet_diagnostic.IDE0051.severity = warning   # unused private member
+dotnet_diagnostic.IDE0059.severity = warning   # unnecessary value assignment
+dotnet_diagnostic.CS0168.severity = warning    # unused variable declared
+dotnet_diagnostic.CS0219.severity = warning    # variable assigned but never used
+dotnet_diagnostic.CA1822.severity = suggestion # member can be static

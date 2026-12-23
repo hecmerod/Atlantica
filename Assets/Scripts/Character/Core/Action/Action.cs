@@ -1,7 +1,4 @@
 using System;
 
 [Serializable]
-public abstract class Action
-{
-
-}
+public abstract class Action { }

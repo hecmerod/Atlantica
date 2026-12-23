@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 
 [NoAutoStaticsCleanup]
-public static partial class BattleSession
-{
+public static partial class BattleSession {
     static readonly List<Intent> intents = new List<Intent>();
 
     public static Batallion Allies { get; private set; }
@@ -17,8 +16,12 @@ public static partial class BattleSession
 
     public static IReadOnlyList<Intent> Intents => intents;
 
-    public static void Set(BatallionSO allies, BatallionSO enemies, int enemyGridRows = 3, int enemyGridColumns = 3)
-    {
+    public static void Set(
+        BatallionSO allies,
+        BatallionSO enemies,
+        int enemyGridRows = 3,
+        int enemyGridColumns = 3
+    ) {
         AllyGrid = new Grid(3, 3);
         EnemyGrid = new Grid(enemyGridRows, enemyGridColumns);
 
@@ -33,38 +36,30 @@ public static partial class BattleSession
         ClearIntents();
     }
 
-    public static void ClearIntents()
-    {
+    public static void ClearIntents() {
         intents.Clear();
     }
 
-    public static void AddIntent(Intent intent)
-    {
-        if (intent == null)
-        {
+    public static void AddIntent(Intent intent) {
+        if (intent == null) {
             return;
         }
 
         intents.Add(intent);
     }
 
-    public static void SortIntents()
-    {
+    public static void SortIntents() {
         intents.Sort(IntentComparison.Compare);
     }
 
-    public static bool ReplaceAllyIntent(Character actor, Intent intent)
-    {
-        if (actor == null || intent == null)
-        {
+    public static bool ReplaceAllyIntent(Character actor, Intent intent) {
+        if (actor == null || intent == null) {
             return false;
         }
 
-        for (int i = 0; i < intents.Count; i++)
-        {
+        for (int i = 0; i < intents.Count; i++) {
             Intent current = intents[i];
-            if (current.IsEnemy || current.Actor != actor)
-            {
+            if (current.IsEnemy || current.Actor != actor) {
                 continue;
             }
 
@@ -75,18 +70,15 @@ public static partial class BattleSession
         return false;
     }
 
-    public static Character[,] Occupants(bool isEnemy)
-        => isEnemy ? EnemyOccupants : AllyOccupants;
+    public static Character[,] Occupants(bool isEnemy) => isEnemy ? EnemyOccupants : AllyOccupants;
 
-    static void FillOccupiedBy(BatallionSO batallion, bool isEnemy)
-    {
+    static void FillOccupiedBy(BatallionSO batallion, bool isEnemy) {
         Batallion runtime = isEnemy ? Enemies : Allies;
         Character[,] occupants = Occupants(isEnemy);
 
         int count = batallion.Members.Count;
 
-        for (int i = 0; i < count; i++)
-        {
+        for (int i = 0; i < count; i++) {
             BatallionMemberSO member = batallion.Members[i];
             Character character = runtime.Characters[i];
 

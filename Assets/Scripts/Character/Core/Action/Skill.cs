@@ -1,6 +1,4 @@
 using System;
 
 [Serializable]
-public abstract class Skill : Action
-{
-}
+public abstract class Skill : Action { }

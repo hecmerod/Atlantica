@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BattleInstantiator : MonoBehaviour
-{
-    [SerializeField] GridCellController gridCellPrefab;
-    [SerializeField] List<CharacterPrefab> characterPrefabs;
+public class BattleInstantiator : MonoBehaviour {
+    [SerializeField]
+    GridCellController gridCellPrefab;
 
-    void Start()
-    {
+    [SerializeField]
+    List<CharacterPrefab> characterPrefabs;
+
+    void Start() {
         Grid allyGrid = BattleSession.AllyGrid;
         Grid enemyGrid = BattleSession.EnemyGrid;
-        
+
         InstantiateGrid.Instantiate(gridCellPrefab, allyGrid, "AlliesGrid", false);
         InstantiateGrid.Instantiate(gridCellPrefab, enemyGrid, "EnemiesGrid", true);
         InstantiateBatallion.Instantiate(characterPrefabs, allyGrid, "Allies", false);

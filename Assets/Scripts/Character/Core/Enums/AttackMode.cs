@@ -1,5 +1,4 @@
-public enum AttackMode
-{
+public enum AttackMode {
     Melee,
     Ranged,
 }

@@ -1,17 +1,23 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class CharacterController : MonoBehaviour
-{
+public class CharacterController : MonoBehaviour {
     public Character Character { get; private set; }
     public int Row { get; private set; }
     public int Column { get; private set; }
     public bool IsEnemy { get; private set; }
 
-    [SerializeField] Transform body;
-    [SerializeField] AnimationClip attackClip;
-    [SerializeField] AnimationClip moveClip;
-    [SerializeField] AnimationClip deathClip;
+    [SerializeField]
+    Transform body;
+
+    [SerializeField]
+    AnimationClip attackClip;
+
+    [SerializeField]
+    AnimationClip moveClip;
+
+    [SerializeField]
+    AnimationClip deathClip;
 
     Vector3 restLocalPosition;
     Quaternion restLocalRotation;
@@ -30,37 +36,32 @@ public class CharacterController : MonoBehaviour
     public bool HasDeathAnimation => deathClip != null;
     public bool DeathPresented { get; private set; }
 
-    void Awake()
-    {
+    void Awake() {
         CaptureRestPose();
     }
 
-    public void Setup(Character character, int row, int column, bool isEnemy)
-    {
+    public void Setup(Character character, int row, int column, bool isEnemy) {
         Character = character;
         Row = row;
         Column = column;
         IsEnemy = isEnemy;
     }
 
-    public void Place(int row, int column, Vector3 position)
-    {
+    public void Place(int row, int column, Vector3 position) {
         StopMoveTravel();
         Setup(Character, row, column, IsEnemy);
         transform.position = position;
         name = $"{Character.Id}_{row}_{column}";
     }
 
-    public void BeginMoveTravel(Vector3 from, Vector3 to, float duration)
-    {
+    public void BeginMoveTravel(Vector3 from, Vector3 to, float duration) {
         travelFrom = from;
         travelTo = to;
         travelDuration = duration;
         hasTravel = true;
         transform.position = from;
 
-        if (duration <= 0f)
-        {
+        if (duration <= 0f) {
             transform.position = to;
             traveling = false;
             return;
@@ -70,53 +71,46 @@ public class CharacterController : MonoBehaviour
         traveling = true;
     }
 
-    public void FinishMoveTravel()
-    {
-        if (!hasTravel) return;
+    public void FinishMoveTravel() {
+        if (!hasTravel)
+            return;
 
         transform.position = travelTo;
         traveling = false;
     }
 
-    void Update()
-    {
-        if (!traveling) return;
+    void Update() {
+        if (!traveling)
+            return;
 
         float t = Mathf.Clamp01((Time.time - travelStartTime) / travelDuration);
         float eased = t * t * (3f - 2f * t);
         transform.position = Vector3.Lerp(travelFrom, travelTo, eased);
-        if (t >= 1f)
-        {
+        if (t >= 1f) {
             transform.position = travelTo;
             traveling = false;
         }
     }
 
-    void OnDisable()
-    {
+    void OnDisable() {
         FinishMoveTravel();
     }
 
-    void StopMoveTravel()
-    {
+    void StopMoveTravel() {
         traveling = false;
         hasTravel = false;
     }
 
-    public float PlayAttack()
-    {
+    public float PlayAttack() {
         return PlayClip(attackClip);
     }
 
-    public float PlayMove()
-    {
+    public float PlayMove() {
         return PlayClip(moveClip);
     }
 
-    public float PlayDeath()
-    {
-        if (DeathPresented)
-        {
+    public float PlayDeath() {
+        if (DeathPresented) {
             return 0f;
         }
 
@@ -127,22 +121,18 @@ public class CharacterController : MonoBehaviour
         return duration;
     }
 
-    public void ResetBodyPose()
-    {
-        if (DeathPresented)
-        {
+    public void ResetBodyPose() {
+        if (DeathPresented) {
             return;
         }
 
         Animation animation = GetComponent<Animation>();
-        if (animation != null)
-        {
+        if (animation != null) {
             animation.Stop();
         }
 
         Transform target = ResolveBody();
-        if (target == null)
-        {
+        if (target == null) {
             return;
         }
 
@@ -152,23 +142,19 @@ public class CharacterController : MonoBehaviour
         target.localScale = restLocalScale;
     }
 
-    float PlayClip(AnimationClip clip)
-    {
-        if (clip == null)
-        {
+    float PlayClip(AnimationClip clip) {
+        if (clip == null) {
             return 0f;
         }
 
         Animation animation = GetComponent<Animation>();
-        if (animation == null)
-        {
+        if (animation == null) {
             return 0f;
         }
 
         CaptureRestPose();
         animation.Stop();
-        if (animation.GetClip(clip.name) == null)
-        {
+        if (animation.GetClip(clip.name) == null) {
             animation.AddClip(clip, clip.name);
         }
 
@@ -176,54 +162,45 @@ public class CharacterController : MonoBehaviour
         return clip.length;
     }
 
-    float PlayDeathClip()
-    {
-        if (deathClip == null)
-        {
+    float PlayDeathClip() {
+        if (deathClip == null) {
             return 0f;
         }
 
         Animation animation = GetComponent<Animation>();
-        if (animation == null)
-        {
+        if (animation == null) {
             return 0f;
         }
 
         CaptureRestPose();
         animation.Stop();
         deathClip.wrapMode = WrapMode.ClampForever;
-        if (animation.GetClip(deathClip.name) == null)
-        {
+        if (animation.GetClip(deathClip.name) == null) {
             animation.AddClip(deathClip, deathClip.name);
         }
 
         animation.Play(deathClip.name);
         AnimationState state = animation[deathClip.name];
-        if (state != null)
-        {
+        if (state != null) {
             state.wrapMode = WrapMode.ClampForever;
         }
 
         return deathClip.length;
     }
 
-    void ApplyDeadAppearance()
-    {
+    void ApplyDeadAppearance() {
         Transform target = ResolveBody();
-        if (target == null)
-        {
+        if (target == null) {
             return;
         }
 
         MeshRenderer renderer = target.GetComponent<MeshRenderer>();
-        if (renderer == null)
-        {
+        if (renderer == null) {
             return;
         }
 
         Material material = renderer.material;
-        if (material.HasProperty("_Surface"))
-        {
+        if (material.HasProperty("_Surface")) {
             material.SetFloat("_Surface", 1f);
         }
 
@@ -235,35 +212,34 @@ public class CharacterController : MonoBehaviour
         material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         material.renderQueue = (int)RenderQueue.Transparent;
 
-        if (material.HasProperty("_BaseColor"))
-        {
+        if (material.HasProperty("_BaseColor")) {
             Color color = material.GetColor("_BaseColor");
             color.a = 0.45f;
             material.SetColor("_BaseColor", color);
         }
 
-        if (material.HasProperty("_Color"))
-        {
+        if (material.HasProperty("_Color")) {
             Color color = material.GetColor("_Color");
             color.a = 0.45f;
             material.SetColor("_Color", color);
         }
     }
 
-    void DisableCollider()
-    {
+    void DisableCollider() {
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
-        if (capsule != null) capsule.enabled = false;
+        if (capsule != null)
+            capsule.enabled = false;
     }
 
     Transform ResolveBody() => body == null ? transform.Find("Body") : body;
 
-    void CaptureRestPose()
-    {
-        if (restPoseCaptured) return;
+    void CaptureRestPose() {
+        if (restPoseCaptured)
+            return;
 
         Transform target = ResolveBody();
-        if (target == null) return;
+        if (target == null)
+            return;
 
         restLocalPosition = target.localPosition;
         restLocalRotation = target.localRotation;

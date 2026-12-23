@@ -1,30 +1,30 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class InstantiateBatallion
-{
-    public static void Instantiate(List<CharacterPrefab> characterPrefabs, Grid grid, string rootName, bool isEnemy)
-    {
-        Character[,] occupants = isEnemy ? BattleSession.EnemyOccupants : BattleSession.AllyOccupants;
-        if (grid == null || occupants == null)
-        {
+public static class InstantiateBatallion {
+    public static void Instantiate(
+        List<CharacterPrefab> characterPrefabs,
+        Grid grid,
+        string rootName,
+        bool isEnemy
+    ) {
+        Character[,] occupants = isEnemy
+            ? BattleSession.EnemyOccupants
+            : BattleSession.AllyOccupants;
+        if (grid == null || occupants == null) {
             return;
         }
 
         Transform root = new GameObject(rootName).transform;
-        for (int row = 0; row < occupants.GetLength(0); row++)
-        {
-            for (int column = 0; column < occupants.GetLength(1); column++)
-            {
+        for (int row = 0; row < occupants.GetLength(0); row++) {
+            for (int column = 0; column < occupants.GetLength(1); column++) {
                 Character character = occupants[row, column];
-                if (character == null)
-                {
+                if (character == null) {
                     continue;
                 }
 
                 CharacterController prefab = FindPrefab.Find(character, characterPrefabs);
-                if (prefab == null)
-                {
+                if (prefab == null) {
                     Debug.LogError($"No prefab assigned for {character.Id}.");
                     continue;
                 }

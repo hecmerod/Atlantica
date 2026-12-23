@@ -1,5 +1,4 @@
-public enum IntentAction
-{
+public enum IntentAction {
     Pending,
     Attack,
     Move,
