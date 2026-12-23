@@ -72,10 +72,7 @@ public class CharacterController : MonoBehaviour
 
     public void FinishMoveTravel()
     {
-        if (!hasTravel)
-        {
-            return;
-        }
+        if (!hasTravel) return;
 
         transform.position = travelTo;
         traveling = false;
@@ -83,10 +80,7 @@ public class CharacterController : MonoBehaviour
 
     void Update()
     {
-        if (!traveling)
-        {
-            return;
-        }
+        if (!traveling) return;
 
         float t = Mathf.Clamp01((Time.time - travelStartTime) / travelDuration);
         float eased = t * t * (3f - 2f * t);
@@ -259,34 +253,17 @@ public class CharacterController : MonoBehaviour
     void DisableCollider()
     {
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
-        if (capsule != null)
-        {
-            capsule.enabled = false;
-        }
+        if (capsule != null) capsule.enabled = false;
     }
 
-    Transform ResolveBody()
-    {
-        if (body == null)
-        {
-            body = transform.Find("Body");
-        }
-
-        return body;
-    }
+    Transform ResolveBody() => body == null ? transform.Find("Body") : body;
 
     void CaptureRestPose()
     {
-        if (restPoseCaptured)
-        {
-            return;
-        }
+        if (restPoseCaptured) return;
 
         Transform target = ResolveBody();
-        if (target == null)
-        {
-            return;
-        }
+        if (target == null) return;
 
         restLocalPosition = target.localPosition;
         restLocalRotation = target.localRotation;
