@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -15,19 +14,3 @@ public class BatallionSO : ScriptableObject
 }
 
 
-[Serializable]
-public class BatallionMemberSO
-{
-    [SerializeField] CharacterSO character;
-    [SerializeField] int row;
-    [SerializeField] int column;
-
-    public CharacterSO Character => character;
-    public int Row => row;
-    public int Column => column;
-
-    public void Assign(CharacterSO character)
-    {
-        this.character = character;
-    }
-}
