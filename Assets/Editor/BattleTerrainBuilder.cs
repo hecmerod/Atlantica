@@ -13,16 +13,10 @@ public static class BattleTerrainBuilder {
     const float BoardHalfWidth = 3.6f;
     const float BoardHalfDepth = 7.6f;
 
-    static readonly (float x, float z, float height, float radius)[] Peaks = {
-        (-14f, -12f, 7.0f, 5.5f),
-        (-16f,  -2f, 6.6f, 5.0f),
-        (-14f,  10f, 7.2f, 5.5f),
-        ( -6f, -16f, 5.8f, 5.0f),
-        ( -4f,  16f, 6.0f, 5.0f),
-        (  6f, -15f, 4.2f, 4.2f),
-        (  6f,  15f, 4.4f, 4.2f),
-        ( 17f,   0f, 1.2f, 4.5f)
-    };
+    const int PeakCount = 8;
+    const float PeakRingRadius = 14f;
+    const float PeakBaseHeight = 6.4f;
+    const float PeakRadius = 5.2f;
 
     [MenuItem("Atlantica/Rebuild Battle Terrain")]
     public static void Build() {
@@ -86,7 +80,7 @@ public static class BattleTerrainBuilder {
 
         EditorUtility.SetDirty(data);
         AssetDatabase.SaveAssets();
-        Debug.Log("Rebuilt BattleTerrain: grass clearing with surrounding mountains.");
+        Debug.Log("Rebuilt BattleTerrain: grass meadow with a surrounding mountain ring.");
     }
 
     static float HeightAt(float x, float z) {
@@ -99,13 +93,18 @@ public static class BattleTerrainBuilder {
 
         float ridge = 1f - Mathf.Abs(2f * ValueNoise(x * 0.16f, z * 0.16f, 29) - 1f);
         float detail = (ValueNoise(x * 0.65f, z * 0.65f, 41) - 0.5f) * 0.9f;
-        float mountain = 0f;
+        float mountain = RingMountain(x, z);
 
-        for (int i = 0; i < Peaks.Length; i++) {
-            (float px, float pz, float peakHeight, float radius) = Peaks[i];
+        for (int i = 0; i < PeakCount; i++) {
+            float angle = i / (float)PeakCount * Mathf.PI * 2f;
+            float px = Mathf.Cos(angle) * PeakRingRadius;
+            float pz = Mathf.Sin(angle) * PeakRingRadius;
+            float peakHeight = PeakBaseHeight
+                + (ValueNoise(i * 3.7f, 0f, 60 + i) - 0.5f) * 1.4f;
+
             float offsetX = x - px;
             float offsetZ = z - pz;
-            float sigma = radius * (0.85f + 0.3f * ValueNoise(x * 0.1f, z * 0.1f, 60 + i));
+            float sigma = PeakRadius * (0.85f + 0.3f * ValueNoise(x * 0.1f, z * 0.1f, 70 + i));
             float bump = Mathf.Exp(-(offsetX * offsetX + offsetZ * offsetZ) / (2f * sigma * sigma));
             mountain = Mathf.Max(mountain, peakHeight * bump);
         }
@@ -113,12 +112,22 @@ public static class BattleTerrainBuilder {
         mountain *= 0.78f + 0.34f * ridge;
         mountain += detail * Smoothstep(0.3f, 2f, mountain);
 
-        // Keep a grassy ring around the board, and keep the camera's view in front clear.
+        // Keep a grassy meadow around the board; mountains rise outside that ring on all sides.
         mountain *= Smoothstep(1.5f, 7.5f, distance);
-        float cameraCorridor = Smoothstep(3f, 11f, x) * (1f - Smoothstep(3f, 8f, Mathf.Abs(z)));
-        mountain *= Mathf.Lerp(1f, 0.18f, cameraCorridor);
 
         return Mathf.Clamp(meadow + mountain, 0f, 7.6f);
+    }
+
+    static float RingMountain(float x, float z) {
+        float radial = Mathf.Sqrt(x * x + z * z);
+        float ring = Smoothstep(10.5f, 13.5f, radial) * (1f - Smoothstep(17.5f, 19.5f, radial));
+        if (ring <= 0f) {
+            return 0f;
+        }
+
+        float angle = Mathf.Atan2(z, x);
+        float variation = ValueNoise(angle * 2.6f, radial * 0.22f, 88);
+        return ring * (4.6f + 2.4f * variation);
     }
 
     static float SlopeAt(float x, float z) {

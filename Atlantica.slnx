@@ -52,8 +52,8 @@
   <Project Path="Unity.AI.Image.csproj" />
   <Project Path="Unity.AI.Generators.UI.csproj" />
   <Project Path="Unity.Rider.Editor.csproj" />
-  <Project Path="Unity.AI.Generators.IO.csproj" />
   <Project Path="Unity.Cursor.Editor.csproj" />
+  <Project Path="Unity.AI.Generators.IO.csproj" />
   <Project Path="HFDownloader.csproj" />
   <Project Path="Unity.AI.Assistant.Integrations.Profiler.Editor.csproj" />
   <Project Path="Unity.AI.Search.Editor.csproj" />

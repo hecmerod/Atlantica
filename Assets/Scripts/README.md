@@ -10,7 +10,7 @@ Each domain lives in its own folder. Inside a domain, split by role:
 Assets/Scripts/
   Battle/       session, starter, spawn, events
   Batallion/    battalion runtime and ScriptableObjects
-  Camera/       hover and click input
+  Camera/       hover, click, and orbit camera input
   Character/    runtime characters, actions, prefabs, ScriptableObjects
   Grid/         cells, occupancy queries, attack cells, cell views
   HUD/          selection HUD and timeline
