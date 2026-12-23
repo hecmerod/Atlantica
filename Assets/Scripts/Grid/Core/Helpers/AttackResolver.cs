@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 public static class AttackResolver {
     public static List<GridCell> CellsToAttack(Attack attack, Character[,] characters) {
