@@ -8,7 +8,60 @@
     "dotnet.defaultSolution": "Atlantica.sln",
     "dotnet.preferCSharpExtension": true,
     "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution",
-    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution"
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution",
+    "editor.semanticHighlighting.enabled": true,
+    "editor.semanticTokenColorCustomizations": {
+      "enabled": true,
+      "rules": {
+        "class": "#4EC9B0",
+        "class.declaration": "#4EC9B0",
+        "class.builtin": "#4EC9B0",
+        "class.typeHint": "#4EC9B0",
+        "type": "#4EC9B0",
+        "struct": "#4EC9B0",
+        "interface": "#4EC9B0",
+        "enum": "#4EC9B0",
+        "enumMember": "#4EC9B0",
+        "namespace": "#4EC9B0",
+        "typeParameter": "#4EC9B0",
+        "variable": "#9CDCFE",
+        "variable.constant": "#9CDCFE",
+        "variable.readonly": "#9CDCFE",
+        "variable.declaration.readonly": "#9CDCFE",
+        "parameter": "#9CDCFE",
+        "field": "#9CDCFE"
+      }
+    },
+    "editor.tokenColorCustomizations": {
+      "textMateRules": [
+        {
+          "scope": [
+            "support.class",
+            "entity.name.type.class",
+            "entity.name.type.namespace",
+            "entity.name.type",
+            "entity.name.namespace",
+            "entity.name.class",
+            "support.type"
+          ],
+          "settings": { "foreground": "#4EC9B0" }
+        },
+        {
+          "scope": [
+            "variable.other.readwrite",
+            "variable.other.constant",
+            "support.variable",
+            "variable.other.object.property",
+            "variable.other.object",
+            "entity.name.variable.local.cs",
+            "entity.name.variable.field.cs",
+            "entity.name.variable.property.cs",
+            "entity.name.variable.parameter.cs"
+          ],
+          "settings": { "foreground": "#9CDCFE" }
+        }
+      ]
+    }
   },
   "extensions": {
     "recommendations": [
