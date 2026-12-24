@@ -3,8 +3,8 @@ using System.Linq;
 using UnityEngine;
 
 public static class GridHelper {
-    public const float CellSize = 2f;
-    public const float GridGap = 4f;
+    public const float CellSize = 2.2f;
+    public const float GridGap = 5f;
     public const float CellHeightOffset = 0.05f;
 
     public static Vector3 GetCellPosition(Grid grid, GridCell cell, bool isEnemy) =>
