@@ -1,0 +1,115 @@
+{
+  "query": "barbarian_soldier",
+  "source_dir": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier",
+  "model_gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/barbarian_soldier.gr2",
+  "unity_name": "BarbarianSoldier",
+  "unity_folder": "barbarianSoldier",
+  "out_dir": "/Users/hecmerod/Projects/Metin2ToUnity/generated/barbarianSoldier",
+  "addon_dir": "/Users/hecmerod/Projects/Metin2ToUnity/wild-dog-unity-work/addon",
+  "textures": [
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/barbarian_soldier.DDS",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/generated/barbarianSoldier/BarbarianSoldier_Diffuse.png",
+      "material_name": "2 - Default"
+    }
+  ],
+  "materials": [
+    "/Users/hecmerod/Projects/Metin2ToUnity/generated/barbarianSoldier/BarbarianSoldier_Diffuse.png"
+  ],
+  "clips": [
+    {
+      "src": "00",
+      "name": "Idle",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/00.gr2"
+    },
+    {
+      "src": "00_1",
+      "name": "Idle2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/00_1.gr2"
+    },
+    {
+      "src": "03",
+      "name": "Run",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/03.GR2"
+    },
+    {
+      "src": "03_1",
+      "name": "Run2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/03_1.GR2"
+    },
+    {
+      "src": "20",
+      "name": "Attack1",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/20.GR2"
+    },
+    {
+      "src": "20_1",
+      "name": "Attack2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/20_1.GR2"
+    },
+    {
+      "src": "30",
+      "name": "Hit_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/30.GR2"
+    },
+    {
+      "src": "30_1",
+      "name": "Hit_Front2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/30_1.GR2"
+    },
+    {
+      "src": "31",
+      "name": "Death_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/31.gr2"
+    },
+    {
+      "src": "31_1",
+      "name": "Death_Front2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/31_1.GR2"
+    },
+    {
+      "src": "32",
+      "name": "Knockdown_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/32.GR2"
+    },
+    {
+      "src": "33",
+      "name": "StandUp",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/33.gr2"
+    },
+    {
+      "src": "34",
+      "name": "Hit_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/34.gr2"
+    },
+    {
+      "src": "34_1",
+      "name": "Hit_Back2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/34_1.gr2"
+    },
+    {
+      "src": "35",
+      "name": "Knockdown_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/35.GR2"
+    },
+    {
+      "src": "36",
+      "name": "StandUp_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/36.GR2"
+    },
+    {
+      "src": "37",
+      "name": "Death_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/37.GR2"
+    },
+    {
+      "src": "37_1",
+      "name": "Death_Back2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/barbarian_soldier/37_1.GR2"
+    }
+  ],
+  "scale": 0.01,
+  "fps": 30,
+  "verify": false,
+  "keep_work": false
+}

@@ -2,6 +2,12 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 public class CharacterController : MonoBehaviour {
+    public const string IdleState = "Idle";
+    public const string AttackState = "Attack";
+    public const string MoveState = "Move";
+    public const string DeathState = "Death";
+    public const float StateFade = 0.1f;
+
     public Character Character { get; private set; }
     public int Row { get; private set; }
     public int Column { get; private set; }
@@ -31,12 +37,17 @@ public class CharacterController : MonoBehaviour {
     bool traveling;
     bool hasTravel;
 
-    public bool HasAttackAnimation => attackClip != null;
-    public bool HasMoveAnimation => moveClip != null;
-    public bool HasDeathAnimation => deathClip != null;
+    Animator animator;
+    Animation legacyAnimation;
+
+    public bool HasAttackAnimation => HasClipForState(attackClip, AttackState);
+    public bool HasMoveAnimation => HasClipForState(moveClip, MoveState);
+    public bool HasDeathAnimation => HasClipForState(deathClip, DeathState);
     public bool DeathPresented { get; private set; }
 
     void Awake() {
+        animator = GetComponentInChildren<Animator>();
+        legacyAnimation = GetComponent<Animation>();
         CaptureRestPose();
     }
 
@@ -102,11 +113,11 @@ public class CharacterController : MonoBehaviour {
     }
 
     public float PlayAttack() {
-        return PlayClip(attackClip);
+        return PlayPresentationClip(attackClip, AttackState);
     }
 
     public float PlayMove() {
-        return PlayClip(moveClip);
+        return PlayPresentationClip(moveClip, MoveState);
     }
 
     public float PlayDeath() {
@@ -114,7 +125,8 @@ public class CharacterController : MonoBehaviour {
             return 0f;
         }
 
-        float duration = PlayDeathClip();
+        CaptureRestPose();
+        float duration = PlayPresentationClip(deathClip, DeathState, hold: true);
         ApplyDeadAppearance();
         DisableCollider();
         DeathPresented = true;
@@ -126,9 +138,16 @@ public class CharacterController : MonoBehaviour {
             return;
         }
 
-        Animation animation = GetComponent<Animation>();
-        if (animation != null) {
-            animation.Stop();
+        if (CharacterAnimationHelper.UsesAnimator(animator)) {
+            if (CharacterAnimationHelper.HasState(animator, IdleState)) {
+                animator.CrossFadeInFixedTime(IdleState, StateFade, 0, 0f);
+            }
+
+            return;
+        }
+
+        if (legacyAnimation != null) {
+            legacyAnimation.Stop();
         }
 
         Transform target = ResolveBody();
@@ -142,64 +161,46 @@ public class CharacterController : MonoBehaviour {
         target.localScale = restLocalScale;
     }
 
-    float PlayClip(AnimationClip clip) {
+    bool HasClipForState(AnimationClip clip, string state) {
+        if (clip == null) {
+            return false;
+        }
+
+        if (CharacterAnimationHelper.UsesAnimator(animator)) {
+            return CharacterAnimationHelper.HasState(animator, state);
+        }
+
+        return legacyAnimation != null;
+    }
+
+    float PlayPresentationClip(AnimationClip clip, string state, bool hold = false) {
         if (clip == null) {
             return 0f;
         }
 
-        Animation animation = GetComponent<Animation>();
-        if (animation == null) {
-            return 0f;
-        }
-
         CaptureRestPose();
-        animation.Stop();
-        if (animation.GetClip(clip.name) == null) {
-            animation.AddClip(clip, clip.name);
+
+        if (CharacterAnimationHelper.UsesAnimator(animator)) {
+            return CharacterAnimationHelper.PlayState(animator, state, clip, StateFade);
         }
 
-        animation.Play(clip.name);
-        return clip.length;
-    }
-
-    float PlayDeathClip() {
-        if (deathClip == null) {
-            return 0f;
-        }
-
-        Animation animation = GetComponent<Animation>();
-        if (animation == null) {
-            return 0f;
-        }
-
-        CaptureRestPose();
-        animation.Stop();
-        deathClip.wrapMode = WrapMode.ClampForever;
-        if (animation.GetClip(deathClip.name) == null) {
-            animation.AddClip(deathClip, deathClip.name);
-        }
-
-        animation.Play(deathClip.name);
-        AnimationState state = animation[deathClip.name];
-        if (state != null) {
-            state.wrapMode = WrapMode.ClampForever;
-        }
-
-        return deathClip.length;
+        return CharacterAnimationHelper.PlayLegacy(legacyAnimation, clip, hold);
     }
 
     void ApplyDeadAppearance() {
-        Transform target = ResolveBody();
-        if (target == null) {
+        foreach (Renderer renderer in GetComponentsInChildren<Renderer>()) {
+            Material[] materials = renderer.materials;
+            for (int i = 0; i < materials.Length; i++) {
+                FadeMaterial(materials[i]);
+            }
+        }
+    }
+
+    static void FadeMaterial(Material material) {
+        if (material == null) {
             return;
         }
 
-        MeshRenderer renderer = target.GetComponent<MeshRenderer>();
-        if (renderer == null) {
-            return;
-        }
-
-        Material material = renderer.material;
         if (material.HasProperty("_Surface")) {
             material.SetFloat("_Surface", 1f);
         }
@@ -226,9 +227,10 @@ public class CharacterController : MonoBehaviour {
     }
 
     void DisableCollider() {
-        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
-        if (capsule != null)
-            capsule.enabled = false;
+        Collider collider = GetComponent<Collider>();
+        if (collider != null) {
+            collider.enabled = false;
+        }
     }
 
     Transform ResolveBody() => body == null ? transform.Find("Body") : body;

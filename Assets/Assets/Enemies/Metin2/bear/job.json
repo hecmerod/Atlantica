@@ -1,0 +1,85 @@
+{
+  "query": "bear",
+  "source_dir": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear",
+  "model_gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/bear.gr2",
+  "unity_name": "Bear",
+  "unity_folder": "bear",
+  "out_dir": "/Users/hecmerod/Projects/Metin2ToUnity/generated/bear",
+  "addon_dir": "/Users/hecmerod/Projects/Metin2ToUnity/wild-dog-unity-work/addon",
+  "textures": [
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/bear.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/generated/bear/Bear_Diffuse.png",
+      "material_name": "1 - Default"
+    }
+  ],
+  "materials": [
+    "/Users/hecmerod/Projects/Metin2ToUnity/generated/bear/Bear_Diffuse.png"
+  ],
+  "clips": [
+    {
+      "src": "00",
+      "name": "Idle",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/00.GR2"
+    },
+    {
+      "src": "00_1",
+      "name": "Idle2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/00_1.GR2"
+    },
+    {
+      "src": "02",
+      "name": "Walk",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/02.gr2"
+    },
+    {
+      "src": "03",
+      "name": "Run",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/03.gr2"
+    },
+    {
+      "src": "20",
+      "name": "Attack1",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/20.gr2"
+    },
+    {
+      "src": "30",
+      "name": "Hit_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/30.gr2"
+    },
+    {
+      "src": "31",
+      "name": "Death_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/31.gr2"
+    },
+    {
+      "src": "32",
+      "name": "Knockdown_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/32.GR2"
+    },
+    {
+      "src": "33",
+      "name": "StandUp",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/33.gr2"
+    },
+    {
+      "src": "34",
+      "name": "Hit_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/34.gr2"
+    },
+    {
+      "src": "35",
+      "name": "Knockdown_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/35.gr2"
+    },
+    {
+      "src": "37",
+      "name": "Death_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/bear/37.GR2"
+    }
+  ],
+  "scale": 0.01,
+  "fps": 30,
+  "verify": false,
+  "keep_work": false
+}

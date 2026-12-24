@@ -1,0 +1,82 @@
+{
+ "Idle": {
+  "src": "00.gr2",
+  "frames": 70,
+  "sec": 2.3333334922790527
+ },
+ "Idle2": {
+  "src": "00_1.gr2",
+  "frames": 80,
+  "sec": 2.6666667461395264
+ },
+ "Idle3": {
+  "src": "00_2.gr2",
+  "frames": 110,
+  "sec": 3.6666667461395264
+ },
+ "Walk": {
+  "src": "02.gr2",
+  "frames": 22,
+  "sec": 0.7333333492279053
+ },
+ "Run": {
+  "src": "03.gr2",
+  "frames": 15,
+  "sec": 0.5
+ },
+ "Attack1": {
+  "src": "20.gr2",
+  "frames": 28,
+  "sec": 0.9333333969116211
+ },
+ "Attack2": {
+  "src": "20_1.gr2",
+  "frames": 40,
+  "sec": 1.3333333730697632
+ },
+ "Hit_Front": {
+  "src": "30.gr2",
+  "frames": 25,
+  "sec": 0.8333333730697632
+ },
+ "Death_Front": {
+  "src": "31.gr2",
+  "frames": 25,
+  "sec": 0.8333333730697632
+ },
+ "Knockdown_Front": {
+  "src": "32.gr2",
+  "frames": 35,
+  "sec": 1.1666667461395264
+ },
+ "StandUp": {
+  "src": "33.gr2",
+  "frames": 30,
+  "sec": 1.0
+ },
+ "Hit_Back": {
+  "src": "34.gr2",
+  "frames": 25,
+  "sec": 0.8333333730697632
+ },
+ "Hit_Back2": {
+  "src": "34_1.gr2",
+  "frames": 25,
+  "sec": 0.8333333730697632
+ },
+ "Knockdown_Back": {
+  "src": "35.gr2",
+  "frames": 35,
+  "sec": 1.1666667461395264
+ },
+ "Death_Back": {
+  "src": "37.gr2",
+  "frames": 35,
+  "sec": 1.1666667461395264
+ },
+ "Death_Back2": {
+  "src": "37_1.gr2",
+  "frames": 24,
+  "sec": 0.8000000715255737
+ }
+}

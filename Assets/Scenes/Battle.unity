@@ -3185,8 +3185,14 @@ MonoBehaviour:
     prefab: {fileID: 4183728508645775325, guid: 19ab2b26dfa4f464cab5404d064088d9, type: 3}
   - character: {fileID: 11400000, guid: 9e603c1d4f0b4a8c1e2d3f506192a4b5, type: 2}
     prefab: {fileID: 4038404965573900112, guid: 9373cb51d34fd472486bb25e0e21e2f7, type: 3}
-  - character: {fileID: 11400000, guid: b16c53d5648324945a5fd3aced0f7bff, type: 2}
-    prefab: {fileID: 8743034766987264374, guid: 1ef4f524343144e18b93b066aca0a697, type: 3}
+  - character: {fileID: 11400000, guid: 089cc961adba4dbcaef7bc23bedb3161, type: 2}
+    prefab: {fileID: -3918979554470875968, guid: 97631229f45644e7b3200e8cc30e3691, type: 3}
+  - character: {fileID: 11400000, guid: dbab21ca71754a459b7d698f927af07c, type: 2}
+    prefab: {fileID: 8201298600361099345, guid: 300ee391aeb34e7e9de4eae28ee6919b, type: 3}
+  - character: {fileID: 11400000, guid: 2c0a54c1187c459d8b8f29d8706a9cf9, type: 2}
+    prefab: {fileID: -1211039126066742216, guid: e90fe40906f741c195e02b22beedcace, type: 3}
+  - character: {fileID: 11400000, guid: 013aaed8db0d45ba9c6f0abd93a4844d, type: 2}
+    prefab: {fileID: 1492816404117954850, guid: 839cba92c30a422bae6c5801f7d30bae, type: 3}
 --- !u!1 &902115023
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,105 @@
+{
+  "query": "stray_dog",
+  "source_dir": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog",
+  "model_gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/stray_dog.gr2",
+  "unity_name": "StrayDog",
+  "unity_folder": "strayDog",
+  "out_dir": "/Users/hecmerod/Projects/Metin2ToUnity/generated/strayDog",
+  "addon_dir": "/Users/hecmerod/Projects/Metin2ToUnity/wild-dog-unity-work/addon",
+  "textures": [
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/stray_dog.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/generated/strayDog/StrayDog_Diffuse.png",
+      "material_name": "wolf"
+    }
+  ],
+  "materials": [
+    "/Users/hecmerod/Projects/Metin2ToUnity/generated/strayDog/StrayDog_Diffuse.png"
+  ],
+  "clips": [
+    {
+      "src": "00",
+      "name": "Idle",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/00.gr2"
+    },
+    {
+      "src": "00_1",
+      "name": "Idle2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/00_1.gr2"
+    },
+    {
+      "src": "00_2",
+      "name": "Idle3",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/00_2.gr2"
+    },
+    {
+      "src": "02",
+      "name": "Walk",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/02.gr2"
+    },
+    {
+      "src": "03",
+      "name": "Run",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/03.gr2"
+    },
+    {
+      "src": "20",
+      "name": "Attack1",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/20.gr2"
+    },
+    {
+      "src": "20_1",
+      "name": "Attack2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/20_1.gr2"
+    },
+    {
+      "src": "30",
+      "name": "Hit_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/30.gr2"
+    },
+    {
+      "src": "31",
+      "name": "Death_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/31.gr2"
+    },
+    {
+      "src": "32",
+      "name": "Knockdown_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/32.gr2"
+    },
+    {
+      "src": "33",
+      "name": "StandUp",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/33.gr2"
+    },
+    {
+      "src": "34",
+      "name": "Hit_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/34.gr2"
+    },
+    {
+      "src": "34_1",
+      "name": "Hit_Back2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/34_1.gr2"
+    },
+    {
+      "src": "35",
+      "name": "Knockdown_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/35.gr2"
+    },
+    {
+      "src": "37",
+      "name": "Death_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/37.gr2"
+    },
+    {
+      "src": "37_1",
+      "name": "Death_Back2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/stray_dog/37_1.gr2"
+    }
+  ],
+  "scale": 0.01,
+  "fps": 30,
+  "verify": false,
+  "keep_work": false
+}
