@@ -63,6 +63,7 @@ public class TimelineSlotController
         intent = null;
         played = false;
         createdClicked = false;
+        HideDetails();
         if (hovered) {
             hovered = false;
             TimelineHover.Clear();
@@ -78,6 +79,7 @@ public class TimelineSlotController
 
         hovered = true;
         TimelineHover.Set(intent);
+        RefreshDetails();
     }
 
     public void OnPointerExit(PointerEventData eventData) {
@@ -86,6 +88,7 @@ public class TimelineSlotController
         }
 
         hovered = false;
+        HideDetails();
         TimelineHover.Clear();
     }
 
@@ -111,7 +114,34 @@ public class TimelineSlotController
         }
 
         hovered = false;
+        HideDetails();
         TimelineHover.Clear();
+    }
+
+    void RefreshDetails() {
+        TimelineController timeline = GetComponentInParent<TimelineController>();
+        Text details = timeline != null ? timeline.Details : null;
+        if (intent == null || details == null) {
+            HideDetails();
+            return;
+        }
+
+        if (!ActionLocale.TryType(intent.Action, out ActionType type)) {
+            HideDetails();
+            return;
+        }
+
+        Attack attack = type == ActionType.Attack ? intent.Actor?.Attack : null;
+        ActionDetailsPanel.Show(details, type, attack, transform, true);
+    }
+
+    void HideDetails() {
+        TimelineController timeline = GetComponentInParent<TimelineController>();
+        if (timeline == null) {
+            return;
+        }
+
+        ActionDetailsPanel.Hide(timeline.Details, timeline.DetailsHome);
     }
 
     void OnSelectionChanged(Character character) {

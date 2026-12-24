@@ -26,21 +26,38 @@ public static class ActionDetailsPanelSetup {
         Button skillButton = serializedHud.FindProperty("skillButton").objectReferenceValue as Button;
         Button moveButton = serializedHud.FindProperty("moveButton").objectReferenceValue as Button;
 
-        Text attackDetails = EnsurePanel(attackButton, ActionType.Attack);
-        Text skillDetails = EnsurePanel(skillButton, ActionType.Skill);
-        Text moveDetails = EnsurePanel(moveButton, ActionType.Move);
+        Text attackDetails = EnsureButtonPanel(attackButton, ActionType.Attack);
+        Text skillDetails = EnsureButtonPanel(skillButton, ActionType.Skill);
+        Text moveDetails = EnsureButtonPanel(moveButton, ActionType.Move);
 
         serializedHud.FindProperty("attackDetails").objectReferenceValue = attackDetails;
         serializedHud.FindProperty("skillDetails").objectReferenceValue = skillDetails;
         serializedHud.FindProperty("moveDetails").objectReferenceValue = moveDetails;
         serializedHud.ApplyModifiedPropertiesWithoutUndo();
 
+        TimelineController timeline = Object.FindFirstObjectByType<TimelineController>();
+        if (timeline != null) {
+            Transform home = timeline.transform.Find("Timeline");
+            if (home == null) {
+                home = timeline.transform;
+            }
+
+            Text timelineDetails = EnsurePanel(
+                home,
+                timeline.GetComponentInChildren<Text>(true),
+                true
+            );
+            SerializedObject serializedTimeline = new SerializedObject(timeline);
+            serializedTimeline.FindProperty("details").objectReferenceValue = timelineDetails;
+            serializedTimeline.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        Debug.Log("Action details panels are set up on Battle scene buttons.");
+        Debug.Log("Action details panels set up on Battle scene buttons and timeline.");
     }
 
-    static Text EnsurePanel(Button button, ActionType type) {
+    static Text EnsureButtonPanel(Button button, ActionType type) {
         if (button == null) {
             return null;
         }
@@ -52,8 +69,11 @@ public static class ActionDetailsPanelSetup {
 
         hover.Bind(type);
         EditorUtility.SetDirty(hover);
+        return EnsurePanel(button.transform, button.GetComponentInChildren<Text>(true), false);
+    }
 
-        Transform existing = button.transform.Find("Details");
+    static Text EnsurePanel(Transform parent, Text fontSource, bool ignoreLayout) {
+        Transform existing = parent.Find("Details");
         if (existing != null) {
             Transform label = existing.Find("Text");
             if (label != null) {
@@ -63,18 +83,23 @@ public static class ActionDetailsPanelSetup {
             }
         }
 
-        Text source = button.GetComponentInChildren<Text>(true);
-        GameObject panel = new GameObject("Details", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        panel.transform.SetParent(button.transform, false);
-        panel.layer = button.gameObject.layer;
+        GameObject panel = new GameObject(
+            "Details",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image)
+        );
+        panel.transform.SetParent(parent, false);
+        panel.layer = parent.gameObject.layer;
+
+        if (ignoreLayout) {
+            LayoutElement layout = panel.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+        }
 
         Image image = panel.GetComponent<Image>();
         image.color = new Color(0.12f, 0.12f, 0.14f, 0.92f);
         image.raycastTarget = false;
-        if (button.image != null) {
-            image.sprite = button.image.sprite;
-            image.type = button.image.type;
-        }
 
         RectTransform rect = panel.GetComponent<RectTransform>();
         rect.anchorMin = new Vector2(0.5f, 1f);
@@ -85,11 +110,11 @@ public static class ActionDetailsPanelSetup {
 
         GameObject labelObject = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
         labelObject.transform.SetParent(panel.transform, false);
-        labelObject.layer = button.gameObject.layer;
+        labelObject.layer = parent.gameObject.layer;
 
         Text details = labelObject.GetComponent<Text>();
-        if (source != null) {
-            details.font = source.font;
+        if (fontSource != null) {
+            details.font = fontSource.font;
         }
 
         details.fontSize = 14;

@@ -13,6 +13,23 @@ public static class ActionLocale {
         return ActionType.Skill;
     }
 
+    public static bool TryType(IntentAction action, out ActionType type) {
+        switch (action) {
+            case IntentAction.Attack:
+                type = ActionType.Attack;
+                return true;
+            case IntentAction.Move:
+                type = ActionType.Move;
+                return true;
+            case IntentAction.Skill:
+                type = ActionType.Skill;
+                return true;
+            default:
+                type = ActionType.Skill;
+                return false;
+        }
+    }
+
     public static string Text(ActionType type, Attack attack) {
         if (type != ActionType.Attack) {
             return Lookup(type.ToString());

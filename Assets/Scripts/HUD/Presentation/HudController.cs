@@ -253,21 +253,16 @@ public class HudController : MonoBehaviour {
     }
 
     void OnActionHover(ActionType? type) {
-        SetDetailsVisible(attackDetails, false);
-        SetDetailsVisible(skillDetails, false);
-        SetDetailsVisible(moveDetails, false);
+        ActionDetailsPanel.Hide(attackDetails);
+        ActionDetailsPanel.Hide(skillDetails);
+        ActionDetailsPanel.Hide(moveDetails);
         if (type == null) {
             return;
         }
 
         Attack attack = type == ActionType.Attack ? CharacterSelection.Current?.Attack : null;
         Text details = DetailsFor(type.Value);
-        if (details == null) {
-            return;
-        }
-
-        details.text = ActionLocale.Text(type.Value, attack);
-        SetDetailsVisible(details, true);
+        ActionDetailsPanel.Show(details, type.Value, attack);
     }
 
     void RefreshActionButtons() {
@@ -305,9 +300,4 @@ public class HudController : MonoBehaviour {
         }
     }
 
-    static void SetDetailsVisible(Text details, bool visible) {
-        if (details != null) {
-            details.transform.parent.gameObject.SetActive(visible);
-        }
-    }
 }

@@ -229,10 +229,11 @@ Only controllers subscribe.
 - on enable, show `BattleSession.Intents`
 - `FightController.Changed`: refresh slots
 - `TimelineHover`: show or clear `IntentPreview`
+- owns the shared action `Details` panel used when a timeline slot is hovered
 
 `TimelineSlotController`
 
-- pointer enter/exit raises `TimelineHover`
+- pointer enter/exit raises `TimelineHover` and shows the shared `Details` panel (`ActionDetailsPanel` + `ActionLocale` from the intent actor) below the slot when the intent action is Attack, Move, or Skill. Pending and Wait show no panel
 - pointer click raises `TimelineClick`
 - `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
 - `IntentPlay`: fade the matching slot after that intent’s presentation starts; `Show` restores full opacity

@@ -1,9 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class TimelineController : MonoBehaviour {
     [SerializeField]
     TimelineSlotController[] slots;
+
+    [SerializeField]
+    Text details;
+
+    Transform detailsHome;
+
+    public Text Details => details;
+    public Transform DetailsHome => detailsHome;
+
+    void Awake() {
+        if (details != null && details.transform.parent != null) {
+            detailsHome = details.transform.parent.parent;
+        }
+    }
 
     void OnEnable() {
         FightController.Changed += Show;
@@ -14,6 +29,7 @@ public class TimelineController : MonoBehaviour {
     void OnDisable() {
         FightController.Changed -= Show;
         TimelineHover.Changed -= OnTimelineHover;
+        ActionDetailsPanel.Hide(details, detailsHome);
         IntentPreview.Clear();
     }
 
