@@ -7,7 +7,7 @@ public class HudController : MonoBehaviour {
     static readonly Color MoveColor = new Color(0.61f, 0.80f, 0.61f, 1f);
 
     [SerializeField]
-    Text life;
+    LifeBarController lifeBar;
 
     [SerializeField]
     Button attackButton;
@@ -72,11 +72,11 @@ public class HudController : MonoBehaviour {
     }
 
     public void RefreshLife() {
-        if (selected == null || life == null) {
+        if (selected == null || lifeBar == null) {
             return;
         }
 
-        life.text = selected.Life.Current.ToString();
+        lifeBar.Refresh(selected);
     }
 
     public void Show(Character character) {
@@ -91,8 +91,7 @@ public class HudController : MonoBehaviour {
         selected = character;
         CharacterSelection.Set(character);
         SetCellSelection(character);
-        life.gameObject.SetActive(true);
-        life.text = character.Life.Current.ToString();
+        lifeBar?.Show(character);
         SetButtonsVisible(character is Ally);
         AttackTargets.Clear();
         MoveTargets.Clear();
@@ -102,7 +101,7 @@ public class HudController : MonoBehaviour {
     public void Hide() {
         selected = null;
         CharacterSelection.Clear();
-        life.gameObject.SetActive(false);
+        lifeBar?.Hide();
         SetButtonsVisible(false);
         AttackTargets.Clear();
         MoveTargets.Clear();

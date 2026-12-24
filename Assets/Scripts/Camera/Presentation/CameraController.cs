@@ -92,7 +92,7 @@ public class CameraController : MonoBehaviour {
         }
 
         pitch = Mathf.Asin(Mathf.Clamp(offset.y / distance, -1f, 1f)) * Mathf.Rad2Deg;
-        yaw = Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg;
+        yaw = Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg;
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
     }
 
