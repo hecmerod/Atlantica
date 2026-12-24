@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c316db18a29a444d8f7dd05e4d09a04, type: 3}
   m_Name: OrcSoldier
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
-  id: orc_Soldier
+  id: orc_soldier
   life: 8
   speed: 8
   attack:

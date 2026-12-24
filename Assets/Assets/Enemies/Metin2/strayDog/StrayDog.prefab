@@ -40,10 +40,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.4266
-  m_Height: 1.2853
-  m_Direction: 1
-  m_Center: {x: -0.0091, y: -0.0767, z: 0.3537}
+  m_Radius: 0.4417
+  m_Height: 1.0464
+  m_Direction: 2
+  m_Center: {x: 0.0184, y: 0.4494, z: 0.1581}
 --- !u!1001 &-2315974078646383174
 PrefabInstance:
   m_ObjectHideFlags: 0
