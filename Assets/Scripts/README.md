@@ -209,11 +209,12 @@ Only controllers subscribe.
 
 `GridCellController`
 
-- `CellHover`: white hover border; yellow (same as actor preview) when the hovered cell is attackable or movable
-- `CellSelection.Changed`: persistent blue selected border
-- `AttackTargets.Changed`: red attackable border
-- `MoveTargets.Changed`: green movable border
-- `IntentPreview.Changed`: actor and target preview borders; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells
+- the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies
+- `CellHover`: white hover circle; yellow (same as actor preview) when the hovered cell is attackable or movable; an aura of particles in the circle’s current colour rises from the cell while it is hovered
+- `CellSelection.Changed`: persistent blue selected circle
+- `AttackTargets.Changed`: red attackable circle
+- `MoveTargets.Changed`: green movable circle
+- `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells
 
 `TimelineController`
 

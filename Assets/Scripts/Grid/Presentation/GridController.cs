@@ -5,13 +5,21 @@ public class GridCellController : MonoBehaviour {
     static readonly Color HoverColor = Color.white;
     static readonly Color AttackColor = Color.red;
     static readonly Color ActorColor = Color.yellow;
-    static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 0.95f);
+    static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
     static readonly Color MoveColor = new Color(0.61f, 0.80f, 0.61f, 1f);
+    static readonly Color IdleColor = new(1f, 1f, 1f, 0.5f);
+    static readonly int ColorId = Shader.PropertyToID("_Color");
+
+    const float FadeSpeed = 6f;
 
     [SerializeField]
-    GameObject border;
+    ParticleSystem aura;
 
-    LineRenderer line;
+    Renderer circle;
+    Renderer[] auraRenderers;
+    MaterialPropertyBlock properties;
+    Color color;
+    Color targetColor;
     bool hovered = false;
     bool selected = false;
     bool attackable = false;
@@ -23,9 +31,12 @@ public class GridCellController : MonoBehaviour {
     public bool IsEnemy { get; private set; }
 
     void Awake() {
-        if (border != null) {
-            line = border.GetComponent<LineRenderer>();
-        }
+        circle = GetComponent<Renderer>();
+        auraRenderers = aura.GetComponentsInChildren<Renderer>();
+        properties = new MaterialPropertyBlock();
+        color = IdleColor;
+        targetColor = IdleColor;
+        ApplyColor();
     }
 
     void OnEnable() {
@@ -44,37 +55,52 @@ public class GridCellController : MonoBehaviour {
         IntentPreview.Changed -= OnIntentPreviewChanged;
     }
 
+    void Update() {
+        if (color == targetColor) {
+            return;
+        }
+
+        color = Vector4.MoveTowards(color, targetColor, FadeSpeed * Time.deltaTime);
+        ApplyColor();
+    }
+
     public void Setup(GridCell cell, bool isEnemy) {
         Cell = cell;
         IsEnemy = isEnemy;
         name = $"{(isEnemy ? "Enemy" : "Ally")}Cell_{cell.Row}_{cell.Column}";
-        RefreshBorder();
+        RefreshColor();
     }
 
     void OnCellHoverChanged(GridCellController cell) {
         hovered = cell == this;
-        RefreshBorder();
+        if (hovered) {
+            aura.Play();
+        } else {
+            aura.Stop();
+        }
+
+        RefreshColor();
     }
 
     void OnCellSelectionChanged(GridCellController cell) {
         selected = cell == this;
-        RefreshBorder();
+        RefreshColor();
     }
 
     void OnAttackTargetsChanged(IReadOnlyList<GridCell> cells) {
         attackable = IsEnemy && GridHelper.ContainsCell(cells, Cell);
-        RefreshBorder();
+        RefreshColor();
     }
 
     void OnMoveTargetsChanged(IReadOnlyList<GridCell> cells) {
         movable = !IsEnemy && GridHelper.ContainsCell(cells, Cell);
-        RefreshBorder();
+        RefreshColor();
     }
 
     void OnIntentPreviewChanged(Intent intent) {
         previewActor = IsActorCell(intent);
         previewTarget = IsTargetCell(intent);
-        RefreshBorder();
+        RefreshColor();
     }
 
     bool IsActorCell(Intent intent) {
@@ -108,53 +134,40 @@ public class GridCellController : MonoBehaviour {
             && intent.Destination.Column == Cell.Column;
     }
 
-    void RefreshBorder() {
+    void RefreshColor() {
         if (previewActor) {
-            SetBorderColor(ActorColor);
-            SetBorderVisible(true);
+            targetColor = ActorColor;
             return;
         }
 
         if (hovered && (attackable || movable)) {
-            SetBorderColor(ActorColor);
-            SetBorderVisible(true);
+            targetColor = ActorColor;
             return;
         }
 
         if (previewTarget || attackable) {
-            SetBorderColor(AttackColor);
-            SetBorderVisible(true);
+            targetColor = AttackColor;
             return;
         }
 
         if (movable) {
-            SetBorderColor(MoveColor);
-            SetBorderVisible(true);
+            targetColor = MoveColor;
             return;
         }
 
         if (selected) {
-            SetBorderColor(SelectionColor);
-            SetBorderVisible(true);
+            targetColor = SelectionColor;
             return;
         }
 
-        SetBorderColor(HoverColor);
-        SetBorderVisible(hovered);
+        targetColor = hovered ? HoverColor : IdleColor;
     }
 
-    void SetBorderVisible(bool visible) {
-        if (border != null) {
-            border.SetActive(visible);
+    void ApplyColor() {
+        properties.SetColor(ColorId, color);
+        circle.SetPropertyBlock(properties);
+        foreach (Renderer auraRenderer in auraRenderers) {
+            auraRenderer.SetPropertyBlock(properties);
         }
-    }
-
-    void SetBorderColor(Color color) {
-        if (line == null) {
-            return;
-        }
-
-        line.startColor = color;
-        line.endColor = color;
     }
 }

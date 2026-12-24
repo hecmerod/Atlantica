@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 public class AnimationController : MonoBehaviour {
-    const float PlayInterval = 0.4f;
+    const float PlayInterval = 0.6f;
 
     Coroutine presenting;
 
