@@ -14,8 +14,11 @@ Assets/Scripts/
   Character/    runtime characters, actions, prefabs, ScriptableObjects
   Grid/         cells, occupancy queries, attack cells, cell views
   HUD/          selection HUD and timeline
+  Showcase/     battalion picker HUD, preview spawn, start fight
   Turn/         intents, enemy brain, fight resolution, fight animation
 ```
+
+Showcase uses `Presentation/`, `Presentation/Helpers/`, and `Presentation/Events/`.
 
 Role folders:
 
@@ -86,6 +89,10 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `FindPrefab` and `BatallionHelpers` look up by id or cell.
 
+`InstantiateBatallion` spawns unit views. The four-arg method reads `BattleSession` occupants for Battle. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
+
+`LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
+
 `CharacterAnimationHelper` plays an `Animator` state or a legacy `Animation` clip and returns the clip length used for presentation timing.
 
 Helpers:
@@ -99,7 +106,7 @@ Controllers and session code read `BattleSession`, then pass those values into h
 
 ## Events
 
-Every player input and every game-flow step is a static event class under `Battle/Presentation/Events/`.
+Every player input and every game-flow step is a static event class. Battle events live under `Battle/Presentation/Events/`. Showcase picker events live under `Showcase/Presentation/Events/`.
 
 Shape:
 
@@ -124,6 +131,9 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `SkillClick` | Skill button | none |
 | `MoveClick` | Move button | none |
 | `FightClick` | Fight button | none |
+| `AllyBatallionClick` | `ShowcaseBatallionSlotController` | clicked ally `BatallionSO` |
+| `EnemyBatallionClick` | `ShowcaseBatallionSlotController` | clicked enemy `BatallionSO` |
+| `ShowcaseFightClick` | Showcase Fight button | none |
 | `TimelineHover` | `TimelineSlotController` | hovered `Intent` |
 | `TimelineClick` | `TimelineSlotController` | clicked `Intent` |
 | `BattleStart` | `BattleInstantiator` | battle finished spawning |
@@ -145,6 +155,8 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `MoveTargets` | `HudController` | grid cells, `FightController` |
 | `IntentPreview` | `TimelineController`, `FightController`, `AnimationController` | grid cells |
 | `FightController.Changed` | `FightController` after intent writes, and when `IsFighting` flips | timeline, fight button. The list itself is read from `BattleSession.Intents` |
+| `AllyBatallionSelection` | `ShowcaseHudController` | showcase slots, `ShowcaseInstantiator`, fight button |
+| `EnemyBatallionSelection` | `ShowcaseHudController` | showcase slots, `ShowcaseInstantiator`, fight button |
 
 `CellClick.Consume()` and `CharacterClick.Consume()` mark a click as handled after an attack target or a move destination is assigned, so HUD selection stays on the ally and `CellSelection` can clear.
 
@@ -158,6 +170,8 @@ Input sources only raise events.
 - Fight button raises `FightClick`
 - Timeline slots raise `TimelineHover` and `TimelineClick`
 - `BattleInstantiator` raises `BattleStart`
+- Showcase slots raise `AllyBatallionClick` / `EnemyBatallionClick`
+- Showcase Fight button raises `ShowcaseFightClick` (not `FightClick`)
 
 Only controllers subscribe.
 
@@ -215,16 +229,32 @@ Only controllers subscribe.
 
 `SkillClick` is raised even while that action is still a stub.
 
+`ShowcaseHudController`
+
+- on enable, load every `BatallionSO` from the Allies and Enemies folders and instantiate one slot button per asset
+- `AllyBatallionClick` / `EnemyBatallionClick`: write the matching selection
+- `AllyBatallionSelection` / `EnemyBatallionSelection`: show the Fight button when both Current are set
+- `ShowcaseFightClick`: `BattleSession.Set` with the selected pair, then load `Battle`
+
+`ShowcaseInstantiator`
+
+- `AllyBatallionSelection` / `EnemyBatallionSelection`: destroy that side’s previous grid and unit roots, then spawn preview grids and idle units from the `BatallionSO`. Does not raise `BattleStart` or call `BattleSession.Set`
+
+`ShowcaseBatallionSlotController`
+
+- pointer click raises `AllyBatallionClick` or `EnemyBatallionClick`
+- `*BatallionSelection.Changed`: selected slot ally blue / enemy red; others gray
+
 ## Battle flow
 
-1. Overworld `BattleStarter` calls `BattleSession.Set`, then loads `Battle`.
+1. Showcase picker selects battalions; Fight calls `BattleSession.Set` then loads `Battle`. Alternate: Overworld `BattleStarter` still does the same with its serialized pair.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
 5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
-Play verification starts from Overworld, because `BattleStarter` must call `BattleSession.Set` before `Battle` loads.
+Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.
 
 ## How to implement new work
 

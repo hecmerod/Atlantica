@@ -15,6 +15,39 @@ public static class InstantiateBatallion {
             return;
         }
 
+        Spawn(characterPrefabs, grid, occupants, rootName, isEnemy);
+    }
+
+    public static void Instantiate(
+        List<CharacterPrefab> characterPrefabs,
+        Grid grid,
+        BatallionSO batallion,
+        string rootName,
+        bool isEnemy
+    ) {
+        if (batallion == null || grid == null) {
+            return;
+        }
+
+        Character[,] occupants = new Character[grid.rows, grid.columns];
+        IReadOnlyList<BatallionMemberSO> members = batallion.Members;
+        if (members != null) {
+            for (int i = 0; i < members.Count; i++) {
+                BatallionMemberSO member = members[i];
+                occupants[member.Row, member.Column] = CharacterFactory.Create(member.Character);
+            }
+        }
+
+        Spawn(characterPrefabs, grid, occupants, rootName, isEnemy);
+    }
+
+    static void Spawn(
+        List<CharacterPrefab> characterPrefabs,
+        Grid grid,
+        Character[,] occupants,
+        string rootName,
+        bool isEnemy
+    ) {
         Transform root = new GameObject(rootName).transform;
         for (int row = 0; row < occupants.GetLength(0); row++) {
             for (int column = 0; column < occupants.GetLength(1); column++) {

@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: EnemyBatallion
   m_EditorClassIdentifier: Assembly-CSharp::BatallionSO
   members:
-  - character: {fileID: 11400000, guid: f4e8c2a16b3d4e5f9a0b1c2d3e4f5067, type: 2}
+  - character: {fileID: 11400000, guid: 089cc961adba4dbcaef7bc23bedb3161, type: 2}
     row: 0
     column: 0
-  - character: {fileID: 11400000, guid: f4e8c2a16b3d4e5f9a0b1c2d3e4f5067, type: 2}
+  - character: {fileID: 11400000, guid: 089cc961adba4dbcaef7bc23bedb3161, type: 2}
     row: 1
     column: 0
-  - character: {fileID: 11400000, guid: f4e8c2a16b3d4e5f9a0b1c2d3e4f5067, type: 2}
+  - character: {fileID: 11400000, guid: 089cc961adba4dbcaef7bc23bedb3161, type: 2}
     row: 1
     column: 1
-  - character: {fileID: 11400000, guid: f4e8c2a16b3d4e5f9a0b1c2d3e4f5067, type: 2}
+  - character: {fileID: 11400000, guid: 089cc961adba4dbcaef7bc23bedb3161, type: 2}
     row: 0
     column: 2
-  - character: {fileID: 11400000, guid: f4e8c2a16b3d4e5f9a0b1c2d3e4f5067, type: 2}
+  - character: {fileID: 11400000, guid: 089cc961adba4dbcaef7bc23bedb3161, type: 2}
     row: 2
     column: 2
