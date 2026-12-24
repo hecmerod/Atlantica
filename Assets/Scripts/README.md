@@ -77,6 +77,11 @@ Helpers are static methods. The caller passes every value the helper needs.
 - `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, where the occupant is null or living
 - `IsLegalDestination(actor, destination, occupants)` is true when the destination is in `CellsToMove`
 
+`ActionLocale` looks up action details text from the Unity Localization table collection `Actions`. `ActionType` is the lookup key (`Attack`, `Move`, `Skill` in `Character/Core/Enums`, matching the `Action` subclasses). English is the project locale. Spanish exists. Locale comes from `LocalizationSettings.SelectedLocale`; there is no `Language` enum.
+
+- `Text(type, attack)` returns the localized details string. Attack interpolates the `Attack` instance (damage, melee vs ranged targeting, range) through Smart String keys in the same table. Move and Skill ignore `attack`
+- `TypeOf(action)` maps an `Attack` / `Move` / `Skill` instance to `ActionType`
+
 `Brain.Decide` builds an enemy intent from attack cells and occupancy. The chosen attack cell is stored on `Intent.Destination`.
 
 `IntentComparison` sorts by speed, then allies before enemies, then order.
@@ -135,6 +140,7 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `EnemyBatallionClick` | `ShowcaseBatallionSlotController` | clicked enemy `BatallionSO` |
 | `ShowcaseFightClick` | Showcase Fight button | none |
 | `TimelineHover` | `TimelineSlotController` | hovered `Intent` |
+| `ActionHover` | `ActionButtonController` | hovered `ActionType` |
 | `TimelineClick` | `TimelineSlotController` | clicked `Intent` |
 | `BattleStart` | `BattleInstantiator` | battle finished spawning |
 | `TurnBegin` | `FightController` | next planning turn |
@@ -169,6 +175,7 @@ Input sources only raise events.
 - HUD buttons raise `AttackClick`, `SkillClick`, `MoveClick`
 - Fight button raises `FightClick`
 - Timeline slots raise `TimelineHover` and `TimelineClick`
+- Action buttons raise `ActionHover`
 - `BattleInstantiator` raises `BattleStart`
 - Showcase slots raise `AllyBatallionClick` / `EnemyBatallionClick`
 - Showcase Fight button raises `ShowcaseFightClick` (not `FightClick`)
@@ -183,6 +190,7 @@ Only controllers subscribe.
 - `AttackClick`: compute targets, clear `MoveTargets`, and raise `AttackTargets.Show`
 - `MoveClick`: compute ally destinations, clear `AttackTargets`, and raise `MoveTargets.Show`
 - `AttackTargets.Changed` / `MoveTargets.Changed`: Attack button selected while `AttackTargets.IsActive`, Move button selected while `MoveTargets.IsActive`
+- `ActionHover`: show the details panel (a `Details` child on each action button in `Battle.unity`, wired on `HudController`) filled from `CharacterSelection.Current` and `ActionLocale`; hide when cleared. `Hide()` also `ActionHover.Clear()` so the panel cannot stick when the buttons deactivate
 - `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life
 - `TimelineClick`: if the intent is an ally, `Show(intent.Actor)`
@@ -228,6 +236,10 @@ Only controllers subscribe.
 - pointer click raises `TimelineClick`
 - `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
 - `IntentPlay`: fade the matching slot after that intent’s presentation starts; `Show` restores full opacity
+
+`ActionButtonController`
+
+- pointer enter/exit raises `ActionHover`
 
 `SkillClick` is raised even while that action is still a stub.
 
@@ -296,7 +308,7 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `FightController`, `AnimationController`
+- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `AnimationController`
 - Events: noun for the input or state, `Changed` or `Raised`
 - Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
 

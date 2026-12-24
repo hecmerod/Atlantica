@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Actions Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Actions
+  m_TableCollectionNameGuid: a5fa476832c874ed4aa6231ecd137418
+  m_KeyGenerator:
+    rid: 7219755646873239926
+  m_Entries:
+  - m_Id: 1809772544
+    m_Key: Attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2782851072
+    m_Key: Attack.Damage
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3713986560
+    m_Key: Attack.Mode.Melee
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4703842304
+    m_Key: Attack.Mode.Ranged
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5643366400
+    m_Key: Attack.Range
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6566113280
+    m_Key: Attack.Range.Single
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7618883584
+    m_Key: Attack.Range.Vertical2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8596156416
+    m_Key: Attack.Range.Vertical3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9565040640
+    m_Key: Move
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10529730560
+    m_Key: Skill
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 7219755646873239926
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1798140583915

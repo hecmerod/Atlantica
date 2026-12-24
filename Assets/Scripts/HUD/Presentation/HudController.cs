@@ -18,6 +18,15 @@ public class HudController : MonoBehaviour {
     [SerializeField]
     Button moveButton;
 
+    [SerializeField]
+    Text attackDetails;
+
+    [SerializeField]
+    Text skillDetails;
+
+    [SerializeField]
+    Text moveDetails;
+
     Character selected;
     Color attackIdleColor;
     Color moveIdleColor;
@@ -55,6 +64,7 @@ public class HudController : MonoBehaviour {
         TimelineClick.Raised += OnTimelineClick;
         AttackTargets.Changed += OnTargetsChanged;
         MoveTargets.Changed += OnTargetsChanged;
+        ActionHover.Changed += OnActionHover;
         RefreshActionButtons();
     }
 
@@ -69,6 +79,7 @@ public class HudController : MonoBehaviour {
         TimelineClick.Raised -= OnTimelineClick;
         AttackTargets.Changed -= OnTargetsChanged;
         MoveTargets.Changed -= OnTargetsChanged;
+        ActionHover.Changed -= OnActionHover;
     }
 
     public void RefreshLife() {
@@ -105,6 +116,7 @@ public class HudController : MonoBehaviour {
         SetButtonsVisible(false);
         AttackTargets.Clear();
         MoveTargets.Clear();
+        ActionHover.Clear();
         RefreshActionButtons();
     }
 
@@ -240,6 +252,24 @@ public class HudController : MonoBehaviour {
         RefreshActionButtons();
     }
 
+    void OnActionHover(ActionType? type) {
+        SetDetailsVisible(attackDetails, false);
+        SetDetailsVisible(skillDetails, false);
+        SetDetailsVisible(moveDetails, false);
+        if (type == null) {
+            return;
+        }
+
+        Attack attack = type == ActionType.Attack ? CharacterSelection.Current?.Attack : null;
+        Text details = DetailsFor(type.Value);
+        if (details == null) {
+            return;
+        }
+
+        details.text = ActionLocale.Text(type.Value, attack);
+        SetDetailsVisible(details, true);
+    }
+
     void RefreshActionButtons() {
         SetButtonColor(attackButton, AttackTargets.IsActive ? AttackColor : attackIdleColor);
         SetButtonColor(moveButton, MoveTargets.IsActive ? MoveColor : moveIdleColor);
@@ -261,6 +291,23 @@ public class HudController : MonoBehaviour {
     static void SetActive(Button button, bool visible) {
         if (button != null) {
             button.gameObject.SetActive(visible);
+        }
+    }
+
+    Text DetailsFor(ActionType type) {
+        switch (type) {
+            case ActionType.Attack:
+                return attackDetails;
+            case ActionType.Move:
+                return moveDetails;
+            default:
+                return skillDetails;
+        }
+    }
+
+    static void SetDetailsVisible(Text details, bool visible) {
+        if (details != null) {
+            details.transform.parent.gameObject.SetActive(visible);
         }
     }
 }

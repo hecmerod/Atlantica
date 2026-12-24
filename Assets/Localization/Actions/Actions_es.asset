@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19402, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Actions_es
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.ResourceTable
+  m_LocaleCode: es
+  m_SharedData: {fileID: 11400000, guid: fd6d88d95d9e7433582c2ee49dde82fe, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_Entries:
+  - rid: 7219755646873239931
+  - rid: 7219755646873239933
+  - rid: 7219755646873239935
+  - rid: 7219755646873239937
+  - rid: 7219755646873239939
+  - rid: 7219755646873239941
+  - rid: 7219755646873239943
+  - rid: 7219755646873239945
+  - rid: 7219755646873239947
+  - rid: 7219755646873239949
+  references:
+    version: 2
+    RefIds:
+    - rid: 7219755646873239931
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1809772544
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque
+    - rid: 7219755646873239933
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2782851072
+        m_Metadata:
+          m_Items: []
+        m_Value: "Inflige {0} de da\xF1o."
+    - rid: 7219755646873239935
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 3713986560
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Cuerpo a cuerpo: golpea a un enemigo vivo sin una unidad viva delante en la misma columna.'
+    - rid: 7219755646873239937
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 4703842304
+        m_Metadata:
+          m_Items: []
+        m_Value: 'A distancia: golpea a cualquier enemigo vivo.'
+    - rid: 7219755646873239939
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 5643366400
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Alcance: {0}'
+    - rid: 7219755646873239941
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 6566113280
+        m_Metadata:
+          m_Items: []
+        m_Value: Simple
+    - rid: 7219755646873239943
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 7618883584
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 2
+    - rid: 7219755646873239945
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 8596156416
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 3
+    - rid: 7219755646873239947
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 9565040640
+        m_Metadata:
+          m_Items: []
+        m_Value: "Mover\nMu\xE9vete a una celda vac\xEDa de tu formaci\xF3n, o intercambia el lugar con un aliado vivo."
+    - rid: 7219755646873239949
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 10529730560
+        m_Metadata:
+          m_Items: []
+        m_Value: "Habilidad\nUna acci\xF3n especial. A\xFAn no disponible."
