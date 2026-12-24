@@ -151,8 +151,8 @@ The project has its own `Action` class. A parameterless event uses `event System
 | --- | --- | --- |
 | `CharacterSelection` | `HudController` | timeline slots |
 | `CellSelection` | `HudController` | `GridCellController` |
-| `AttackTargets` | `HudController` | grid cells, `FightController` |
-| `MoveTargets` | `HudController` | grid cells, `FightController` |
+| `AttackTargets` | `HudController` | grid cells, `FightController`, `HudController` |
+| `MoveTargets` | `HudController` | grid cells, `FightController`, `HudController` |
 | `IntentPreview` | `TimelineController`, `FightController`, `AnimationController` | grid cells |
 | `FightController.Changed` | `FightController` after intent writes, and when `IsFighting` flips | timeline, fight button. The list itself is read from `BattleSession.Intents` |
 | `AllyBatallionSelection` | `ShowcaseHudController` | showcase slots, `ShowcaseInstantiator`, fight button |
@@ -182,6 +182,7 @@ Only controllers subscribe.
 - `WorldClick`: hide and clear `CellSelection`
 - `AttackClick`: compute targets, clear `MoveTargets`, and raise `AttackTargets.Show`
 - `MoveClick`: compute ally destinations, clear `AttackTargets`, and raise `MoveTargets.Show`
+- `AttackTargets.Changed` / `MoveTargets.Changed`: Attack button selected while `AttackTargets.IsActive`, Move button selected while `MoveTargets.IsActive`
 - `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life
 - `TimelineClick`: if the intent is an ally, `Show(intent.Actor)`
@@ -208,7 +209,7 @@ Only controllers subscribe.
 
 `GridCellController`
 
-- `CellHover`: white hover border
+- `CellHover`: white hover border; yellow (same as actor preview) when the hovered cell is attackable or movable
 - `CellSelection.Changed`: persistent blue selected border
 - `AttackTargets.Changed`: red attackable border
 - `MoveTargets.Changed`: green movable border

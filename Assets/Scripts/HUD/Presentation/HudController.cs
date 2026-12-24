@@ -3,6 +3,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class HudController : MonoBehaviour {
+    static readonly Color AttackColor = Color.red;
+    static readonly Color MoveColor = new Color(0.61f, 0.80f, 0.61f, 1f);
+
     [SerializeField]
     Text life;
 
@@ -16,10 +19,15 @@ public class HudController : MonoBehaviour {
     Button moveButton;
 
     Character selected;
+    Color attackIdleColor;
+    Color moveIdleColor;
 
     void Awake() {
         if (attackButton != null) {
             attackButton.onClick.AddListener(AttackClick.Raise);
+            if (attackButton.image != null) {
+                attackIdleColor = attackButton.image.color;
+            }
         }
 
         if (skillButton != null) {
@@ -28,6 +36,9 @@ public class HudController : MonoBehaviour {
 
         if (moveButton != null) {
             moveButton.onClick.AddListener(MoveClick.Raise);
+            if (moveButton.image != null) {
+                moveIdleColor = moveButton.image.color;
+            }
         }
 
         Hide();
@@ -42,6 +53,9 @@ public class HudController : MonoBehaviour {
         FightBegin.Raised += OnFightBegin;
         IntentResolve.Raised += OnIntentResolve;
         TimelineClick.Raised += OnTimelineClick;
+        AttackTargets.Changed += OnTargetsChanged;
+        MoveTargets.Changed += OnTargetsChanged;
+        RefreshActionButtons();
     }
 
     void OnDisable() {
@@ -53,6 +67,8 @@ public class HudController : MonoBehaviour {
         FightBegin.Raised -= OnFightBegin;
         IntentResolve.Raised -= OnIntentResolve;
         TimelineClick.Raised -= OnTimelineClick;
+        AttackTargets.Changed -= OnTargetsChanged;
+        MoveTargets.Changed -= OnTargetsChanged;
     }
 
     public void RefreshLife() {
@@ -80,6 +96,7 @@ public class HudController : MonoBehaviour {
         SetButtonsVisible(character is Ally);
         AttackTargets.Clear();
         MoveTargets.Clear();
+        RefreshActionButtons();
     }
 
     public void Hide() {
@@ -89,6 +106,7 @@ public class HudController : MonoBehaviour {
         SetButtonsVisible(false);
         AttackTargets.Clear();
         MoveTargets.Clear();
+        RefreshActionButtons();
     }
 
     void OnCellClick(GridCellController cell) {
@@ -219,10 +237,26 @@ public class HudController : MonoBehaviour {
         RefreshLife();
     }
 
+    void OnTargetsChanged(IReadOnlyList<GridCell> _) {
+        RefreshActionButtons();
+    }
+
+    void RefreshActionButtons() {
+        SetButtonColor(attackButton, AttackTargets.IsActive ? AttackColor : attackIdleColor);
+        SetButtonColor(moveButton, MoveTargets.IsActive ? MoveColor : moveIdleColor);
+    }
+
     void SetButtonsVisible(bool visible) {
         SetActive(attackButton, visible);
         SetActive(skillButton, visible);
         SetActive(moveButton, visible);
+        RefreshActionButtons();
+    }
+
+    static void SetButtonColor(Button button, Color color) {
+        if (button != null && button.image != null) {
+            button.image.color = color;
+        }
     }
 
     static void SetActive(Button button, bool visible) {

@@ -115,6 +115,12 @@ public class GridCellController : MonoBehaviour {
             return;
         }
 
+        if (hovered && (attackable || movable)) {
+            SetBorderColor(ActorColor);
+            SetBorderVisible(true);
+            return;
+        }
+
         if (previewTarget || attackable) {
             SetBorderColor(AttackColor);
             SetBorderVisible(true);
