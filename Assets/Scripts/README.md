@@ -238,7 +238,7 @@ Only controllers subscribe.
 
 - on enable, show `BattleSession.Intents`
 - `FightController.Changed`: refresh slots
-- `TimelineHover`: show or clear `IntentPreview`
+- `TimelineHover`: show or clear `IntentPreview`; `IntentPreviewArrowController` draws a tapered parabolic yellow arrow from actor chest to target
 - owns the shared action `Details` panel used when a timeline slot is hovered
 
 `TimelineSlotController`
