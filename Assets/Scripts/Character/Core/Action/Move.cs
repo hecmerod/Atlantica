@@ -2,27 +2,32 @@ using System;
 
 [Serializable]
 public class Move : Action {
-    public virtual bool Execute(Character actor, GridCell destination, Character[,] occupants) {
-        if (actor == null || destination == null || occupants == null || !actor.IsAlive) {
+    public override bool Execute(
+        Character actor,
+        GridCell destination,
+        Character[,] ownOccupants,
+        Character[,] opposingOccupants
+    ) {
+        if (actor == null || destination == null || ownOccupants == null || !actor.IsAlive) {
             return false;
         }
 
-        if (!MoveResolver.IsLegalDestination(actor, destination, occupants)) {
+        if (!MoveResolver.IsLegalDestination(actor, destination, ownOccupants)) {
             return false;
         }
 
-        GridCell origin = OccupiedByHelper.FindCell(occupants, actor);
+        GridCell origin = OccupiedByHelper.FindCell(ownOccupants, actor);
         if (origin == null) {
             return false;
         }
 
-        Character other = OccupiedByHelper.Get(occupants, destination.Row, destination.Column);
+        Character other = OccupiedByHelper.Get(ownOccupants, destination.Row, destination.Column);
         if (other == null || !other.IsAlive) {
-            occupants[destination.Row, destination.Column] = actor;
-            occupants[origin.Row, origin.Column] = null;
+            ownOccupants[destination.Row, destination.Column] = actor;
+            ownOccupants[origin.Row, origin.Column] = null;
         } else {
-            occupants[destination.Row, destination.Column] = actor;
-            occupants[origin.Row, origin.Column] = other;
+            ownOccupants[destination.Row, destination.Column] = actor;
+            ownOccupants[origin.Row, origin.Column] = other;
         }
 
         return true;

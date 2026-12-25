@@ -1,24 +1,24 @@
 public class Intent {
-    public IntentAction Action { get; }
+    public IntentAction IntentAction { get; }
+    public Action Action { get; }
     public Character Actor { get; }
-    public Character Target { get; }
     public GridCell Destination { get; }
     public int Order { get; }
     public bool IsEnemy { get; }
 
     public Intent(
         Character actor,
-        IntentAction action,
+        IntentAction intentAction,
         bool isEnemy,
         int order,
-        Character target = null,
+        Action action = null,
         GridCell destination = null
     ) {
         Actor = actor;
         IsEnemy = isEnemy;
         Order = order;
+        IntentAction = intentAction;
         Action = action;
-        Target = target;
         Destination = destination;
     }
 }

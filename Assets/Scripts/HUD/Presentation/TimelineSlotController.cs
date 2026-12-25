@@ -41,8 +41,8 @@ public class TimelineSlotController
 
     public void Show(Intent intent) {
         Bind();
-        bool createdNow = intent != null && intent.Action != IntentAction.Pending;
-        bool wasCreated = this.intent != null && this.intent.Action != IntentAction.Pending;
+        bool createdNow = intent != null && intent.IntentAction != IntentAction.Pending;
+        bool wasCreated = this.intent != null && this.intent.IntentAction != IntentAction.Pending;
         if (!createdNow || !wasCreated) {
             createdClicked = false;
         }
@@ -97,7 +97,7 @@ public class TimelineSlotController
             return;
         }
 
-        if (!intent.IsEnemy && intent.Action != IntentAction.Pending) {
+        if (!intent.IsEnemy && intent.IntentAction != IntentAction.Pending) {
             createdClicked = true;
         }
 
@@ -128,7 +128,7 @@ public class TimelineSlotController
 
     void RefreshActionLabel() {
         if (action != null && intent != null) {
-            action.text = HudLocale.Text(intent.Action);
+            action.text = HudLocale.Text(intent.IntentAction);
         }
     }
 
@@ -140,7 +140,7 @@ public class TimelineSlotController
             return;
         }
 
-        if (!ActionLocale.TryType(intent.Action, out ActionType type)) {
+        if (!ActionLocale.TryType(intent.IntentAction, out ActionType type)) {
             HideDetails();
             return;
         }
@@ -194,7 +194,7 @@ public class TimelineSlotController
         Color color;
         if (intent.IsEnemy) {
             color = EnemyColor;
-        } else if (intent.Action != IntentAction.Pending) {
+        } else if (intent.IntentAction != IntentAction.Pending) {
             if (createdClicked && CharacterSelection.Current == intent.Actor) {
                 color = AllyColor;
             } else {

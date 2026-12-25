@@ -18,17 +18,17 @@ public static class IntentTargetHelper {
             return false;
         }
 
-        if (intent.Action == IntentAction.Attack) {
+        if (intent.IntentAction == IntentAction.Attack) {
             Character[,] opposing = intent.IsEnemy ? allyOccupants : enemyOccupants;
-            Character target = intent.Target;
-            if (target == null && intent.Destination != null && opposing != null) {
-                target = OccupiedByHelper.Get(
-                    opposing,
-                    intent.Destination.Row,
-                    intent.Destination.Column
-                );
+            if (intent.Destination == null || opposing == null) {
+                return false;
             }
 
+            Character target = OccupiedByHelper.Get(
+                opposing,
+                intent.Destination.Row,
+                intent.Destination.Column
+            );
             if (target == null) {
                 return false;
             }
@@ -46,7 +46,7 @@ public static class IntentTargetHelper {
                 .Any(collateral => collateral.Character == actor);
         }
 
-        if (intent.Action == IntentAction.Move) {
+        if (intent.IntentAction == IntentAction.Move) {
             if (intent.Destination == null)
                 return false;
 

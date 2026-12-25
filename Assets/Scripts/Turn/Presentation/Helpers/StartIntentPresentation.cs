@@ -19,14 +19,14 @@ public static class StartIntentPresentation {
     ) {
         IntentPresentation presentation = new IntentPresentation { Duration = interval };
 
-        if (intent.Action == IntentAction.Attack && view != null && view.HasAttackAnimation) {
+        if (intent.IntentAction == IntentAction.Attack && view != null && view.HasAttackAnimation) {
             presentation.Duration = view.PlayAttack();
             presentation.ClipPlayed = true;
             return presentation;
         }
 
         if (
-            intent.Action == IntentAction.Move
+            intent.IntentAction == IntentAction.Move
             && MoveTravelHelper.TryGetTravel(
                 intent,
                 occupants,

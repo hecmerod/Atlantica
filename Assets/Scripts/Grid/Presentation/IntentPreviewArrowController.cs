@@ -74,7 +74,7 @@ public class IntentPreviewArrowController : MonoBehaviour {
             return false;
         }
 
-        if (intent.Action != IntentAction.Attack && intent.Action != IntentAction.Move) {
+        if (intent.IntentAction != IntentAction.Attack && intent.IntentAction != IntentAction.Move) {
             return false;
         }
 
@@ -95,18 +95,16 @@ public class IntentPreviewArrowController : MonoBehaviour {
         from = GetChestAnchor(actorView, actorGrid, actorCell, intent.IsEnemy);
 
         bool targetIsEnemy =
-            intent.Action == IntentAction.Move ? intent.IsEnemy : !intent.IsEnemy;
+            intent.IntentAction == IntentAction.Move ? intent.IsEnemy : !intent.IsEnemy;
         Grid targetGrid = targetIsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
         CharacterController targetView = null;
-        if (intent.Action == IntentAction.Attack) {
+        if (intent.IntentAction == IntentAction.Attack) {
             Character[,] opposing = BattleSession.Occupants(!intent.IsEnemy);
-            Character target =
-                intent.Target
-                ?? OccupiedByHelper.Get(
-                    opposing,
-                    intent.Destination.Row,
-                    intent.Destination.Column
-                );
+            Character target = OccupiedByHelper.Get(
+                opposing,
+                intent.Destination.Row,
+                intent.Destination.Column
+            );
             targetView = FindCharacterView.Find(views, target, targetIsEnemy);
         }
 

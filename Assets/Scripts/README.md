@@ -35,7 +35,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Attack`, `Move`, `Skill`, `Batallion`, `Grid`, `GridCell`, `Intent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, and `Vertical3Attack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` remains a Turn runtime type.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Attack`, `Move`, `Skill`, `Batallion`, `Grid`, `GridCell`, `Intent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, and `Vertical3Attack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` remains a Turn runtime type. `Action.Execute` is the perform API.
 
 **Presentation** holds Unity objects: controllers, views, input, instantiation, and events.
 
@@ -56,7 +56,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 Occupancy is `Character[,]`. Row `0` is the front row. The ally grid is 3x3. The enemy grid size comes from `BattleSession.Set`.
 
-Write occupancy on `BattleSession` or on the array the caller already holds. Clear a dead unit with `occupants[row, column] = null`. `Move.Execute` writes the occupancy array the caller passed in.
+Write occupancy on `BattleSession` or on the array the caller already holds. Clear a dead unit with `occupants[row, column] = null`. `Move.Execute` writes the occupancy array it receives (`ownOccupants`).
 
 ## Helpers
 
@@ -73,7 +73,13 @@ Helpers are static methods. The caller passes every value the helper needs.
 - Ranged: every living occupant
 - Melee: every living occupant with no living unit in front of it in the same column
 
-`Attack.Execute(target, occupants)` receives the opposing occupancy array. `SimpleAttack` damages only the target. `Vertical2Attack` and `Vertical3Attack` damage the target, then call `AttackResolver.CollateralDamage(attack, target, characters)` and damage each returned `CollateralTarget.Character`. `CollateralDamage` returns only the characters behind the main target, never the target itself, as `List<CollateralTarget>` with the living character and its `Distance` in rows from the target: `Vertical2` scans up to distance `1`, `Vertical3` up to distance `2`. `CollateralDamage` also has a `(target, characters, maxDistance)` overload used by the range wrapper.
+`Action.Execute(actor, destination, ownOccupants, opposingOccupants)` is the perform entry. `FightController` passes `BattleSession` occupancy arrays and does not resolve attacks or moves itself.
+
+`Attack.Execute` looks up the opposing occupant at `Destination`, misses if that cell is empty or dead, then applies `SimpleAttack` / `Vertical2Attack` / `Vertical3Attack` damage. Those still receive `(target, occupants)` internally. `SimpleAttack` damages only the target. `Vertical2Attack` and `Vertical3Attack` damage the target, then call `AttackResolver.CollateralDamage(attack, target, characters)` and damage each returned `CollateralTarget.Character`. Vertical attacks still use `AttackResolver.CollateralDamage`. `CollateralDamage` returns only the characters behind the main target, never the target itself, as `List<CollateralTarget>` with the living character and its `Distance` in rows from the target: `Vertical2` scans up to distance `1`, `Vertical3` up to distance `2`. `CollateralDamage` also has a `(target, characters, maxDistance)` overload used by the range wrapper.
+
+`Move.Execute` writes `ownOccupants` as today and returns whether occupancy changed.
+
+`Skill.Execute` is a no-op stub.
 
 `MoveResolver` reads an occupancy array:
 
@@ -91,7 +97,15 @@ Helpers are static methods. The caller passes every value the helper needs.
 - `Text(type, attack)` returns the localized details string. Attack interpolates the `Attack` instance (damage, melee vs ranged targeting, range) through Smart String keys in the same table. Move and Skill ignore `attack`
 - `TypeOf(action)` maps an `Attack` / `Move` / `Skill` instance to `ActionType`
 
-`Brain.Decide` builds enemy intents from the battalion list, attack cells, and occupancy. The chosen attack cell is stored on `Intent.Destination`.
+`Intent` holds IntentAction `Action`, runtime `Action` `CharacterAction`, `Actor`, `Destination`, `Order`, and `IsEnemy`. It does not store Target. Pending and Wait have null `CharacterAction` and null `Destination`. Attack stores the actor’s Attack and the planned cell. Move stores the actor’s Move and the destination cell.
+
+The attack target is the living occupant of `Destination` on the opposing occupancy array, read at preview, block, and perform time with `OccupiedByHelper.Get`.
+
+`Brain.Decide` builds enemy intents from the battalion list, attack cells, and occupancy. `Brain.Decide` stores the chosen attack cell on `Intent.Destination` and the enemy Attack on `CharacterAction`.
+
+`IntentTargetHelper` derives attack targets from Destination occupancy, including collateral.
+
+Presentation stays in Turn/Grid Presentation: attack clips, move travel, view Place, death playback.
 
 `IntentComparison` sorts by speed, then allies before enemies, then order.
 
@@ -211,7 +225,7 @@ Only controllers subscribe.
 - `CellClick`: if attack targeting is active and the cell is a legal enemy, store the ally attack intent on `BattleSession` and raise `Changed`; if move targeting is active and the cell is a legal ally destination, store the ally move intent on `BattleSession` and raise `Changed`
 - `CharacterClick`: if attack targeting is active and the character is a legal enemy, store the ally attack intent on `BattleSession` and raise `Changed`; if move targeting is active and the character is a legal ally, store the ally move intent on `BattleSession` and raise `Changed`
 - `FightClick`: start resolution when every intent is ready. Set resolving/`IsFighting`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
-- `IntentResolve`: execute the intent against the living occupant of the planned attack cell on the opposing grid, miss if that cell is empty, refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active
+- `IntentResolve`: execute `CharacterAction`, miss if the planned attack cell has no living occupant, refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active. After `IntentResolve`, `FightController` calls `intent.CharacterAction.Execute(...)`. After a successful move it refreshes views and Places displaced corpses. `ClearDead` still clears dead occupancy and leaves views active.
 - `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, then `TurnBegin` if both sides still have living units
 
 `AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays attack and death through the prefab `Animator` (`Attack` / `Death` / `Idle` on layer 0) when one is present, otherwise through legacy `Animation` clips on `Body`. It interpolates the prefab root for move travel.
@@ -276,7 +290,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
-5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid; vertical attacks also damage living occupants behind that cell in the same column.
+5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve through `Attack.Execute` against planned-cell occupancy on the opposing grid; vertical attacks also damage living occupants behind that cell in the same column.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
 Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.

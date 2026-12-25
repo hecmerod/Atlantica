@@ -21,7 +21,7 @@ public partial class FightController : MonoBehaviour {
             }
 
             foreach (Intent intent in BattleSession.Intents) {
-                if (intent.Action == IntentAction.Pending) {
+                if (intent.IntentAction == IntentAction.Pending) {
                     return false;
                 }
             }
@@ -101,6 +101,10 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
+        if (actor.Attack == null) {
+            return;
+        }
+
         for (int i = 0; i < BattleSession.Intents.Count; i++) {
             Intent current = BattleSession.Intents[i];
             if (current.IsEnemy || current.Actor != actor) {
@@ -110,7 +114,14 @@ public partial class FightController : MonoBehaviour {
             if (
                 BattleSession.ReplaceAllyIntent(
                     actor,
-                    new Intent(actor, IntentAction.Attack, false, current.Order, target, targetCell)
+                    new Intent(
+                        actor,
+                        IntentAction.Attack,
+                        false,
+                        current.Order,
+                        actor.Attack,
+                        targetCell
+                    )
                 )
             ) {
                 Changed?.Invoke(BattleSession.Intents);
@@ -125,6 +136,10 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
+        if (actor.Move == null) {
+            return;
+        }
+
         for (int i = 0; i < BattleSession.Intents.Count; i++) {
             Intent current = BattleSession.Intents[i];
             if (current.IsEnemy || current.Actor != actor) {
@@ -134,7 +149,14 @@ public partial class FightController : MonoBehaviour {
             if (
                 BattleSession.ReplaceAllyIntent(
                     actor,
-                    new Intent(actor, IntentAction.Move, false, current.Order, null, destination)
+                    new Intent(
+                        actor,
+                        IntentAction.Move,
+                        false,
+                        current.Order,
+                        actor.Move,
+                        destination
+                    )
                 )
             ) {
                 Changed?.Invoke(BattleSession.Intents);
@@ -280,41 +302,27 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        if (intent.Action == IntentAction.Attack) {
-            ExecuteAttack(intent);
+        if (intent.Action == null) {
             return;
         }
 
-        if (
-            intent.Action == IntentAction.Move
-            && intent.Actor.Move != null
-            && intent.Destination != null
-        ) {
-            Character[,] occupants = BattleSession.Occupants(intent.IsEnemy);
-            Grid grid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
-            GridCell origin = OccupiedByHelper.FindCell(occupants, intent.Actor);
-            if (intent.Actor.Move.Execute(intent.Actor, intent.Destination, occupants)) {
-                RefreshViews(intent.IsEnemy, grid, occupants, origin, intent.Destination);
-            }
-        }
-    }
-
-    static void ExecuteAttack(Intent intent) {
-        if (intent.Actor.Attack == null || intent.Destination == null) {
-            return;
+        Character[,] own = BattleSession.Occupants(intent.IsEnemy);
+        Character[,] opposing = BattleSession.Occupants(!intent.IsEnemy);
+        GridCell origin = null;
+        if (intent.IntentAction == IntentAction.Move) {
+            origin = OccupiedByHelper.FindCell(own, intent.Actor);
         }
 
-        Character[,] occupants = BattleSession.Occupants(!intent.IsEnemy);
-        Character occupant = OccupiedByHelper.Get(
-            occupants,
-            intent.Destination.Row,
-            intent.Destination.Column
+        bool applied = intent.Action.Execute(
+            intent.Actor,
+            intent.Destination,
+            own,
+            opposing
         );
-        if (occupant == null || !occupant.IsAlive) {
-            return;
+        if (intent.IntentAction == IntentAction.Move && applied) {
+            Grid grid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
+            RefreshViews(intent.IsEnemy, grid, own, origin, intent.Destination);
         }
-
-        intent.Actor.Attack.Execute(occupant, occupants);
     }
 
     static void RefreshViews(

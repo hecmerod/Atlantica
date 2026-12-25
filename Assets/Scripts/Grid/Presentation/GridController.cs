@@ -120,7 +120,7 @@ public class GridCellController : MonoBehaviour {
     }
 
     bool IsTargetCell(Intent intent) {
-        if (intent != null && intent.Action == IntentAction.Move) {
+        if (intent != null && intent.IntentAction == IntentAction.Move) {
             return Cell != null
                 && intent.Destination != null
                 && intent.IsEnemy == IsEnemy
@@ -130,7 +130,7 @@ public class GridCellController : MonoBehaviour {
 
         return intent != null
             && Cell != null
-            && intent.Action == IntentAction.Attack
+            && intent.IntentAction == IntentAction.Attack
             && intent.Destination != null
             && intent.IsEnemy != IsEnemy
             && intent.Destination.Row == Cell.Row
@@ -198,7 +198,7 @@ public class GridCellController : MonoBehaviour {
     bool IsCollateralTargetCell(Intent intent) {
         if (
             intent == null
-            || intent.Action != IntentAction.Attack
+            || intent.IntentAction != IntentAction.Attack
             || intent.IsEnemy == IsEnemy
             || intent.Destination == null
         ) {
