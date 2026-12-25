@@ -79,13 +79,8 @@ public partial class FightController : MonoBehaviour {
             order++;
         }
 
-        foreach (Character character in BattleSession.Enemies.Characters) {
-            if (character == null || !character.IsAlive) {
-                continue;
-            }
-
-            BattleSession.AddIntent(Brain.Decide(character, order));
-            order++;
+        foreach (Intent intent in Brain.Decide(order)) {
+            BattleSession.AddIntent(intent);
         }
 
         BattleSession.SortIntents();

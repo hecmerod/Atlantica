@@ -10,6 +10,6 @@ public class Vertical2Attack : Attack {
 
         target.ReceiveDamage(Damage);
 
-        collateral[0].Character.ReceiveDamage(Damage / 2);
+        if (collateral.Count > 0) collateral[0].Character.ReceiveDamage(Damage / 2);
     }
 }

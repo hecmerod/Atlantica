@@ -2,8 +2,21 @@ using System.Collections.Generic;
 using System.Linq;
 
 public static class Brain {
-    public static Intent Decide(Character enemy, int order) {
-        if (enemy?.Attack == null || !enemy.IsAlive) {
+    public static List<Intent> Decide(int startOrder) {
+        List<Intent> intents = new List<Intent>();
+        int order = startOrder;
+        foreach (Character enemy in BattleSession.Enemies.Characters) {
+            if (enemy == null || !enemy.IsAlive) continue;
+
+            intents.Add(DecideEnemy(enemy, order));
+            order++;
+        }
+
+        return intents;
+    }
+
+    static Intent DecideEnemy(Character enemy, int order) {
+        if (enemy.Attack == null) {
             return new Intent(enemy, IntentAction.Wait, true, order);
         }
 

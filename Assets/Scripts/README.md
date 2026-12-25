@@ -91,7 +91,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 - `Text(type, attack)` returns the localized details string. Attack interpolates the `Attack` instance (damage, melee vs ranged targeting, range) through Smart String keys in the same table. Move and Skill ignore `attack`
 - `TypeOf(action)` maps an `Attack` / `Move` / `Skill` instance to `ActionType`
 
-`Brain.Decide` builds an enemy intent from attack cells and occupancy. The chosen attack cell is stored on `Intent.Destination`.
+`Brain.Decide` builds enemy intents from the battalion list, attack cells, and occupancy. The chosen attack cell is stored on `Intent.Destination`.
 
 `IntentComparison` sorts by speed, then allies before enemies, then order.
 
