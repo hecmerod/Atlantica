@@ -319,7 +319,7 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        intent.Actor.Attack.Execute(occupant);
+        intent.Actor.Attack.Execute(occupant, occupants);
     }
 
     static void RefreshViews(

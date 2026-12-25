@@ -12,6 +12,51 @@ public static class AttackResolver {
         }
     }
 
+    public static List<CollateralTarget> CollateralDamage(
+        Attack attack,
+        Character target,
+        Character[,] characters
+    ) {
+        switch (attack != null ? attack.Range : AttackRange.Single) {
+            case AttackRange.Vertical2:
+                return CollateralDamage(target, characters, 1);
+            case AttackRange.Vertical3:
+                return CollateralDamage(target, characters, 2);
+            default:
+                return CollateralDamage(target, characters, 0);
+        }
+    }
+
+    public static List<CollateralTarget> CollateralDamage(
+        Character target,
+        Character[,] characters,
+        int maxDistance
+    ) {
+        List<CollateralTarget> collateral = new List<CollateralTarget>();
+        if (target == null || !target.IsAlive || maxDistance <= 0 || characters == null) {
+            return collateral;
+        }
+
+        GridCell origin = OccupiedByHelper.FindCell(characters, target);
+        if (origin == null) {
+            return collateral;
+        }
+
+        int lastRow = origin.Row + maxDistance + 1;
+        if (lastRow > characters.GetLength(0)) {
+            lastRow = characters.GetLength(0);
+        }
+
+        for (int row = origin.Row + 1; row < lastRow; row++) {
+            Character occupant = characters[row, origin.Column];
+            if (occupant != null && occupant.IsAlive) {
+                collateral.Add(new CollateralTarget(occupant, row - origin.Row));
+            }
+        }
+
+        return collateral;
+    }
+
     static List<GridCell> CellsToRangedAttack(Attack attack, Character[,] characters) {
         List<GridCell> cells = new List<GridCell>();
 

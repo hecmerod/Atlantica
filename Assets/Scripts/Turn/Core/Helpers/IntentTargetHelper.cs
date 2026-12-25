@@ -19,14 +19,31 @@ public static class IntentTargetHelper {
         }
 
         if (intent.Action == IntentAction.Attack) {
-            if (intent.Target == actor)
-                return true;
-            if (intent.Destination == null)
-                return false;
-
             Character[,] opposing = intent.IsEnemy ? allyOccupants : enemyOccupants;
-            return OccupiedByHelper.Get(opposing, intent.Destination.Row, intent.Destination.Column)
-                == actor;
+            Character target = intent.Target;
+            if (target == null && intent.Destination != null && opposing != null) {
+                target = OccupiedByHelper.Get(
+                    opposing,
+                    intent.Destination.Row,
+                    intent.Destination.Column
+                );
+            }
+
+            if (target == null) {
+                return false;
+            }
+
+            if (intent.Actor.Attack == null) {
+                return target == actor;
+            }
+
+            if (target == actor) {
+                return true;
+            }
+
+            return AttackResolver
+                .CollateralDamage(intent.Actor.Attack, target, opposing)
+                .Any(collateral => collateral.Character == actor);
         }
 
         if (intent.Action == IntentAction.Move) {

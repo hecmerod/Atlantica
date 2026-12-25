@@ -7,5 +7,5 @@ public abstract class Character {
     public Skill Skill { get; set; }
     public bool IsAlive => Life.IsAlive;
 
-    public void ReceiveDamage(Attack attack) => Life.Current -= attack.Damage;
+    public void ReceiveDamage(int damage) => Life.Current -= damage;
 }

@@ -34,7 +34,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Attack`, `Move`, `Skill`, `Batallion`, `Grid`, `GridCell`, `Intent`, `BattleSession`, `Brain`, `AttackResolver`. `BattleSession` holds the current intent list. `Intent` remains a Turn runtime type.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Attack`, `Move`, `Skill`, `Batallion`, `Grid`, `GridCell`, `Intent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, and `Vertical3Attack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` remains a Turn runtime type.
 
 **Presentation** holds Unity objects: controllers, views, input, instantiation, and events.
 
@@ -71,6 +71,8 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - Ranged: every living occupant
 - Melee: every living occupant with no living unit in front of it in the same column
+
+`Attack.Execute(target, occupants)` receives the opposing occupancy array. `SimpleAttack` damages only the target. `Vertical2Attack` and `Vertical3Attack` damage the target, then call `AttackResolver.CollateralDamage(attack, target, characters)` and damage each returned `CollateralTarget.Character`. `CollateralDamage` returns only the characters behind the main target, never the target itself, as `List<CollateralTarget>` with the living character and its `Distance` in rows from the target: `Vertical2` scans up to distance `1`, `Vertical3` up to distance `2`. `CollateralDamage` also has a `(target, characters, maxDistance)` overload used by the range wrapper.
 
 `MoveResolver` reads an occupancy array:
 
@@ -266,7 +268,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses Attack and clicks a legal enemy cell or character, or chooses Move and clicks a legal ally cell or character.
-5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid.
+5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.4s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent targets its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve against planned-cell occupancy on the opposing grid; vertical attacks also damage living occupants behind that cell in the same column.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
 Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.

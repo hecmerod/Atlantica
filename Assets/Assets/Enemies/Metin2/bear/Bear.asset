@@ -30,8 +30,7 @@ MonoBehaviour:
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data: 
     - rid: 7922508977454210356
-      type: {class: Attack, ns: , asm: Assembly-CSharp}
+      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
       data:
         mode: 0
-        range: 0
         damage: 2
