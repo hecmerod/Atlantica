@@ -27,6 +27,7 @@ public class GridCellController : MonoBehaviour {
     bool movable = false;
     bool previewActor = false;
     bool previewTarget = false;
+    bool previewCollateral = false;
 
     public GridCell Cell { get; private set; }
     public bool IsEnemy { get; private set; }
@@ -101,6 +102,7 @@ public class GridCellController : MonoBehaviour {
     void OnIntentPreviewChanged(Intent intent) {
         previewActor = IsActorCell(intent);
         previewTarget = IsTargetCell(intent);
+        previewCollateral = IsCollateralTargetCell(intent);
         RefreshColor();
     }
 
@@ -146,7 +148,7 @@ public class GridCellController : MonoBehaviour {
             return;
         }
 
-        if (IsCollateralCell()) {
+        if (previewCollateral || IsCollateralCell()) {
             targetColor = CollateralColor;
             return;
         }
@@ -170,12 +172,7 @@ public class GridCellController : MonoBehaviour {
     }
 
     bool IsCollateralCell() {
-        if (
-            !IsEnemy
-            || Cell == null
-            || !AttackTargets.IsActive
-            || AttackTargets.Actor?.Attack == null
-        ) {
+        if (Cell == null || !AttackTargets.IsActive || AttackTargets.Actor?.Attack == null) {
             return false;
         }
 
@@ -195,7 +192,42 @@ public class GridCellController : MonoBehaviour {
             hoveredCell.Cell.Row,
             hoveredCell.Cell.Column
         );
-        if (target == null || !target.IsAlive) {
+        return IsCollateralTarget(AttackTargets.Actor.Attack, target, occupants, true);
+    }
+
+    bool IsCollateralTargetCell(Intent intent) {
+        if (
+            intent == null
+            || intent.Action != IntentAction.Attack
+            || intent.IsEnemy == IsEnemy
+            || intent.Destination == null
+        ) {
+            return false;
+        }
+
+        Character[,] occupants = BattleSession.Occupants(!intent.IsEnemy);
+        Character target = OccupiedByHelper.Get(
+            occupants,
+            intent.Destination.Row,
+            intent.Destination.Column
+        );
+        return IsCollateralTarget(intent.Actor?.Attack, target, occupants, !intent.IsEnemy);
+    }
+
+    bool IsCollateralTarget(
+        Attack attack,
+        Character target,
+        Character[,] occupants,
+        bool isEnemy
+    ) {
+        if (
+            attack == null
+            || target == null
+            || !target.IsAlive
+            || occupants == null
+            || Cell == null
+            || IsEnemy != isEnemy
+        ) {
             return false;
         }
 
@@ -205,7 +237,7 @@ public class GridCellController : MonoBehaviour {
         }
 
         List<CollateralTarget> collateral = AttackResolver.CollateralDamage(
-            AttackTargets.Actor.Attack,
+            attack,
             target,
             occupants
         );

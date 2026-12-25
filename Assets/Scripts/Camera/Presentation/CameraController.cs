@@ -26,8 +26,6 @@ public class CameraController : MonoBehaviour {
     float maxPitch = 78f;
 
     Vector3 pivot;
-    Vector3 defaultPosition;
-    Quaternion defaultRotation;
     float yaw;
     float pitch;
     float distance;
@@ -35,8 +33,6 @@ public class CameraController : MonoBehaviour {
 
     void Awake() {
         pivot = BattlePivot();
-        defaultPosition = transform.position;
-        defaultRotation = transform.rotation;
     }
 
     void Update() {
@@ -78,7 +74,6 @@ public class CameraController : MonoBehaviour {
     void BeginOrbit() {
         orbitActive = true;
         pivot = BattlePivot();
-        transform.SetPositionAndRotation(defaultPosition, defaultRotation);
         SyncFromTransform();
     }
 
