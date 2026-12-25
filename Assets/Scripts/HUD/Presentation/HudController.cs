@@ -41,6 +41,7 @@ public class HudController : MonoBehaviour {
     Text fightLabel;
 
     Character selected;
+    Character presented;
     Color attackIdleColor;
     Color moveIdleColor;
 
@@ -84,6 +85,7 @@ public class HudController : MonoBehaviour {
         CellClick.Raised += OnCellClick;
         CharacterClick.Raised += OnCharacterClick;
         WorldClick.Raised += OnWorldClick;
+        CellHover.Changed += OnCellHover;
         AttackClick.Raised += OnAttack;
         MoveClick.Raised += OnMove;
         FightBegin.Raised += OnFightBegin;
@@ -100,6 +102,7 @@ public class HudController : MonoBehaviour {
         CellClick.Raised -= OnCellClick;
         CharacterClick.Raised -= OnCharacterClick;
         WorldClick.Raised -= OnWorldClick;
+        CellHover.Changed -= OnCellHover;
         AttackClick.Raised -= OnAttack;
         MoveClick.Raised -= OnMove;
         FightBegin.Raised -= OnFightBegin;
@@ -119,11 +122,11 @@ public class HudController : MonoBehaviour {
     }
 
     public void RefreshLife() {
-        if (selected == null || lifeBar == null) {
+        if (presented == null || lifeBar == null) {
             return;
         }
 
-        lifeBar.Refresh(selected);
+        lifeBar.Refresh(presented);
     }
 
     public void Show(Character character) {
@@ -138,15 +141,15 @@ public class HudController : MonoBehaviour {
         selected = character;
         CharacterSelection.Set(character);
         SetCellSelection(character);
-        lifeBar?.Show(character);
-        SetButtonsVisible(character is Ally);
         AttackTargets.Clear();
         MoveTargets.Clear();
         RefreshActionButtons();
+        RefreshPresented();
     }
 
     public void Hide() {
         selected = null;
+        presented = null;
         CharacterSelection.Clear();
         lifeBar?.Hide();
         SetButtonsVisible(false);
@@ -154,6 +157,58 @@ public class HudController : MonoBehaviour {
         MoveTargets.Clear();
         ActionHover.Clear();
         RefreshActionButtons();
+    }
+
+    void OnCellHover(GridCellController _) {
+        RefreshPresented();
+    }
+
+    void RefreshPresented() {
+        if (FightController.IsFighting) {
+            return;
+        }
+
+        Character occupant = OccupantOf(CellHover.Current);
+        if (occupant != null && occupant.IsAlive) {
+            Present(occupant);
+            return;
+        }
+
+        if (selected != null && selected.IsAlive) {
+            Present(selected);
+            return;
+        }
+
+        Present(null);
+    }
+
+    void Present(Character character) {
+        presented = character;
+        if (character == null) {
+            lifeBar?.Hide();
+            SetButtonsVisible(false);
+            ActionHover.Clear();
+            return;
+        }
+
+        lifeBar?.Show(character);
+        bool buttons = character is Ally;
+        SetButtonsVisible(buttons);
+        if (!buttons) {
+            ActionHover.Clear();
+        }
+    }
+
+    static Character OccupantOf(GridCellController cell) {
+        if (cell?.Cell == null) {
+            return null;
+        }
+
+        return OccupiedByHelper.Get(
+            BattleSession.Occupants(cell.IsEnemy),
+            cell.Cell.Row,
+            cell.Cell.Column
+        );
     }
 
     void OnCellClick(GridCellController cell) {
@@ -184,6 +239,7 @@ public class HudController : MonoBehaviour {
 
         if (occupant == null) {
             Hide();
+            RefreshPresented();
             return;
         }
 
@@ -224,6 +280,7 @@ public class HudController : MonoBehaviour {
     void OnWorldClick() {
         Hide();
         CellSelection.Clear();
+        RefreshPresented();
     }
 
     void OnTimelineClick(Intent intent) {
@@ -296,7 +353,8 @@ public class HudController : MonoBehaviour {
             return;
         }
 
-        Attack attack = type == ActionType.Attack ? CharacterSelection.Current?.Attack : null;
+        Attack attack =
+            type == ActionType.Attack ? (presented ?? CharacterSelection.Current)?.Attack : null;
         Text details = DetailsFor(type.Value);
         ActionDetailsPanel.Show(details, type.Value, attack);
     }

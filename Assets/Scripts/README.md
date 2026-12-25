@@ -193,15 +193,16 @@ Only controllers subscribe.
 
 `HudController`
 
+- `CellHover`: if the hovered cell has a living occupant (`OccupiedByHelper.Get` on `BattleSession.Occupants(cell.IsEnemy)`), present that character’s HUD (life bar; buttons if Ally) without writing `CharacterSelection`, `CellSelection`, or targets. When hover is empty or cleared, present `CharacterSelection.Current` if set, else hide HUD visuals
 - `CellClick`: on a completed attack-target or move-destination click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
 - `CharacterClick`: on a completed attack-target or move-destination click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
 - `WorldClick`: hide and clear `CellSelection`
 - `AttackClick`: compute targets, clear `MoveTargets`, and raise `AttackTargets.Show`
 - `MoveClick`: compute ally destinations, clear `AttackTargets`, and raise `MoveTargets.Show`
 - `AttackTargets.Changed` / `MoveTargets.Changed`: Attack button selected while `AttackTargets.IsActive`, Move button selected while `MoveTargets.IsActive`
-- `ActionHover`: show the details panel (a `Details` child on each action button in `Battle.unity`, wired on `HudController`) filled from `CharacterSelection.Current` and `ActionLocale`; hide when cleared. `Hide()` also `ActionHover.Clear()` so the panel cannot stick when the buttons deactivate
+- `ActionHover`: show the details panel (a `Details` child on each action button in `Battle.unity`, wired on `HudController`) filled from the presented character when one is shown, otherwise `CharacterSelection.Current`, and `ActionLocale`; hide when cleared. `Hide()` also `ActionHover.Clear()` so the panel cannot stick when the buttons deactivate; presenting a non-ally or no occupant also clears it
 - `FightBegin`: hide and clear `CellSelection`
-- `IntentResolve`: refresh life
+- `IntentResolve`: refresh life on the presented character
 - `TimelineClick`: if the intent is an ally, `Show(intent.Actor)`
 
 `FightController`
