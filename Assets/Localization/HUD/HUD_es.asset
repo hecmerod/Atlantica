@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19402, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: HUD_es
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.ResourceTable
+  m_LocaleCode: es
+  m_SharedData: {fileID: 11400000, guid: 3d3c2e2f3a4b4c7d8e9f0a1b2c3d4e5f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_Entries:
+  - rid: 7219755646873240021
+  - rid: 7219755646873240022
+  - rid: 7219755646873240023
+  - rid: 7219755646873240024
+  - rid: 7219755646873240025
+  - rid: 7219755646873240026
+  references:
+    version: 2
+    RefIds:
+    - rid: 7219755646873240021
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000001
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque
+    - rid: 7219755646873240022
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000002
+        m_Metadata:
+          m_Items: []
+        m_Value: Mover
+    - rid: 7219755646873240023
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000003
+        m_Metadata:
+          m_Items: []
+        m_Value: Habilidad
+    - rid: 7219755646873240024
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000004
+        m_Metadata:
+          m_Items: []
+        m_Value: Luchar
+    - rid: 7219755646873240025
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000005
+        m_Metadata:
+          m_Items: []
+        m_Value: Pendiente
+    - rid: 7219755646873240026
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000006
+        m_Metadata:
+          m_Items: []
+        m_Value: Esperar

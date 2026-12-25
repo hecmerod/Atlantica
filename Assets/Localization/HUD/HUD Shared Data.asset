@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: HUD Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: HUD
+  m_TableCollectionNameGuid: 2c2b1d1e2f3a4b6c9d0e1f2a3b4c5d6e
+  m_KeyGenerator:
+    rid: 7219755646873240001
+  m_Entries:
+  - m_Id: 1100000001
+    m_Key: Attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000002
+    m_Key: Move
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000003
+    m_Key: Skill
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000004
+    m_Key: Fight
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000005
+    m_Key: Pending
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000006
+    m_Key: Wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 7219755646873240001
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1798140583915

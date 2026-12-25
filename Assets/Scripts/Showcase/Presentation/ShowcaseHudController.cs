@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Localization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -18,11 +19,16 @@ public class ShowcaseHudController : MonoBehaviour {
     [SerializeField]
     Button fightButton;
 
+    [SerializeField]
+    Text fightLabel;
+
     void Awake() {
         if (fightButton != null) {
             fightButton.onClick.AddListener(ShowcaseFightClick.Raise);
             fightButton.gameObject.SetActive(false);
         }
+
+        ApplyLabel();
 
         if (slotPrefab != null) {
             slotPrefab.gameObject.SetActive(false);
@@ -36,6 +42,7 @@ public class ShowcaseHudController : MonoBehaviour {
         ShowcaseFightClick.Raised += OnFight;
         AllyBatallionSelection.Changed += OnSelectionChanged;
         EnemyBatallionSelection.Changed += OnSelectionChanged;
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         FillLists();
         OnSelectionChanged(null);
     }
@@ -46,6 +53,18 @@ public class ShowcaseHudController : MonoBehaviour {
         ShowcaseFightClick.Raised -= OnFight;
         AllyBatallionSelection.Changed -= OnSelectionChanged;
         EnemyBatallionSelection.Changed -= OnSelectionChanged;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
+    void OnLocaleChanged(Locale _) {
+        ApplyLabel();
+    }
+
+    void ApplyLabel() {
+        string label = HudLocale.Text("Fight");
+        if (fightLabel != null && !string.IsNullOrEmpty(label)) {
+            fightLabel.text = label;
+        }
     }
 
     void OnAllyClick(BatallionSO batallion) {

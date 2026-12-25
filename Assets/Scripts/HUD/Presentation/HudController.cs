@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +28,18 @@ public class HudController : MonoBehaviour {
     [SerializeField]
     Text moveDetails;
 
+    [SerializeField]
+    Text attackLabel;
+
+    [SerializeField]
+    Text skillLabel;
+
+    [SerializeField]
+    Text moveLabel;
+
+    [SerializeField]
+    Text fightLabel;
+
     Character selected;
     Color attackIdleColor;
     Color moveIdleColor;
@@ -50,7 +63,21 @@ public class HudController : MonoBehaviour {
             }
         }
 
+        ApplyLabels();
         Hide();
+    }
+
+    void ApplyLabels() {
+        SetLabel(attackLabel, HudLocale.Text(ActionType.Attack));
+        SetLabel(skillLabel, HudLocale.Text(ActionType.Skill));
+        SetLabel(moveLabel, HudLocale.Text(ActionType.Move));
+        SetLabel(fightLabel, HudLocale.Text("Fight"));
+    }
+
+    static void SetLabel(Text label, string text) {
+        if (label != null && !string.IsNullOrEmpty(text)) {
+            label.text = text;
+        }
     }
 
     void OnEnable() {
@@ -65,6 +92,7 @@ public class HudController : MonoBehaviour {
         AttackTargets.Changed += OnTargetsChanged;
         MoveTargets.Changed += OnTargetsChanged;
         ActionHover.Changed += OnActionHover;
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         RefreshActionButtons();
     }
 
@@ -80,6 +108,14 @@ public class HudController : MonoBehaviour {
         AttackTargets.Changed -= OnTargetsChanged;
         MoveTargets.Changed -= OnTargetsChanged;
         ActionHover.Changed -= OnActionHover;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
+    void OnLocaleChanged(Locale _) {
+        ApplyLabels();
+        if (ActionHover.Current != null) {
+            OnActionHover(ActionHover.Current);
+        }
     }
 
     public void RefreshLife() {

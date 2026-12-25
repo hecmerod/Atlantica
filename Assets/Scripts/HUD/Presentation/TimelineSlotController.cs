@@ -1,3 +1,4 @@
+using Unity.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -34,6 +35,7 @@ public class TimelineSlotController
     void OnEnable() {
         CharacterSelection.Changed += OnSelectionChanged;
         IntentPlay.Raised += OnIntentPlay;
+        LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         RefreshColor();
     }
 
@@ -54,9 +56,7 @@ public class TimelineSlotController
             slotName.text = SlotName(intent);
         }
 
-        if (action != null) {
-            action.text = intent.Action.ToString();
-        }
+        RefreshActionLabel();
     }
 
     public void Hide() {
@@ -108,6 +108,7 @@ public class TimelineSlotController
     void OnDisable() {
         CharacterSelection.Changed -= OnSelectionChanged;
         IntentPlay.Raised -= OnIntentPlay;
+        LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
 
         if (!hovered) {
             return;
@@ -116,6 +117,19 @@ public class TimelineSlotController
         hovered = false;
         HideDetails();
         TimelineHover.Clear();
+    }
+
+    void OnLocaleChanged(Locale _) {
+        RefreshActionLabel();
+        if (hovered) {
+            RefreshDetails();
+        }
+    }
+
+    void RefreshActionLabel() {
+        if (action != null && intent != null) {
+            action.text = HudLocale.Text(intent.Action);
+        }
     }
 
     void RefreshDetails() {

@@ -3600,6 +3600,10 @@ MonoBehaviour:
   attackDetails: {fileID: 2123000023}
   skillDetails: {fileID: 2123000223}
   moveDetails: {fileID: 2123000123}
+  attackLabel: {fileID: 1540115871}
+  skillLabel: {fileID: 785323956}
+  moveLabel: {fileID: 972473093}
+  fightLabel: {fileID: 922811372}
 --- !u!114 &982897213
 MonoBehaviour:
   m_ObjectHideFlags: 0

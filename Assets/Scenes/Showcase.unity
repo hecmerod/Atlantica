@@ -321,6 +321,7 @@ MonoBehaviour:
   allyList: {fileID: 230000002}
   enemyList: {fileID: 240000002}
   fightButton: {fileID: 250000002}
+  fightLabel: {fileID: 250000013}
 --- !u!1 &230000001
 GameObject:
   m_ObjectHideFlags: 0

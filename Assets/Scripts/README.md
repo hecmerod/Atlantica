@@ -14,6 +14,7 @@ Assets/Scripts/
   Character/    runtime characters, actions, prefabs, ScriptableObjects
   Grid/         cells, occupancy queries, attack cells, cell views
   HUD/          selection HUD and timeline
+  Menu/         ESC menu, language picker, scene shortcuts
   Showcase/     battalion picker HUD, preview spawn, start fight
   Turn/         intents, enemy brain, fight resolution, fight animation
 ```
@@ -78,6 +79,12 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, where the occupant is null or living
 - `IsLegalDestination(actor, destination, occupants)` is true when the destination is in `CellsToMove`
+
+`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Pending`, and `Wait`. `Text(string)` takes a key directly; `Text(ActionType)` and `Text(IntentAction)` map the enum name to the matching key. `HudController` applies the action button and Fight labels, `TimelineSlotController` applies the action label, and `ShowcaseHudController` applies the Showcase Fight label. All three listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
+
+`MenuLocale` looks up menu text from the Unity Localization table collection `Menu` in `Assets/Localization/Menu`. Keys are `Title`, `Language`, `Close`, `Locale.en`, and `Locale.es`.
+
+`MenuShortcut` is created once at runtime with `DontDestroyOnLoad`. Escape toggles the overlay in any scene. Opening captures `Time.timeScale`, sets it to `0`, disables the active scene’s camera input controllers (`CameraController`, `ClickController`, `HoverController`) and scene `EventSystem`, and shows the persistent menu. GameObjects, renderers, camera, and gameplay MonoBehaviours stay enabled so the camera keeps rendering and coroutine/playback state is preserved; time-based playback pauses on `Time.timeScale = 0` and resumes where it stopped when closing re-enables those behaviours and restores `Time.timeScale`. `MenuController` builds the persistent menu canvas and its own persistent `EventSystem` (scene event systems are disabled while the menu is open), lists `LocalizationSettings.Instance.AvailableLocales`, writes `LocalizationSettings.SelectedLocale` when a language is chosen, and refreshes on `LocalizationSettings.SelectedLocaleChanged`. Its Close button calls `MenuShortcut.CloseMenu`.
 
 `ActionLocale` looks up action details text from the Unity Localization table collection `Actions`. `ActionType` is the lookup key (`Attack`, `Move`, `Skill` in `Character/Core/Enums`, matching the `Action` subclasses). English is the project locale. Spanish exists. Locale comes from `LocalizationSettings.SelectedLocale`; there is no `Language` enum.
 
