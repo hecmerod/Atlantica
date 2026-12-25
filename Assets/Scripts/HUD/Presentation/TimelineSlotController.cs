@@ -41,8 +41,8 @@ public class TimelineSlotController
 
     public void Show(Intent intent) {
         Bind();
-        bool createdNow = intent != null && intent.IntentAction != IntentAction.Pending;
-        bool wasCreated = this.intent != null && this.intent.IntentAction != IntentAction.Pending;
+        bool createdNow = intent != null && !intent.IsPending;
+        bool wasCreated = this.intent != null && !this.intent.IsPending;
         if (!createdNow || !wasCreated) {
             createdClicked = false;
         }
@@ -97,7 +97,7 @@ public class TimelineSlotController
             return;
         }
 
-        if (!intent.IsEnemy && intent.IntentAction != IntentAction.Pending) {
+        if (!intent.IsEnemy && !intent.IsPending) {
             createdClicked = true;
         }
 
@@ -128,25 +128,31 @@ public class TimelineSlotController
 
     void RefreshActionLabel() {
         if (action != null && intent != null) {
-            action.text = HudLocale.Text(intent.IntentAction);
+            action.text = HudLocale.Text(ActionKey(intent));
         }
+    }
+
+    static string ActionKey(Intent intent) {
+        if (intent.IsPending) {
+            return "Pending";
+        }
+
+        if (intent.Action != null) {
+            return intent.Action.NameKey;
+        }
+
+        return "Wait";
     }
 
     void RefreshDetails() {
         TimelineController timeline = GetComponentInParent<TimelineController>();
         Text details = timeline != null ? timeline.Details : null;
-        if (intent == null || details == null) {
+        if (intent == null || details == null || intent.Action == null) {
             HideDetails();
             return;
         }
 
-        if (!ActionLocale.TryType(intent.IntentAction, out ActionType type)) {
-            HideDetails();
-            return;
-        }
-
-        Attack attack = type == ActionType.Attack ? intent.Actor?.Attack : null;
-        ActionDetailsPanel.Show(details, type, attack, transform, true);
+        ActionDetailsPanel.Show(details, intent.Action, transform, true);
     }
 
     void HideDetails() {
@@ -194,7 +200,7 @@ public class TimelineSlotController
         Color color;
         if (intent.IsEnemy) {
             color = EnemyColor;
-        } else if (intent.IntentAction != IntentAction.Pending) {
+        } else if (!intent.IsPending) {
             if (createdClicked && CharacterSelection.Current == intent.Actor) {
                 color = AllyColor;
             } else {

@@ -5,14 +5,6 @@ public static class HudLocale {
         return Lookup(key);
     }
 
-    public static string Text(ActionType type) {
-        return Lookup(type.ToString());
-    }
-
-    public static string Text(IntentAction action) {
-        return Lookup(action.ToString());
-    }
-
     static string Lookup(string key) {
         try {
             LocalizedString s = new LocalizedString();

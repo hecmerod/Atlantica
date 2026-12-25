@@ -15,22 +15,19 @@ MonoBehaviour:
   id: barbarian_soldier
   life: 8
   speed: 8
-  attack:
-    rid: 9049666122599938249
-  move:
-    rid: 5137550239527184204
-  skill:
-    rid: -2
+  actions:
+  - rid: 7219755670166044882
+  - rid: 5137550239527184204
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 5137550239527184204
       type: {class: Move, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 9049666122599938249
-      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
       data:
+        nameKey: 
+    - rid: 7219755670166044882
+      type: {class: TelegraphedAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
         mode: 0
-        damage: 2
+        damage: 0

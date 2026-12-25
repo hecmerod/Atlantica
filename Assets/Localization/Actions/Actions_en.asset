@@ -27,6 +27,7 @@ MonoBehaviour:
   - rid: 7219755646873239944
   - rid: 7219755646873239946
   - rid: 7219755646873239948
+  - rid: 7219755646873239950
   references:
     version: 2
     RefIds:
@@ -104,3 +105,10 @@ MonoBehaviour:
         m_Value: 'Skill
 
           A special action. Not yet available.'
+    - rid: 7219755646873239950
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 11498782720
+        m_Metadata:
+          m_Items: []
+        m_Value: Follows the target if they move.

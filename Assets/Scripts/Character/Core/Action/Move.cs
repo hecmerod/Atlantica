@@ -1,18 +1,39 @@
 using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class Move : Action {
-    public override bool Execute(
-        Character actor,
-        GridCell destination,
-        Character[,] ownOccupants,
-        Character[,] opposingOccupants
-    ) {
-        if (actor == null || destination == null || ownOccupants == null || !actor.IsAlive) {
+    protected override string DefaultNameKey => "Move";
+
+    public override List<GridCell> LegalCells(Character actor) =>
+        MoveResolver.CellsToMove(actor, TargetOccupants(actor));
+
+    public override List<Character> Affected(Intent intent) {
+        List<Character> affected = new List<Character>();
+        if (intent?.Cell == null) {
+            return affected;
+        }
+
+        Character occupant = OccupiedByHelper.Get(
+            TargetOccupants(intent.Actor),
+            intent.Cell.Row,
+            intent.Cell.Column
+        );
+        if (occupant != null && occupant.IsAlive) {
+            affected.Add(occupant);
+        }
+
+        return affected;
+    }
+
+    public override bool Execute(Intent intent) {
+        if (intent?.Actor == null || intent.Cell == null || !intent.Actor.IsAlive) {
             return false;
         }
 
-        if (!MoveResolver.IsLegalDestination(actor, destination, ownOccupants)) {
+        Character actor = intent.Actor;
+        Character[,] ownOccupants = TargetOccupants(actor);
+        if (ownOccupants == null || !LegalCells(actor).Contains(intent.Cell)) {
             return false;
         }
 
@@ -21,6 +42,7 @@ public class Move : Action {
             return false;
         }
 
+        GridCell destination = intent.Cell;
         Character other = OccupiedByHelper.Get(ownOccupants, destination.Row, destination.Column);
         if (other == null || !other.IsAlive) {
             ownOccupants[destination.Row, destination.Column] = actor;
@@ -32,4 +54,7 @@ public class Move : Action {
 
         return true;
     }
+
+    protected Character[,] TargetOccupants(Character actor) =>
+        BattleSession.Occupants(actor is Enemy);
 }

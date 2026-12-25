@@ -15,17 +15,12 @@ MonoBehaviour:
   id: warrior
   life: 20
   speed: 6
-  attack:
-    rid: 7219755510302245502
-  move:
-    rid: 7219755510302245451
-  skill:
-    rid: -2
+  actions:
+  - rid: 7219755510302245502
+  - rid: 7219755510302245451
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 7219755510302245451
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data: 

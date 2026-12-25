@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class CharacterSO : ScriptableObject {
@@ -11,13 +12,7 @@ public abstract class CharacterSO : ScriptableObject {
     int speed;
 
     [SerializeReference]
-    Attack attack;
-
-    [SerializeReference]
-    Move move;
-
-    [SerializeReference]
-    Skill skill;
+    List<Action> actions = new();
 
     public string Id => id;
     public int Life {
@@ -25,8 +20,6 @@ public abstract class CharacterSO : ScriptableObject {
         set => life = value;
     }
     public int Speed => speed;
-    public Attack Attack => attack;
-    public Move Move => move;
-    public Skill Skill => skill;
+    public IReadOnlyList<Action> Actions => actions;
     public bool IsAlive => life > 0;
 }

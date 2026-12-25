@@ -19,14 +19,15 @@ public static class StartIntentPresentation {
     ) {
         IntentPresentation presentation = new IntentPresentation { Duration = interval };
 
-        if (intent.IntentAction == IntentAction.Attack && view != null && view.HasAttackAnimation) {
+        if (intent.Action is Attack && view != null && view.HasAttackAnimation) {
             presentation.Duration = view.PlayAttack();
             presentation.ClipPlayed = true;
             return presentation;
         }
 
         if (
-            intent.IntentAction == IntentAction.Move
+            intent.Action is Move
+            && intent.Cell != null
             && MoveTravelHelper.TryGetTravel(
                 intent,
                 occupants,
@@ -52,8 +53,8 @@ public static class StartIntentPresentation {
             } else {
                 CharacterController[] corpseViews = FindCharacterView.FindAllDeadAtCell(
                     views,
-                    intent.Destination.Row,
-                    intent.Destination.Column,
+                    intent.Cell.Row,
+                    intent.Cell.Column,
                     intent.IsEnemy
                 );
                 foreach (CharacterController corpseView in corpseViews) {

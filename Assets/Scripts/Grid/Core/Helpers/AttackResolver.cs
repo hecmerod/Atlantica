@@ -12,49 +12,46 @@ public static class AttackResolver {
         }
     }
 
-    public static List<CollateralTarget> CollateralDamage(
-        Attack attack,
-        Character target,
-        Character[,] characters
-    ) {
-        switch (attack != null ? attack.Range : AttackRange.Single) {
-            case AttackRange.Vertical2:
-                return CollateralDamage(target, characters, 1);
-            case AttackRange.Vertical3:
-                return CollateralDamage(target, characters, 2);
-            default:
-                return CollateralDamage(target, characters, 0);
-        }
-    }
-
-    public static List<CollateralTarget> CollateralDamage(
-        Character target,
-        Character[,] characters,
-        int maxDistance
-    ) {
-        List<CollateralTarget> collateral = new List<CollateralTarget>();
-        if (target == null || !target.IsAlive || maxDistance <= 0 || characters == null) {
-            return collateral;
+    public static bool IsLegalTargetCell(Attack attack, GridCell cell, Character[,] occupants) {
+        if (attack == null || cell == null || occupants == null) {
+            return false;
         }
 
-        GridCell origin = OccupiedByHelper.FindCell(characters, target);
-        if (origin == null) {
-            return collateral;
-        }
-
-        int lastRow = origin.Row + maxDistance + 1;
-        if (lastRow > characters.GetLength(0)) {
-            lastRow = characters.GetLength(0);
-        }
-
-        for (int row = origin.Row + 1; row < lastRow; row++) {
-            Character occupant = characters[row, origin.Column];
-            if (occupant != null && occupant.IsAlive) {
-                collateral.Add(new CollateralTarget(occupant, row - origin.Row));
+        int row = cell.Row;
+        int column = cell.Column;
+        foreach (GridCell legal in CellsToAttack(attack, occupants)) {
+            if (legal.Row == row && legal.Column == column) {
+                return true;
             }
         }
 
-        return collateral;
+        return false;
+    }
+
+    public static List<(Character Character, int Distance)> CollateralHits(
+        AttackRange range,
+        GridCell cell,
+        Character[,] characters
+    ) {
+        List<(Character Character, int Distance)> hits = new List<(Character, int)>();
+        if (cell == null || characters == null) {
+            return hits;
+        }
+
+        Character main = OccupiedByHelper.Get(characters, cell.Row, cell.Column);
+        if (main == null || !main.IsAlive) {
+            return hits;
+        }
+
+        int depth = (int)range;
+        for (int distance = 1; distance <= depth; distance++) {
+            Character occupant = OccupiedByHelper.Get(characters, cell.Row + distance, cell.Column);
+            if (occupant != null && occupant.IsAlive) {
+                hits.Add((occupant, distance));
+            }
+        }
+
+        return hits;
     }
 
     static List<GridCell> CellsToRangedAttack(Attack attack, Character[,] characters) {

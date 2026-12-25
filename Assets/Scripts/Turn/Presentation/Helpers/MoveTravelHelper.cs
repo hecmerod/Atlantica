@@ -16,7 +16,7 @@ public static class MoveTravelHelper {
         if (
             intent == null
             || intent.Actor == null
-            || intent.Destination == null
+            || intent.Cell == null
             || grid == null
             || occupants == null
             || !intent.Actor.IsAlive
@@ -32,15 +32,15 @@ public static class MoveTravelHelper {
         from = GridHelper.GetStandPosition(grid, origin.Row, origin.Column, intent.IsEnemy);
         to = GridHelper.GetStandPosition(
             grid,
-            intent.Destination.Row,
-            intent.Destination.Column,
+            intent.Cell.Row,
+            intent.Cell.Column,
             intent.IsEnemy
         );
 
         Character occupant = OccupiedByHelper.Get(
             occupants,
-            intent.Destination.Row,
-            intent.Destination.Column
+            intent.Cell.Row,
+            intent.Cell.Column
         );
         if (occupant != null && occupant.IsAlive && occupant != intent.Actor) {
             partner = occupant;

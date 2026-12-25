@@ -4,80 +4,34 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class HudController : MonoBehaviour {
-    static readonly Color AttackColor = Color.red;
-    static readonly Color MoveColor = new Color(0.61f, 0.80f, 0.61f, 1f);
-
     [SerializeField]
     LifeBarController lifeBar;
 
     [SerializeField]
-    Button attackButton;
-
-    [SerializeField]
-    Button skillButton;
-
-    [SerializeField]
-    Button moveButton;
-
-    [SerializeField]
-    Text attackDetails;
-
-    [SerializeField]
-    Text skillDetails;
-
-    [SerializeField]
-    Text moveDetails;
-
-    [SerializeField]
-    Text attackLabel;
-
-    [SerializeField]
-    Text skillLabel;
-
-    [SerializeField]
-    Text moveLabel;
+    ActionButtonController actionButton;
 
     [SerializeField]
     Text fightLabel;
 
+    readonly List<ActionButtonController> buttons = new List<ActionButtonController>();
     Character selected;
     Character presented;
-    Color attackIdleColor;
-    Color moveIdleColor;
 
     void Awake() {
-        if (attackButton != null) {
-            attackButton.onClick.AddListener(AttackClick.Raise);
-            if (attackButton.image != null) {
-                attackIdleColor = attackButton.image.color;
-            }
+        if (actionButton != null) {
+            buttons.Add(actionButton);
         }
 
-        if (skillButton != null) {
-            skillButton.onClick.AddListener(SkillClick.Raise);
-        }
-
-        if (moveButton != null) {
-            moveButton.onClick.AddListener(MoveClick.Raise);
-            if (moveButton.image != null) {
-                moveIdleColor = moveButton.image.color;
-            }
-        }
-
-        ApplyLabels();
+        ApplyFightLabel();
         Hide();
     }
 
-    void ApplyLabels() {
-        SetLabel(attackLabel, HudLocale.Text(ActionType.Attack));
-        SetLabel(skillLabel, HudLocale.Text(ActionType.Skill));
-        SetLabel(moveLabel, HudLocale.Text(ActionType.Move));
-        SetLabel(fightLabel, HudLocale.Text("Fight"));
-    }
-
-    static void SetLabel(Text label, string text) {
-        if (label != null && !string.IsNullOrEmpty(text)) {
-            label.text = text;
+    void ApplyFightLabel() {
+        if (fightLabel != null) {
+            string text = HudLocale.Text("Fight");
+            if (!string.IsNullOrEmpty(text)) {
+                fightLabel.text = text;
+            }
         }
     }
 
@@ -86,16 +40,11 @@ public class HudController : MonoBehaviour {
         CharacterClick.Raised += OnCharacterClick;
         WorldClick.Raised += OnWorldClick;
         CellHover.Changed += OnCellHover;
-        AttackClick.Raised += OnAttack;
-        MoveClick.Raised += OnMove;
+        ActionClick.Raised += OnActionClick;
         FightBegin.Raised += OnFightBegin;
         IntentResolve.Raised += OnIntentResolve;
         TimelineClick.Raised += OnTimelineClick;
-        AttackTargets.Changed += OnTargetsChanged;
-        MoveTargets.Changed += OnTargetsChanged;
-        ActionHover.Changed += OnActionHover;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-        RefreshActionButtons();
     }
 
     void OnDisable() {
@@ -103,22 +52,15 @@ public class HudController : MonoBehaviour {
         CharacterClick.Raised -= OnCharacterClick;
         WorldClick.Raised -= OnWorldClick;
         CellHover.Changed -= OnCellHover;
-        AttackClick.Raised -= OnAttack;
-        MoveClick.Raised -= OnMove;
+        ActionClick.Raised -= OnActionClick;
         FightBegin.Raised -= OnFightBegin;
         IntentResolve.Raised -= OnIntentResolve;
         TimelineClick.Raised -= OnTimelineClick;
-        AttackTargets.Changed -= OnTargetsChanged;
-        MoveTargets.Changed -= OnTargetsChanged;
-        ActionHover.Changed -= OnActionHover;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
     }
 
     void OnLocaleChanged(Locale _) {
-        ApplyLabels();
-        if (ActionHover.Current != null) {
-            OnActionHover(ActionHover.Current);
-        }
+        ApplyFightLabel();
     }
 
     public void RefreshLife() {
@@ -141,9 +83,7 @@ public class HudController : MonoBehaviour {
         selected = character;
         CharacterSelection.Set(character);
         SetCellSelection(character);
-        AttackTargets.Clear();
-        MoveTargets.Clear();
-        RefreshActionButtons();
+        ActionTargets.Clear();
         RefreshPresented();
     }
 
@@ -152,11 +92,8 @@ public class HudController : MonoBehaviour {
         presented = null;
         CharacterSelection.Clear();
         lifeBar?.Hide();
-        SetButtonsVisible(false);
-        AttackTargets.Clear();
-        MoveTargets.Clear();
-        ActionHover.Clear();
-        RefreshActionButtons();
+        HideActions();
+        ActionTargets.Clear();
     }
 
     void OnCellHover(GridCellController _) {
@@ -186,16 +123,16 @@ public class HudController : MonoBehaviour {
         presented = character;
         if (character == null) {
             lifeBar?.Hide();
-            SetButtonsVisible(false);
-            ActionHover.Clear();
+            HideActions();
             return;
         }
 
         lifeBar?.Show(character);
-        bool buttons = character is Ally;
-        SetButtonsVisible(buttons);
-        if (!buttons) {
-            ActionHover.Clear();
+        Character source = selected is Ally && selected.IsAlive ? selected : character;
+        if (source is Ally) {
+            ShowActions(source.Actions);
+        } else {
+            HideActions();
         }
     }
 
@@ -221,16 +158,7 @@ public class HudController : MonoBehaviour {
             cell.Cell.Row,
             cell.Cell.Column
         );
-        if (
-            CellClick.Consumed
-            || (
-                AttackTargets.IsActive
-                && cell.IsEnemy
-                && occupant != null
-                && AttackTargets.Contains(cell.Cell)
-            )
-            || (MoveTargets.IsActive && !cell.IsEnemy && MoveTargets.Contains(cell.Cell))
-        ) {
+        if (CellClick.Consumed || ActionTargets.Contains(cell.Cell, cell.IsEnemy)) {
             CellSelection.Clear();
             return;
         }
@@ -251,23 +179,13 @@ public class HudController : MonoBehaviour {
             return;
         }
 
-        GridCell targetCell = view.IsEnemy
-            ? OccupiedByHelper.FindCell(BattleSession.EnemyOccupants, view.Character)
-            : OccupiedByHelper.FindCell(BattleSession.AllyOccupants, view.Character);
+        GridCell targetCell = OccupiedByHelper.FindCell(
+            BattleSession.Occupants(view.IsEnemy),
+            view.Character
+        );
         if (
             CharacterClick.Consumed
-            || (
-                AttackTargets.IsActive
-                && view.IsEnemy
-                && targetCell != null
-                && AttackTargets.Contains(targetCell)
-            )
-            || (
-                MoveTargets.IsActive
-                && !view.IsEnemy
-                && targetCell != null
-                && MoveTargets.Contains(targetCell)
-            )
+            || (targetCell != null && ActionTargets.Contains(targetCell, view.IsEnemy))
         ) {
             CellSelection.Clear();
             return;
@@ -314,84 +232,55 @@ public class HudController : MonoBehaviour {
             CellSelection.Set(view);
     }
 
-    void OnAttack() {
-        if (FightController.IsFighting || selected?.Attack == null) {
+    void OnActionClick(Action action) {
+        if (
+            FightController.IsFighting
+            || selected is not Ally
+            || !selected.IsAlive
+            || action == null
+            || selected.Actions == null
+        ) {
             return;
         }
 
-        List<GridCell> cells = AttackResolver.CellsToAttack(
-            selected.Attack,
-            BattleSession.EnemyOccupants
-        );
-        MoveTargets.Clear();
-        AttackTargets.Show(selected, cells);
-    }
+        bool owns = false;
+        foreach (Action owned in selected.Actions) {
+            if (owned == action) {
+                owns = true;
+                break;
+            }
+        }
 
-    void OnMove() {
-        if (FightController.IsFighting || selected is not Ally || selected.Move == null) {
+        if (!owns) {
             return;
         }
 
-        List<GridCell> cells = MoveResolver.CellsToMove(selected, BattleSession.AllyOccupants);
-        AttackTargets.Clear();
-        MoveTargets.Show(selected, cells);
+        ActionTargets.Show(selected, action, action.LegalCells(selected));
     }
 
     void OnIntentResolve(Intent _) {
         RefreshLife();
     }
 
-    void OnTargetsChanged(IReadOnlyList<GridCell> _) {
-        RefreshActionButtons();
-    }
-
-    void OnActionHover(ActionType? type) {
-        ActionDetailsPanel.Hide(attackDetails);
-        ActionDetailsPanel.Hide(skillDetails);
-        ActionDetailsPanel.Hide(moveDetails);
-        if (type == null) {
+    void ShowActions(IReadOnlyList<Action> actions) {
+        if (actions == null) {
+            HideActions();
             return;
         }
 
-        Attack attack =
-            type == ActionType.Attack ? (presented ?? CharacterSelection.Current)?.Attack : null;
-        Text details = DetailsFor(type.Value);
-        ActionDetailsPanel.Show(details, type.Value, attack);
-    }
-
-    void RefreshActionButtons() {
-        SetButtonColor(attackButton, AttackTargets.IsActive ? AttackColor : attackIdleColor);
-        SetButtonColor(moveButton, MoveTargets.IsActive ? MoveColor : moveIdleColor);
-    }
-
-    void SetButtonsVisible(bool visible) {
-        SetActive(attackButton, visible);
-        SetActive(skillButton, visible);
-        SetActive(moveButton, visible);
-        RefreshActionButtons();
-    }
-
-    static void SetButtonColor(Button button, Color color) {
-        if (button != null && button.image != null) {
-            button.image.color = color;
+        while (buttons.Count < actions.Count)
+            buttons.Add(Instantiate(actionButton, actionButton.transform.parent));
+        for (int i = 0; i < buttons.Count; i++) {
+            if (i < actions.Count) buttons[i].Show(actions[i]);
+            else buttons[i].Hide();
         }
     }
 
-    static void SetActive(Button button, bool visible) {
-        if (button != null) {
-            button.gameObject.SetActive(visible);
+    void HideActions() {
+        for (int i = 0; i < buttons.Count; i++) {
+            if (buttons[i] != null) {
+                buttons[i].Hide();
+            }
         }
     }
-
-    Text DetailsFor(ActionType type) {
-        switch (type) {
-            case ActionType.Attack:
-                return attackDetails;
-            case ActionType.Move:
-                return moveDetails;
-            default:
-                return skillDetails;
-        }
-    }
-
 }

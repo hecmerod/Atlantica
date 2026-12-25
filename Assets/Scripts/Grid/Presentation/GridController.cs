@@ -23,11 +23,11 @@ public class GridCellController : MonoBehaviour {
     Color targetColor;
     bool hovered = false;
     bool selected = false;
-    bool attackable = false;
-    bool movable = false;
+    bool targetable = false;
     bool previewActor = false;
     bool previewTarget = false;
     bool previewCollateral = false;
+    bool previewOpponents = false;
 
     public GridCell Cell { get; private set; }
     public bool IsEnemy { get; private set; }
@@ -44,16 +44,14 @@ public class GridCellController : MonoBehaviour {
     void OnEnable() {
         CellHover.Changed += OnCellHoverChanged;
         CellSelection.Changed += OnCellSelectionChanged;
-        AttackTargets.Changed += OnAttackTargetsChanged;
-        MoveTargets.Changed += OnMoveTargetsChanged;
+        ActionTargets.Changed += OnActionTargetsChanged;
         IntentPreview.Changed += OnIntentPreviewChanged;
     }
 
     void OnDisable() {
         CellHover.Changed -= OnCellHoverChanged;
         CellSelection.Changed -= OnCellSelectionChanged;
-        AttackTargets.Changed -= OnAttackTargetsChanged;
-        MoveTargets.Changed -= OnMoveTargetsChanged;
+        ActionTargets.Changed -= OnActionTargetsChanged;
         IntentPreview.Changed -= OnIntentPreviewChanged;
     }
 
@@ -89,20 +87,16 @@ public class GridCellController : MonoBehaviour {
         RefreshColor();
     }
 
-    void OnAttackTargetsChanged(IReadOnlyList<GridCell> cells) {
-        attackable = IsEnemy && GridHelper.ContainsCell(cells, Cell);
-        RefreshColor();
-    }
-
-    void OnMoveTargetsChanged(IReadOnlyList<GridCell> cells) {
-        movable = !IsEnemy && GridHelper.ContainsCell(cells, Cell);
+    void OnActionTargetsChanged(IReadOnlyList<GridCell> _) {
+        targetable = ActionTargets.Contains(Cell, IsEnemy);
         RefreshColor();
     }
 
     void OnIntentPreviewChanged(Intent intent) {
         previewActor = IsActorCell(intent);
         previewTarget = IsTargetCell(intent);
-        previewCollateral = IsCollateralTargetCell(intent);
+        previewCollateral = IsAffectedCell(intent, intent?.Cell);
+        previewOpponents = intent?.Action is Attack;
         RefreshColor();
     }
 
@@ -115,26 +109,16 @@ public class GridCellController : MonoBehaviour {
             && Cell != null
             && intent.IsEnemy == IsEnemy
             && actorCell != null
-            && actorCell.Row == Cell.Row
-            && actorCell.Column == Cell.Column;
+            && actorCell.Equals(Cell);
     }
 
     bool IsTargetCell(Intent intent) {
-        if (intent != null && intent.IntentAction == IntentAction.Move) {
-            return Cell != null
-                && intent.Destination != null
-                && intent.IsEnemy == IsEnemy
-                && intent.Destination.Row == Cell.Row
-                && intent.Destination.Column == Cell.Column;
-        }
-
         return intent != null
+            && intent.Action != null
             && Cell != null
-            && intent.IntentAction == IntentAction.Attack
-            && intent.Destination != null
-            && intent.IsEnemy != IsEnemy
-            && intent.Destination.Row == Cell.Row
-            && intent.Destination.Column == Cell.Column;
+            && intent.Cell != null
+            && intent.TargetsEnemyGrid == IsEnemy
+            && intent.Cell.Equals(Cell);
     }
 
     void RefreshColor() {
@@ -143,23 +127,18 @@ public class GridCellController : MonoBehaviour {
             return;
         }
 
-        if (hovered && (attackable || movable)) {
+        if (hovered && targetable) {
             targetColor = ActorColor;
             return;
         }
 
-        if (previewCollateral || IsCollateralCell()) {
+        if (previewCollateral || IsHoverAffectedCell()) {
             targetColor = CollateralColor;
             return;
         }
 
-        if (previewTarget || attackable) {
-            targetColor = AttackColor;
-            return;
-        }
-
-        if (movable) {
-            targetColor = MoveColor;
+        if (previewTarget || targetable) {
+            targetColor = TargetColor();
             return;
         }
 
@@ -171,83 +150,50 @@ public class GridCellController : MonoBehaviour {
         targetColor = hovered ? HoverColor : IdleColor;
     }
 
-    bool IsCollateralCell() {
-        if (Cell == null || !AttackTargets.IsActive || AttackTargets.Actor?.Attack == null) {
+    Color TargetColor() {
+        bool opponents = targetable && ActionTargets.Action != null
+            ? ActionTargets.Action is Attack
+            : previewOpponents;
+        return opponents ? AttackColor : MoveColor;
+    }
+
+    bool IsHoverAffectedCell() {
+        if (Cell == null || !ActionTargets.IsActive || ActionTargets.Action == null) {
             return false;
         }
 
         GridCellController hoveredCell = CellHover.Current;
         if (
             hoveredCell == null
-            || !hoveredCell.IsEnemy
             || hoveredCell.Cell == null
-            || !AttackTargets.Contains(hoveredCell.Cell)
+            || !ActionTargets.Contains(hoveredCell.Cell, hoveredCell.IsEnemy)
         ) {
             return false;
         }
 
-        Character[,] occupants = BattleSession.EnemyOccupants;
-        Character target = OccupiedByHelper.Get(
-            occupants,
-            hoveredCell.Cell.Row,
-            hoveredCell.Cell.Column
-        );
-        return IsCollateralTarget(AttackTargets.Actor.Attack, target, occupants, true);
+        Intent hover = ActionTargets.Action.Plan(ActionTargets.Actor, hoveredCell.Cell);
+        return IsAffectedCell(hover, hoveredCell.Cell);
     }
 
-    bool IsCollateralTargetCell(Intent intent) {
-        if (
-            intent == null
-            || intent.IntentAction != IntentAction.Attack
-            || intent.IsEnemy == IsEnemy
-            || intent.Destination == null
-        ) {
+    bool IsAffectedCell(Intent intent, GridCell mainCell) {
+        if (intent?.Action == null || Cell == null || intent.TargetsEnemyGrid != IsEnemy) {
             return false;
         }
 
-        Character[,] occupants = BattleSession.Occupants(!intent.IsEnemy);
-        Character target = OccupiedByHelper.Get(
-            occupants,
-            intent.Destination.Row,
-            intent.Destination.Column
+        Character occupant = OccupiedByHelper.Get(
+            BattleSession.Occupants(IsEnemy),
+            Cell.Row,
+            Cell.Column
         );
-        return IsCollateralTarget(intent.Actor?.Attack, target, occupants, !intent.IsEnemy);
-    }
-
-    bool IsCollateralTarget(
-        Attack attack,
-        Character target,
-        Character[,] occupants,
-        bool isEnemy
-    ) {
-        if (
-            attack == null
-            || target == null
-            || !target.IsAlive
-            || occupants == null
-            || Cell == null
-            || IsEnemy != isEnemy
-        ) {
+        if (occupant == null || !occupant.IsAlive) {
             return false;
         }
 
-        Character occupant = OccupiedByHelper.Get(occupants, Cell.Row, Cell.Column);
-        if (occupant == null || !occupant.IsAlive || occupant == target) {
+        if (mainCell != null && mainCell.Equals(Cell)) {
             return false;
         }
 
-        List<CollateralTarget> collateral = AttackResolver.CollateralDamage(
-            attack,
-            target,
-            occupants
-        );
-        foreach (CollateralTarget collateralTarget in collateral) {
-            if (collateralTarget.Character == occupant) {
-                return true;
-            }
-        }
-
-        return false;
+        return intent.Affected.Contains(occupant);
     }
 
     void ApplyColor() {

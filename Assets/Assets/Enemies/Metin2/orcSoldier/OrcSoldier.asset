@@ -15,22 +15,19 @@ MonoBehaviour:
   id: orc_soldier
   life: 8
   speed: 8
-  attack:
-    rid: 2965239300822872937
-  move:
-    rid: 3674196315769194469
-  skill:
-    rid: -2
+  actions:
+  - rid: 7219755670166044884
+  - rid: 3674196315769194469
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 3674196315769194469
       type: {class: Move, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 2965239300822872937
-      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
       data:
+        nameKey: 
+    - rid: 7219755670166044884
+      type: {class: TelegraphedAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
         mode: 0
-        damage: 2
+        damage: 5

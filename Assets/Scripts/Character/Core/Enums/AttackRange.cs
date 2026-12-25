@@ -1,5 +1,5 @@
 public enum AttackRange {
-    Single,
-    Vertical2,
-    Vertical3,
+    Single = 0,
+    Vertical2 = 1,
+    Vertical3 = 2,
 }

@@ -21,7 +21,7 @@ public partial class FightController : MonoBehaviour {
             }
 
             foreach (Intent intent in BattleSession.Intents) {
-                if (intent.IntentAction == IntentAction.Pending) {
+                if (intent.IsPending) {
                     return false;
                 }
             }
@@ -69,143 +69,64 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        int order = 0;
+        List<Intent> next = new List<Intent>();
         foreach (Character character in BattleSession.Allies.Characters) {
             if (character == null || !character.IsAlive) {
                 continue;
             }
 
-            BattleSession.AddIntent(new Intent(character, IntentAction.Pending, false, order));
-            order++;
+            next.Add(new Intent(character));
         }
 
-        foreach (Intent intent in Brain.Decide(order)) {
-            BattleSession.AddIntent(intent);
-        }
-
-        BattleSession.SortIntents();
+        next.AddRange(Brain.Decide());
+        BattleSession.SetIntents(next);
         Changed?.Invoke(BattleSession.Intents);
     }
 
-    static void SetAttack(Character actor, GridCell targetCell) {
-        Character target =
-            targetCell == null
-                ? null
-                : OccupiedByHelper.Get(
-                    BattleSession.EnemyOccupants,
-                    targetCell.Row,
-                    targetCell.Column
-                );
-
-        if (IsFighting || actor == null || !actor.IsAlive || target == null || !target.IsAlive) {
+    static void SetIntent(Intent intent) {
+        if (IsFighting || intent?.Actor == null || !intent.Actor.IsAlive) {
             return;
         }
 
-        if (actor.Attack == null) {
-            return;
-        }
-
-        for (int i = 0; i < BattleSession.Intents.Count; i++) {
-            Intent current = BattleSession.Intents[i];
-            if (current.IsEnemy || current.Actor != actor) {
-                continue;
-            }
-
-            if (
-                BattleSession.ReplaceAllyIntent(
-                    actor,
-                    new Intent(
-                        actor,
-                        IntentAction.Attack,
-                        false,
-                        current.Order,
-                        actor.Attack,
-                        targetCell
-                    )
-                )
-            ) {
-                Changed?.Invoke(BattleSession.Intents);
-            }
-
-            return;
+        if (BattleSession.ReplaceIntent(intent)) {
+            Changed?.Invoke(BattleSession.Intents);
         }
     }
 
-    static void SetMove(Character actor, GridCell destination) {
-        if (IsFighting || actor == null || !actor.IsAlive || destination == null) {
+    static void TryAssign(GridCell cell, bool isEnemy) {
+        if (
+            IsFighting
+            || !ActionTargets.IsActive
+            || cell == null
+            || ActionTargets.Actor == null
+            || ActionTargets.Action == null
+        ) {
             return;
         }
 
-        if (actor.Move == null) {
+        if (!ActionTargets.Contains(cell, isEnemy)) {
             return;
         }
 
-        for (int i = 0; i < BattleSession.Intents.Count; i++) {
-            Intent current = BattleSession.Intents[i];
-            if (current.IsEnemy || current.Actor != actor) {
-                continue;
-            }
-
-            if (
-                BattleSession.ReplaceAllyIntent(
-                    actor,
-                    new Intent(
-                        actor,
-                        IntentAction.Move,
-                        false,
-                        current.Order,
-                        actor.Move,
-                        destination
-                    )
-                )
-            ) {
-                Changed?.Invoke(BattleSession.Intents);
-            }
-
+        if (!ActionTargets.Action.LegalCells(ActionTargets.Actor).Contains(cell)) {
             return;
         }
+
+        SetIntent(ActionTargets.Action.Plan(ActionTargets.Actor, cell));
+        ActionTargets.Clear();
     }
 
     void OnCellClick(GridCellController cell) {
-        if (
-            !IsFighting
-            && AttackTargets.IsActive
-            && cell != null
-            && cell.IsEnemy
-            && cell.Cell != null
-        ) {
-            Character occupant = OccupiedByHelper.Get(
-                BattleSession.EnemyOccupants,
-                cell.Cell.Row,
-                cell.Cell.Column
-            );
-            if (occupant == null || !AttackTargets.Contains(cell.Cell)) {
-                return;
-            }
-
-            SetAttack(AttackTargets.Actor, cell.Cell);
-            CellClick.Consume();
-            AttackTargets.Clear();
+        if (cell?.Cell == null) {
             return;
         }
 
-        if (
-            IsFighting
-            || !MoveTargets.IsActive
-            || cell == null
-            || cell.IsEnemy
-            || cell.Cell == null
-        ) {
+        if (!ActionTargets.IsActive || !ActionTargets.Contains(cell.Cell, cell.IsEnemy)) {
             return;
         }
 
-        if (!MoveTargets.Contains(cell.Cell)) {
-            return;
-        }
-
-        SetMove(MoveTargets.Actor, cell.Cell);
+        TryAssign(cell.Cell, cell.IsEnemy);
         CellClick.Consume();
-        MoveTargets.Clear();
     }
 
     void OnCharacterClick(CharacterController view) {
@@ -213,48 +134,20 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        if (
-            !IsFighting
-            && AttackTargets.IsActive
-            && view != null
-            && view.IsEnemy
-            && view.Character != null
-        ) {
-            GridCell attackCell = OccupiedByHelper.FindCell(
-                BattleSession.EnemyOccupants,
-                view.Character
-            );
-            if (attackCell == null || !AttackTargets.Contains(attackCell)) {
-                return;
-            }
-
-            SetAttack(AttackTargets.Actor, attackCell);
-            CharacterClick.Consume();
-            AttackTargets.Clear();
-            return;
-        }
-
-        if (
-            IsFighting
-            || !MoveTargets.IsActive
-            || view == null
-            || view.IsEnemy
-            || view.Character == null
-        ) {
+        if (view?.Character == null || !ActionTargets.IsActive) {
             return;
         }
 
         GridCell targetCell = OccupiedByHelper.FindCell(
-            BattleSession.AllyOccupants,
+            BattleSession.Occupants(view.IsEnemy),
             view.Character
         );
-        if (targetCell == null || !MoveTargets.Contains(targetCell)) {
+        if (targetCell == null || !ActionTargets.Contains(targetCell, view.IsEnemy)) {
             return;
         }
 
-        SetMove(MoveTargets.Actor, targetCell);
+        TryAssign(targetCell, view.IsEnemy);
         CharacterClick.Consume();
-        MoveTargets.Clear();
     }
 
     void OnTurnChanged(IReadOnlyList<Intent> _) {
@@ -307,21 +200,16 @@ public partial class FightController : MonoBehaviour {
         }
 
         Character[,] own = BattleSession.Occupants(intent.IsEnemy);
-        Character[,] opposing = BattleSession.Occupants(!intent.IsEnemy);
         GridCell origin = null;
-        if (intent.IntentAction == IntentAction.Move) {
+        GridCell destination = intent.Cell;
+        if (intent.Action is Move) {
             origin = OccupiedByHelper.FindCell(own, intent.Actor);
         }
 
-        bool applied = intent.Action.Execute(
-            intent.Actor,
-            intent.Destination,
-            own,
-            opposing
-        );
-        if (intent.IntentAction == IntentAction.Move && applied) {
+        bool applied = intent.Action.Execute(intent);
+        if (intent.Action is Move && applied) {
             Grid grid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
-            RefreshViews(intent.IsEnemy, grid, own, origin, intent.Destination);
+            RefreshViews(intent.IsEnemy, grid, own, origin, destination);
         }
     }
 

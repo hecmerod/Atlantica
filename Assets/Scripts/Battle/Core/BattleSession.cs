@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Scripting.LifecycleManagement;
 
 [NoAutoStaticsCleanup]
@@ -40,26 +41,26 @@ public static partial class BattleSession {
         intents.Clear();
     }
 
-    public static void AddIntent(Intent intent) {
-        if (intent == null) {
+    public static void SetIntents(IEnumerable<Intent> next) {
+        intents.Clear();
+        if (next == null) {
             return;
         }
 
-        intents.Add(intent);
+        intents.AddRange(
+            next.Where(intent => intent != null)
+                .OrderByDescending(intent => intent.Actor.Speed)
+                .ThenBy(intent => intent.IsEnemy)
+        );
     }
 
-    public static void SortIntents() {
-        intents.Sort(IntentComparison.Compare);
-    }
-
-    public static bool ReplaceAllyIntent(Character actor, Intent intent) {
-        if (actor == null || intent == null) {
+    public static bool ReplaceIntent(Intent intent) {
+        if (intent?.Actor == null) {
             return false;
         }
 
         for (int i = 0; i < intents.Count; i++) {
-            Intent current = intents[i];
-            if (current.IsEnemy || current.Actor != actor) {
+            if (intents[i].Actor != intent.Actor) {
                 continue;
             }
 

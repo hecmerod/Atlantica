@@ -70,11 +70,7 @@ public class IntentPreviewArrowController : MonoBehaviour {
         from = default;
         to = default;
         targetHasCharacter = false;
-        if (intent == null || intent.Actor == null || intent.Destination == null) {
-            return false;
-        }
-
-        if (intent.IntentAction != IntentAction.Attack && intent.IntentAction != IntentAction.Move) {
+        if (intent == null || intent.Actor == null || intent.Action == null || intent.Cell == null) {
             return false;
         }
 
@@ -86,29 +82,26 @@ public class IntentPreviewArrowController : MonoBehaviour {
             return false;
         }
 
-        CharacterController[] views = FindObjectsByType<CharacterController>(
-            FindObjectsSortMode.None
-        );
+        CharacterController[] views = FindObjectsByType<CharacterController>();
 
         Grid actorGrid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
         CharacterController actorView = FindCharacterView.Find(views, intent.Actor, intent.IsEnemy);
         from = GetChestAnchor(actorView, actorGrid, actorCell, intent.IsEnemy);
 
-        bool targetIsEnemy =
-            intent.IntentAction == IntentAction.Move ? intent.IsEnemy : !intent.IsEnemy;
+        bool targetIsEnemy = intent.TargetsEnemyGrid;
         Grid targetGrid = targetIsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
         CharacterController targetView = null;
-        if (intent.IntentAction == IntentAction.Attack) {
-            Character[,] opposing = BattleSession.Occupants(!intent.IsEnemy);
+        GridCell targetCell = intent.Cell;
+        if (intent.Action is Attack) {
             Character target = OccupiedByHelper.Get(
-                opposing,
-                intent.Destination.Row,
-                intent.Destination.Column
+                BattleSession.Occupants(targetIsEnemy),
+                targetCell.Row,
+                targetCell.Column
             );
             targetView = FindCharacterView.Find(views, target, targetIsEnemy);
         }
 
-        to = GetChestAnchor(targetView, targetGrid, intent.Destination, targetIsEnemy);
+        to = GetChestAnchor(targetView, targetGrid, targetCell, targetIsEnemy);
         targetHasCharacter = targetView != null;
         return (to - from).sqrMagnitude > 0.01f;
     }

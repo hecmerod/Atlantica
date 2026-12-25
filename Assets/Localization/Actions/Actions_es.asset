@@ -27,6 +27,7 @@ MonoBehaviour:
   - rid: 7219755646873239945
   - rid: 7219755646873239947
   - rid: 7219755646873239949
+  - rid: 7219755646873239951
   references:
     version: 2
     RefIds:
@@ -100,3 +101,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Habilidad\nUna acci\xF3n especial. A\xFAn no disponible."
+    - rid: 7219755646873239951
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 11498782720
+        m_Metadata:
+          m_Items: []
+        m_Value: "Sigue al objetivo si se mueve."

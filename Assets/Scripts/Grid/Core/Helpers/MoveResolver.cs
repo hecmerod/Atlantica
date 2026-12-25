@@ -10,7 +10,7 @@ public static class MoveResolver {
         GridCell origin = OccupiedByHelper.FindCell(occupants, actor);
         for (int row = 0; row < occupants.GetLength(0); row++) {
             for (int column = 0; column < occupants.GetLength(1); column++) {
-                if (origin != null && origin.Row == row && origin.Column == column) {
+                if (origin != null && origin.Equals(new GridCell(row, column))) {
                     continue;
                 }
 
@@ -24,23 +24,5 @@ public static class MoveResolver {
         }
 
         return cells;
-    }
-
-    public static bool IsLegalDestination(
-        Character actor,
-        GridCell destination,
-        Character[,] occupants
-    ) {
-        if (destination == null) {
-            return false;
-        }
-
-        foreach (GridCell cell in CellsToMove(actor, occupants)) {
-            if (cell.Row == destination.Row && cell.Column == destination.Column) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

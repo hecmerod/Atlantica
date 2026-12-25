@@ -15,17 +15,12 @@ MonoBehaviour:
   id: stray_dog
   life: 8
   speed: 8
-  attack:
-    rid: 7481589062412357308
-  move:
-    rid: 1098879858492763033
-  skill:
-    rid: -2
+  actions:
+  - rid: 7481589062412357308
+  - rid: 1098879858492763033
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 1098879858492763033
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data: 

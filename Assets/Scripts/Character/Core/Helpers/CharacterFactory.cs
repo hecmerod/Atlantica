@@ -8,9 +8,7 @@ public static class CharacterFactory {
         character.Id = source.Id;
         character.Life = new Life { Current = source.Life, MaxValue = source.Life };
         character.Speed = source.Speed;
-        character.Attack = source.Attack;
-        character.Move = source.Move;
-        character.Skill = source.Skill;
+        character.Actions = source.Actions;
         return character;
     }
 }

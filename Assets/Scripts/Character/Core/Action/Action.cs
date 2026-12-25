@@ -1,11 +1,19 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 [Serializable]
 public abstract class Action {
-    public abstract bool Execute(
-        Character actor,
-        GridCell destination,
-        Character[,] ownOccupants,
-        Character[,] opposingOccupants
-    );
+    [SerializeField]
+    string nameKey;
+
+    public string NameKey => string.IsNullOrEmpty(nameKey) ? DefaultNameKey : nameKey;
+    protected abstract string DefaultNameKey { get; }
+
+    public abstract List<GridCell> LegalCells(Character actor);
+    public virtual Intent Plan(Character actor, GridCell cell) => new Intent(actor, this, cell);
+    public abstract List<Character> Affected(Intent intent);
+    public abstract bool Execute(Intent intent);
+
+    public bool TargetsEnemyGrid(Character actor) => (this is Attack) != (actor is Enemy);
 }

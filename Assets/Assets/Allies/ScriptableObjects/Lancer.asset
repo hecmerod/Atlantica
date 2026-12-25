@@ -15,17 +15,12 @@ MonoBehaviour:
   id: lancer
   life: 12
   speed: 10
-  attack:
-    rid: 7219755510302245503
-  move:
-    rid: 7219755510302245453
-  skill:
-    rid: -2
+  actions:
+  - rid: 7219755510302245503
+  - rid: 7219755510302245453
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 7219755510302245453
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data: 

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class AnimationController : MonoBehaviour {
@@ -93,12 +94,7 @@ public class AnimationController : MonoBehaviour {
         IntentPlayback playback = state.Playbacks[state.NextIndex];
         Intent intent = playback.Intent;
 
-        bool blocked = IntentTargetHelper.IsBlocked(
-            intent,
-            state.Executing,
-            BattleSession.AllyOccupants,
-            BattleSession.EnemyOccupants
-        );
+        bool blocked = state.Executing.Exists(executing => executing.Affected.Contains(intent.Actor));
         bool waitingInterval =
             state.HasLastStartTime && Time.time < state.LastStartTime + PlayInterval;
         bool waitingDeath = Time.time < state.DeathWaitUntil;

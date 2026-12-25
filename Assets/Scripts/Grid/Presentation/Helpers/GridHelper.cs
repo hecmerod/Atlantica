@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public static class GridHelper {
@@ -33,7 +31,4 @@ public static class GridHelper {
 
         return terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y;
     }
-
-    public static bool ContainsCell(IReadOnlyList<GridCell> cells, GridCell cell) =>
-        cells.Any(c => c.Row == cell.Row && c.Column == cell.Column);
 }

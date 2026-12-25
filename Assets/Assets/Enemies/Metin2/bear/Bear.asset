@@ -15,17 +15,12 @@ MonoBehaviour:
   id: bear
   life: 8
   speed: 8
-  attack:
-    rid: 7922508977454210356
-  move:
-    rid: 6839421771746792003
-  skill:
-    rid: -2
+  actions:
+  - rid: 7922508977454210356
+  - rid: 6839421771746792003
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 6839421771746792003
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data: 

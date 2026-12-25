@@ -1,0 +1,218 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+public static class ActionCheck {
+    [MenuItem("Atlantica/Check Actions")]
+    public static void Run() {
+        if (EditorApplication.isPlaying) {
+            Debug.LogError("Atlantica/Check Actions cannot run in Play mode.");
+            return;
+        }
+
+        Character[,] previousAllies = BattleSession.AllyOccupants;
+        Character[,] previousEnemies = BattleSession.EnemyOccupants;
+        try {
+            CheckDamage();
+            CheckTelegraphedAttack();
+            CheckCellAttack();
+            CheckSortOrder();
+            CheckCharacterAssets();
+            Debug.Log("Atlantica/Check Actions finished.");
+        } finally {
+            BattleSession.AllyOccupants = previousAllies;
+            BattleSession.EnemyOccupants = previousEnemies;
+            BattleSession.ClearIntents();
+        }
+    }
+
+    static void CheckDamage() {
+        Enemy front = MakeEnemy("front");
+        Enemy mid = MakeEnemy("mid");
+        Enemy back = MakeEnemy("back");
+        Ally actor = MakeAlly("ally");
+        BattleSession.EnemyOccupants = Column(front, mid, back);
+        BattleSession.AllyOccupants = new Character[3, 3];
+        BattleSession.AllyOccupants[0, 0] = actor;
+
+        AssertDamage(MakeAttack<SimpleAttack>(7), actor, front, mid, back, 7, 0, 0, "Simple");
+        ResetLife(front, mid, back);
+        AssertDamage(MakeAttack<Vertical2Attack>(7), actor, front, mid, back, 7, 3, 0, "Vertical2");
+        ResetLife(front, mid, back);
+        AssertDamage(MakeAttack<Vertical3Attack>(7), actor, front, mid, back, 7, 7, 3, "Vertical3");
+    }
+
+    static void CheckTelegraphedAttack() {
+        Ally actor = MakeAlly("ally");
+        Enemy target = MakeEnemy("target");
+        Enemy blocker = MakeEnemy("blocker");
+        TelegraphedAttack attack = MakeAttack<TelegraphedAttack>(7);
+        BattleSession.AllyOccupants = new Character[3, 3];
+        BattleSession.AllyOccupants[0, 0] = actor;
+
+        BattleSession.EnemyOccupants = new Character[3, 3];
+        BattleSession.EnemyOccupants[0, 0] = target;
+        Intent intent = attack.Plan(actor, new GridCell(0, 0));
+        BattleSession.EnemyOccupants[0, 0] = null;
+        BattleSession.EnemyOccupants[0, 1] = target;
+        bool hitMoved = attack.Execute(intent);
+        FailIf(!hitMoved || target.Life.Current != 3, "TelegraphedAttack should hit after a legal move.");
+
+        target.Life.Current = 10;
+        BattleSession.EnemyOccupants = new Character[3, 3];
+        BattleSession.EnemyOccupants[0, 0] = target;
+        intent = attack.Plan(actor, new GridCell(0, 0));
+        FailIf(intent.Target != target, "TelegraphedAttack should track the planned target.");
+        BattleSession.EnemyOccupants[0, 0] = blocker;
+        BattleSession.EnemyOccupants[1, 0] = target;
+        FailIf(attack.Affected(intent).Count != 0, "TelegraphedAttack should not affect a blocked target.");
+        bool hitBlocked = attack.Execute(intent);
+        FailIf(hitBlocked || target.Life.Current != 10, "TelegraphedAttack should miss behind a blocker.");
+
+        BattleSession.EnemyOccupants = new Character[3, 3];
+        BattleSession.EnemyOccupants[0, 0] = target;
+        intent = attack.Plan(actor, new GridCell(0, 0));
+        target.Life.Current = 0;
+        bool hitDead = attack.Execute(intent);
+        FailIf(hitDead, "TelegraphedAttack should miss a dead target.");
+        FailIf(intent.Cell != null, "TelegraphedAttack dead target should have a null Cell.");
+
+        target.Life.Current = 10;
+        BattleSession.EnemyOccupants = new Character[3, 3];
+        BattleSession.EnemyOccupants[0, 0] = target;
+        intent = attack.Plan(actor, new GridCell(0, 0));
+        BattleSession.EnemyOccupants[0, 0] = null;
+        bool hitGone = attack.Execute(intent);
+        FailIf(hitGone, "TelegraphedAttack should miss a target removed from occupancy.");
+    }
+
+    static void CheckCellAttack() {
+        Ally actor = MakeAlly("ally");
+        Enemy planned = MakeEnemy("planned");
+        Enemy occupant = MakeEnemy("occupant");
+        SimpleAttack attack = MakeAttack<SimpleAttack>(7);
+        BattleSession.AllyOccupants = new Character[3, 3];
+        BattleSession.AllyOccupants[0, 0] = actor;
+        BattleSession.EnemyOccupants = new Character[3, 3];
+        BattleSession.EnemyOccupants[0, 0] = planned;
+        Intent intent = attack.Plan(actor, new GridCell(0, 0));
+        BattleSession.EnemyOccupants[0, 0] = occupant;
+        bool hitNew = attack.Execute(intent);
+        FailIf(!hitNew || occupant.Life.Current != 3, "Cell attack should hit the new occupant.");
+        FailIf(planned.Life.Current != 10, "Cell attack should leave the original target unharmed.");
+
+        BattleSession.EnemyOccupants[0, 0] = planned;
+        intent = attack.Plan(actor, new GridCell(0, 0));
+        BattleSession.EnemyOccupants[0, 0] = null;
+        bool hitEmpty = attack.Execute(intent);
+        FailIf(hitEmpty, "Cell attack should miss an empty cell.");
+    }
+
+    static void CheckSortOrder() {
+        Ally first = MakeAlly("first", 5);
+        Enemy enemy = MakeEnemy("enemy", 5);
+        Ally second = MakeAlly("second", 5);
+        BattleSession.SetIntents(new Intent[] {
+            new Intent(first),
+            new Intent(enemy),
+            new Intent(second),
+        });
+        FailIf(
+            BattleSession.Intents.Count != 3
+            || BattleSession.Intents[0].Actor != first
+            || BattleSession.Intents[1].Actor != second
+            || BattleSession.Intents[2].Actor != enemy,
+            "Equal speed should keep allies first, then insertion order."
+        );
+    }
+
+    static void CheckCharacterAssets() {
+        string[] guids = AssetDatabase.FindAssets("t:CharacterSO");
+        foreach (string guid in guids) {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            CharacterSO character = AssetDatabase.LoadAssetAtPath<CharacterSO>(path);
+            if (character == null) {
+                continue;
+            }
+
+            IReadOnlyList<Action> actions = character.Actions;
+            FailIf(actions == null || actions.Count == 0, $"{path} has an empty action list.");
+            if (actions == null) {
+                continue;
+            }
+
+            for (int i = 0; i < actions.Count; i++) {
+                Action action = actions[i];
+                FailIf(action == null, $"{path} action {i} is null.");
+                if (action is Attack attack) {
+                    Debug.Log($"{character.Id}[{i}] {action.GetType().Name} {attack.Mode} {attack.Damage}");
+                } else if (action != null) {
+                    Debug.Log($"{character.Id}[{i}] {action.GetType().Name}");
+                }
+            }
+        }
+    }
+
+    static void AssertDamage(
+        Attack attack,
+        Character actor,
+        Enemy front,
+        Enemy mid,
+        Enemy back,
+        int frontDamage,
+        int midDamage,
+        int backDamage,
+        string label
+    ) {
+        attack.Execute(attack.Plan(actor, new GridCell(0, 0)));
+        FailIf(10 - front.Life.Current != frontDamage, $"{label} front damage.");
+        FailIf(10 - mid.Life.Current != midDamage, $"{label} mid damage.");
+        FailIf(10 - back.Life.Current != backDamage, $"{label} back damage.");
+    }
+
+    static T MakeAttack<T>(int damage) where T : Attack, new() {
+        T attack = new T();
+        JsonUtility.FromJsonOverwrite(
+            $"{{\"mode\":0,\"damage\":{damage}}}",
+            attack
+        );
+        return attack;
+    }
+
+    static Ally MakeAlly(string id, int speed = 1) =>
+        new Ally {
+            Id = id,
+            Speed = speed,
+            Life = new Life { Current = 10, MaxValue = 10 },
+        };
+
+    static Enemy MakeEnemy(string id, int speed = 1) =>
+        new Enemy {
+            Id = id,
+            Speed = speed,
+            Life = new Life { Current = 10, MaxValue = 10 },
+        };
+
+    static Character[,] Column(Character front, Character mid, Character back) {
+        Character[,] occupants = new Character[3, 3];
+        occupants[0, 0] = front;
+        occupants[1, 0] = mid;
+        occupants[2, 0] = back;
+        return occupants;
+    }
+
+    static void ResetLife(params Character[] characters) {
+        foreach (Character character in characters) {
+            character.Life.Current = 10;
+        }
+    }
+
+    static void FailIf(bool condition, string message) {
+        if (!condition) {
+            return;
+        }
+
+        Debug.LogError("Atlantica/Check Actions: " + message);
+        Debug.Assert(false, message);
+    }
+}

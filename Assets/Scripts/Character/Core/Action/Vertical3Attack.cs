@@ -5,12 +5,17 @@ using System.Collections.Generic;
 public class Vertical3Attack : Attack {
     public override AttackRange Range => AttackRange.Vertical3;
 
-    public override void Execute(Character target, Character[,] occupants) {
-        List<CollateralTarget> collateral = AttackResolver.CollateralDamage(this, target, occupants);
+    public override bool Execute(Intent intent) {
+        if (!base.Execute(intent)) return false;
 
-        target.ReceiveDamage(Damage);
+        Character[,] occupants = TargetOccupants(intent.Actor);
 
-        foreach (CollateralTarget collateralTarget in collateral)
-            collateralTarget.Character.ReceiveDamage(Damage / collateralTarget.Distance);
+        List<(Character Character, int Distance)> collateral = AttackResolver.CollateralHits(
+            Range, intent.Cell, occupants);
+
+        foreach ((Character character, int distance) in collateral)
+            character.ReceiveDamage(Damage / Math.Max(1, distance));
+
+        return true;
     }
 }
