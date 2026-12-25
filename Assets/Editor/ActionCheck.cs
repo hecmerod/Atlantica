@@ -16,6 +16,7 @@ public static class ActionCheck {
             CheckDamage();
             CheckTelegraphedAttack();
             CheckCellAttack();
+            CheckColumnAttack();
             CheckSortOrder();
             CheckCharacterAssets();
             Debug.Log("Atlantica/Check Actions finished.");
@@ -106,6 +107,24 @@ public static class ActionCheck {
         BattleSession.EnemyOccupants[0, 0] = null;
         bool hitEmpty = attack.Execute(intent);
         FailIf(hitEmpty, "Cell attack should miss an empty cell.");
+    }
+
+    static void CheckColumnAttack() {
+        Ally actor = MakeAlly("ally");
+        Enemy front = MakeEnemy("front");
+        Enemy mid = MakeEnemy("mid");
+        ColumnAttack attack = MakeAttack<ColumnAttack>(7);
+        BattleSession.AllyOccupants = new Character[3, 3];
+        BattleSession.AllyOccupants[0, 0] = actor;
+        BattleSession.EnemyOccupants = Column(front, mid, null);
+        Intent intent = attack.Plan(actor, new GridCell(2, 0));
+        bool hitFront = attack.Execute(intent);
+        FailIf(!hitFront || front.Life.Current != 3, "ColumnAttack should hit the front occupant.");
+        FailIf(mid.Life.Current != 10, "ColumnAttack should not hit deeper occupants first.");
+
+        front.Life.Current = 0;
+        bool hitMid = attack.Execute(intent);
+        FailIf(!hitMid || mid.Life.Current != 3, "ColumnAttack should hit the next occupant in the column.");
     }
 
     static void CheckSortOrder() {

@@ -12,6 +12,35 @@ public static class AttackResolver {
         }
     }
 
+    public static Character FirstLivingInColumn(Character[,] occupants, int column) {
+        if (occupants == null || column < 0 || column >= occupants.GetLength(1)) {
+            return null;
+        }
+
+        for (int row = 0; row < occupants.GetLength(0); row++) {
+            Character occupant = occupants[row, column];
+            if (occupant != null && occupant.IsAlive) {
+                return occupant;
+            }
+        }
+
+        return null;
+    }
+
+    public static GridCell FirstLivingCellInColumn(Character[,] occupants, int column) {
+        if (occupants == null || column < 0 || column >= occupants.GetLength(1)) {
+            return null;
+        }
+
+        for (int row = 0; row < occupants.GetLength(0); row++) {
+            if (occupants[row, column] is { IsAlive: true }) {
+                return new GridCell(row, column);
+            }
+        }
+
+        return null;
+    }
+
     public static bool IsLegalTargetCell(Attack attack, GridCell cell, Character[,] occupants) {
         if (attack == null || cell == null || occupants == null) {
             return false;
