@@ -222,7 +222,7 @@ Only controllers subscribe.
 - the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies
 - `CellHover`: white hover circle; yellow (same as actor preview) when the hovered cell is attackable or movable; an aura of particles in the circle’s current colour rises from the cell while it is hovered
 - `CellSelection.Changed`: persistent blue selected circle
-- `AttackTargets.Changed`: red attackable circle
+- `AttackTargets.Changed`: red attackable circle; when attack targeting is active and the hovered cell is a legal attack target, cells of collateral targets returned by `AttackResolver.CollateralDamage` turn purple
 - `MoveTargets.Changed`: green movable circle
 - `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells
 

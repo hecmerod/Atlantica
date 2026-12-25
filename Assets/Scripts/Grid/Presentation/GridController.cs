@@ -4,6 +4,7 @@ using UnityEngine;
 public class GridCellController : MonoBehaviour {
     static readonly Color HoverColor = Color.white;
     static readonly Color AttackColor = Color.red;
+    static readonly Color CollateralColor = new(0.60f, 0.25f, 0.85f, 1f);
     static readonly Color ActorColor = Color.yellow;
     static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
     static readonly Color MoveColor = new Color(0.61f, 0.80f, 0.61f, 1f);
@@ -145,6 +146,11 @@ public class GridCellController : MonoBehaviour {
             return;
         }
 
+        if (IsCollateralCell()) {
+            targetColor = CollateralColor;
+            return;
+        }
+
         if (previewTarget || attackable) {
             targetColor = AttackColor;
             return;
@@ -161,6 +167,55 @@ public class GridCellController : MonoBehaviour {
         }
 
         targetColor = hovered ? HoverColor : IdleColor;
+    }
+
+    bool IsCollateralCell() {
+        if (
+            !IsEnemy
+            || Cell == null
+            || !AttackTargets.IsActive
+            || AttackTargets.Actor?.Attack == null
+        ) {
+            return false;
+        }
+
+        GridCellController hoveredCell = CellHover.Current;
+        if (
+            hoveredCell == null
+            || !hoveredCell.IsEnemy
+            || hoveredCell.Cell == null
+            || !AttackTargets.Contains(hoveredCell.Cell)
+        ) {
+            return false;
+        }
+
+        Character[,] occupants = BattleSession.EnemyOccupants;
+        Character target = OccupiedByHelper.Get(
+            occupants,
+            hoveredCell.Cell.Row,
+            hoveredCell.Cell.Column
+        );
+        if (target == null || !target.IsAlive) {
+            return false;
+        }
+
+        Character occupant = OccupiedByHelper.Get(occupants, Cell.Row, Cell.Column);
+        if (occupant == null || !occupant.IsAlive || occupant == target) {
+            return false;
+        }
+
+        List<CollateralTarget> collateral = AttackResolver.CollateralDamage(
+            AttackTargets.Actor.Attack,
+            target,
+            occupants
+        );
+        foreach (CollateralTarget collateralTarget in collateral) {
+            if (collateralTarget.Character == occupant) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void ApplyColor() {
