@@ -1,15 +1,17 @@
 ---
 name: atlantica-verify-battle
-description: Verify Atlantica battle changes in Unity. Use after battle script, prefab, or scene changes, and when checking hover, selection, targeting, timeline, fight, spawn, or occupancy.
+description: Verify Atlantica battle in Unity via MCP. Use only when the user explicitly asks for Unity MCP or in-Editor verification. Otherwise do not read this skill.
 ---
 
 # Atlantica verify battle
 
-Verify the battle loop the change touches. Compile-only is not enough when spawn, input, HUD, targeting, timeline, or fight changed.
+Project policy: skip this skill and all Unity MCP tools unless the user explicitly requests verification.
+
+When the user does request it, verify the battle loop the change touches. Compile-only is not enough when spawn, input, HUD, targeting, timeline, or fight changed.
 
 ## Unity MCP
 
-Discover the live Unity namespace and tool schemas first. Past sessions used `Unity_GetConsoleLogs` and `Unity_RunCommand`. If Unity MCP is unavailable, say what could not be verified.
+Only if the user asked: discover the live Unity namespace and tool schemas first. Past sessions used `Unity_GetConsoleLogs` and `Unity_RunCommand`. If Unity MCP is unavailable, say what could not be verified (restore `.cursor/mcp.json` from `mcp.json.disabled` if needed).
 
 ## Compile
 

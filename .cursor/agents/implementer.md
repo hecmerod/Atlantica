@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implement Atlantica battle changes from Assets/Scripts/README.md and an architect plan. Use when writing or editing scripts, events, helpers, controllers, occupancy, or battle flow. Verifies with atlantica-verify-battle.
+description: Implement Atlantica battle changes from Assets/Scripts/README.md and an architect plan. Use when writing or editing scripts, events, helpers, controllers, occupancy, or battle flow.
 readonly: false
 ---
 
@@ -12,8 +12,7 @@ When invoked:
 
 1. Read the README, the plan if present, and the files you will change.
 2. Implement the smallest change that matches the architecture.
-3. Verify with `atlantica-verify-battle`.
-4. Report what changed, how it was verified, and any remaining gap.
+4. Report what changed and any manual verification the user should run.
 
 Keep `SkillClick` raised even while Skill is a stub.
 
