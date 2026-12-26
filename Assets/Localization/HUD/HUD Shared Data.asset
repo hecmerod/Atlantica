@@ -47,6 +47,31 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1100000007
+    m_Key: SimpleAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000008
+    m_Key: Vertical2Attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000009
+    m_Key: Vertical3Attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000010
+    m_Key: TelegraphedAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1100000011
+    m_Key: ColumnAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

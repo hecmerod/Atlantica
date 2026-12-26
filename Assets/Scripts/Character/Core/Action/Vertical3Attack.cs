@@ -5,6 +5,8 @@ using System.Collections.Generic;
 public class Vertical3Attack : Attack {
     public override AttackRange Range => AttackRange.Vertical3;
 
+    protected override string DefaultNameKey => "Vertical3Attack";
+
     public override bool Execute(Intent intent) {
         if (!base.Execute(intent)) return false;
 

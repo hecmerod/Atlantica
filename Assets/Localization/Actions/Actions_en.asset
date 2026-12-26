@@ -28,6 +28,16 @@ MonoBehaviour:
   - rid: 7219755646873239946
   - rid: 7219755646873239948
   - rid: 7219755646873239950
+  - rid: 7219755646873239960
+  - rid: 7219755646873239961
+  - rid: 7219755646873239962
+  - rid: 7219755646873239963
+  - rid: 7219755646873239964
+  - rid: 7219755646873239965
+  - rid: 7219755646873239966
+  - rid: 7219755646873239967
+  - rid: 7219755646873239968
+  - rid: 7219755646873239969
   references:
     version: 2
     RefIds:
@@ -112,3 +122,73 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Follows the target if they move.
+    - rid: 7219755646873239960
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000001
+        m_Metadata:
+          m_Items: []
+        m_Value: Simple Attack
+    - rid: 7219755646873239961
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000002
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 2
+    - rid: 7219755646873239962
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000003
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 3
+    - rid: 7219755646873239963
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000004
+        m_Metadata:
+          m_Items: []
+        m_Value: Telegraphed Attack
+    - rid: 7219755646873239964
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000005
+        m_Metadata:
+          m_Items: []
+        m_Value: Column Attack
+    - rid: 7219755646873239965
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000006
+        m_Metadata:
+          m_Items: []
+        m_Value: Hits only the chosen enemy.
+    - rid: 7219755646873239966
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000007
+        m_Metadata:
+          m_Items: []
+        m_Value: Hits the target for {0}, then the enemy behind for {1}.
+    - rid: 7219755646873239967
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000008
+        m_Metadata:
+          m_Items: []
+        m_Value: Hits the target for {0}, the next behind for {0}, then the next for {1}.
+    - rid: 7219755646873239968
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000009
+        m_Metadata:
+          m_Items: []
+        m_Value: Follows the planned target if they move. Misses if they die, leave, or become an illegal target.
+    - rid: 7219755646873239969
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000010
+        m_Metadata:
+          m_Items: []
+        m_Value: Hits the frontmost living enemy in the chosen column.

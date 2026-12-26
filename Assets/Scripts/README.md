@@ -97,7 +97,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, including occupied cells (pass `Occupancy.All`). Empty cells clear the origin. Occupied cells swap: living partner or dead occupant moves to the origin.
 
-`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Pending`, and `Wait`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
+`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Pending`, `Wait`, `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
 
 `MenuLocale` looks up menu text from the Unity Localization table collection `Menu` in `Assets/Localization/Menu`. Keys are `Title`, `Language`, `Close`, `Locale.en`, and `Locale.es`.
 
@@ -105,7 +105,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `ActionLocale` looks up action details text from the Unity Localization table collection `Actions`. English is the project locale. Spanish exists. Locale comes from `LocalizationSettings.SelectedLocale`; there is no `Language` enum.
 
-- `Text(action)` returns the localized details string. An `Attack` interpolates damage, melee vs ranged targeting, and range through Smart String keys in the same table. Other actions look up `NameKey`
+- `Text(action)` returns the localized details string. An `Attack` starts with the localized `NameKey` (`SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`), then interpolates damage, melee vs ranged targeting, and a type-specific logic line (`Attack.Logic.*`). Other actions look up `NameKey`. `Title(action)` is the first non-empty line of `Text`. `Body(action)` is the remaining lines after that title, skipping one leading blank. Same Actions keys; no extra locale keys.
 
 `Intent` is abstract and holds runtime `Action`, `Actor`, `Side`, and `TargetGrid`. `IdleIntent` is Pending and Wait: `Target` and `Cell` are null and `Affected` is empty. `MoveIntent` stores the destination cell; `Target` is the occupant of that cell on `TargetsEnemyGrid`, and `Affected` is the occupant of that cell on the actor's own grid. `CellAttackIntent` stores the planned cell; `Target` is the occupant of that cell on the opposing grid, and `Affected` is that target plus collateral hits behind it. `TelegraphedAttackIntent` stores the occupant of the clicked cell and `Cell` follows that character; `Affected` is empty unless the target is still legal. `ColumnAttackIntent.Cell` is the clicked cell and `Affected` is the frontmost living occupant in that column. `IsPending` is true when an ally has no action. A null action on an enemy is Wait. `TargetsEnemyGrid` asks the action which grid the cell is on.
 
@@ -119,7 +119,9 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `FindCharacterView` looks up views. `Find` matches a living or dead character. `FindAllDeadAtCell` returns dead views at a cell for move presentation when a corpse is not yet displaced in the view layer.
 
-`FindPrefab` and `BatallionHelpers` look up by id or cell.
+`FindPrefab` and `BatallionHelpers` look up by id or cell. `FindActionIcon.Find(action, icons)` matches `action.NameKey` to an `ActionIcon` row (`nameKey` + `Sprite`) and returns that sprite, or null.
+
+`ActionDetailsPanel.Show(details, action, icons, host, below)` fills the panel `Icon` (`Image`), `Title` (`Text`), and body `details` from `ActionLocale` and `FindActionIcon` using the caller-passed icon list, then reparents below `host` when asked. `Hide` deactivates and can reparent home.
 
 `InstantiateBatallion` spawns unit views. The four-arg method reads `BattleSession` occupants for Battle. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
 
@@ -249,18 +251,18 @@ Only controllers subscribe.
 - on enable, show `BattleSession.Intents`
 - `FightController.Changed`: refresh slots
 - `TimelineHover`: show or clear `IntentPreview`; on `IntentPreviewArrows` in `Battle.unity`, `TelegraphedPreviewArrowController` draws a tapered parabolic purple arrow from actor chest to target only for `TelegraphedAttackIntent`. `MovePreviewArrowController` draws a wide grey floor ribbon from the actor stand position to the destination cell stand position only for `MoveIntent`; when `MoveIntent.Affected` has the destination occupant, a second ribbon on the other side of the path returns that occupant to the origin. A Move does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow
-- owns the shared action `Details` panel used when a timeline slot is hovered
+- owns the shared action `Details` panel and icon list used when a timeline slot is hovered
 
 `TimelineSlotController`
 
-- pointer enter/exit raises `TimelineHover` and shows the shared `Details` panel (`ActionDetailsPanel` + `ActionLocale` from the planned action) below the slot when the intent has an action. Pending and Wait show no panel
+- pointer enter/exit raises `TimelineHover` and shows the shared `Details` panel (`ActionDetailsPanel` + `ActionLocale` from the planned action, icon from `TimelineController.Icons`) below the slot when the intent has an action. Pending and Wait show no panel
 - pointer click raises `TimelineClick`
 - `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
 - `IntentPlay`: fade the matching slot after that intent’s presentation starts; `Show` restores full opacity
 
 `ActionButtonController`
 
-- owns its click, label, details panel, highlight, and language refresh
+- owns its click, label, details panel, icon list, highlight, and language refresh
 - pointer click raises `ActionClick` with its action
 - pointer enter/exit shows or hides its own `Details` child
 - highlight is red when `ActionTargets.Action` is its action and the action targets opponents, green when it targets the actor’s own side

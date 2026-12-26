@@ -28,6 +28,16 @@ MonoBehaviour:
   - rid: 7219755646873239947
   - rid: 7219755646873239949
   - rid: 7219755646873239951
+  - rid: 7219755646873239970
+  - rid: 7219755646873239971
+  - rid: 7219755646873239972
+  - rid: 7219755646873239973
+  - rid: 7219755646873239974
+  - rid: 7219755646873239975
+  - rid: 7219755646873239976
+  - rid: 7219755646873239977
+  - rid: 7219755646873239978
+  - rid: 7219755646873239979
   references:
     version: 2
     RefIds:
@@ -108,3 +118,73 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Sigue al objetivo si se mueve."
+    - rid: 7219755646873239970
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000001
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque simple
+    - rid: 7219755646873239971
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000002
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 2
+    - rid: 7219755646873239972
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000003
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 3
+    - rid: 7219755646873239973
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000004
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque marcado
+    - rid: 7219755646873239974
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000005
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque en columna
+    - rid: 7219755646873239975
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000006
+        m_Metadata:
+          m_Items: []
+        m_Value: Golpea solo al enemigo elegido.
+    - rid: 7219755646873239976
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000007
+        m_Metadata:
+          m_Items: []
+        m_Value: "Golpea al objetivo por {0}, luego al enemigo de atr\xE1s por {1}."
+    - rid: 7219755646873239977
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000008
+        m_Metadata:
+          m_Items: []
+        m_Value: "Golpea al objetivo por {0}, al siguiente de atr\xE1s por {0}, luego al siguiente por {1}."
+    - rid: 7219755646873239978
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000009
+        m_Metadata:
+          m_Items: []
+        m_Value: "Sigue al objetivo previsto si se mueve. Falla si muere, desaparece o deja de ser un objetivo legal."
+    - rid: 7219755646873239979
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000010
+        m_Metadata:
+          m_Items: []
+        m_Value: "Golpea al enemigo vivo m\xE1s adelantado de la columna elegida."

@@ -23,6 +23,11 @@ MonoBehaviour:
   - rid: 7219755646873240024
   - rid: 7219755646873240025
   - rid: 7219755646873240026
+  - rid: 7219755646873240041
+  - rid: 7219755646873240042
+  - rid: 7219755646873240043
+  - rid: 7219755646873240044
+  - rid: 7219755646873240045
   references:
     version: 2
     RefIds:
@@ -68,3 +73,38 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Esperar
+    - rid: 7219755646873240041
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000007
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque simple
+    - rid: 7219755646873240042
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000008
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 2
+    - rid: 7219755646873240043
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000009
+        m_Metadata:
+          m_Items: []
+        m_Value: Vertical 3
+    - rid: 7219755646873240044
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000010
+        m_Metadata:
+          m_Items: []
+        m_Value: Marcado
+    - rid: 7219755646873240045
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000011
+        m_Metadata:
+          m_Items: []
+        m_Value: Columna

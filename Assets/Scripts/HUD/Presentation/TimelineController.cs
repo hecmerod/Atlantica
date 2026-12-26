@@ -9,10 +9,14 @@ public class TimelineController : MonoBehaviour {
     [SerializeField]
     Text details;
 
+    [SerializeField]
+    List<ActionIcon> icons;
+
     Transform detailsHome;
 
     public Text Details => details;
     public Transform DetailsHome => detailsHome;
+    public List<ActionIcon> Icons => icons;
 
     void Awake() {
         if (details != null && details.transform.parent != null) {

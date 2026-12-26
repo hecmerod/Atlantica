@@ -72,6 +72,56 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 12500000001
+    m_Key: SimpleAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000002
+    m_Key: Vertical2Attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000003
+    m_Key: Vertical3Attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000004
+    m_Key: TelegraphedAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000005
+    m_Key: ColumnAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000006
+    m_Key: Attack.Logic.Simple
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000007
+    m_Key: Attack.Logic.Vertical2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000008
+    m_Key: Attack.Logic.Vertical3
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000009
+    m_Key: Attack.Logic.Telegraphed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000010
+    m_Key: Attack.Logic.Column
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

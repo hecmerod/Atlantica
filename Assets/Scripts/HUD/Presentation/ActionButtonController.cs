@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -13,6 +14,9 @@ public class ActionButtonController : MonoBehaviour, IPointerEnterHandler, IPoin
 
     [SerializeField]
     Text details;
+
+    [SerializeField]
+    List<ActionIcon> icons;
 
     Action action;
     Button button;
@@ -58,7 +62,7 @@ public class ActionButtonController : MonoBehaviour, IPointerEnterHandler, IPoin
     public void OnPointerEnter(PointerEventData eventData) {
         hovered = true;
         if (action != null) {
-            ActionDetailsPanel.Show(details, action);
+            ActionDetailsPanel.Show(details, action, icons);
         }
     }
 
@@ -84,7 +88,7 @@ public class ActionButtonController : MonoBehaviour, IPointerEnterHandler, IPoin
     void OnLocaleChanged(Locale _) {
         RefreshLabel();
         if (hovered && action != null) {
-            ActionDetailsPanel.Show(details, action);
+            ActionDetailsPanel.Show(details, action, icons);
         }
     }
 

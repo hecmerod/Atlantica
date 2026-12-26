@@ -4,6 +4,8 @@ using System;
 public class TelegraphedAttack : Attack {
     public override AttackRange Range => AttackRange.Single;
 
+    protected override string DefaultNameKey => "TelegraphedAttack";
+
     public override Intent Plan(Character actor, GridCell cell) {
         Character tracked = OccupiedByHelper.Get(
             TargetOccupants(actor),

@@ -152,7 +152,7 @@ public class TimelineSlotController
             return;
         }
 
-        ActionDetailsPanel.Show(details, intent.Action, transform, true);
+        ActionDetailsPanel.Show(details, intent.Action, timeline.Icons, transform, true);
     }
 
     void HideDetails() {

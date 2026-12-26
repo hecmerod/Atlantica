@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,6 +6,7 @@ public static class ActionDetailsPanel {
     public static void Show(
         Text details,
         Action action,
+        List<ActionIcon> icons,
         Transform host = null,
         bool below = false
     ) {
@@ -12,10 +14,24 @@ public static class ActionDetailsPanel {
             return;
         }
 
-        details.text = ActionLocale.Text(action);
+        details.text = ActionLocale.Body(action);
         Transform panel = details.transform.parent;
         if (panel == null) {
             return;
+        }
+
+        Transform titleTransform = panel.Find("Title");
+        Text title = titleTransform != null ? titleTransform.GetComponent<Text>() : null;
+        if (title != null) {
+            title.text = ActionLocale.Title(action);
+        }
+
+        Transform iconTransform = panel.Find("Icon");
+        Image icon = iconTransform != null ? iconTransform.GetComponent<Image>() : null;
+        if (icon != null) {
+            Sprite sprite = FindActionIcon.Find(action, icons);
+            icon.sprite = sprite;
+            iconTransform.gameObject.SetActive(sprite != null);
         }
 
         if (host != null && below) {
