@@ -241,14 +241,14 @@ Only controllers subscribe.
 - the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies
 - `CellHover`: white hover circle; yellow (same as actor preview) when the hovered cell is a legal action target; an aura of particles in the circle’s current colour rises from the cell while it is hovered
 - `CellSelection.Changed`: persistent blue selected circle
-- `ActionTargets.Changed`: red when the active action targets opponents, green when it targets the actor’s own side; when targeting is active and the hovered cell is legal, other cells in `Action.Plan(...).Affected` turn purple
-- `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple
+- `ActionTargets.Changed`: red when the active action targets opponents, green when it targets the actor’s own side; when targeting is active and the hovered cell is legal, other cells in `Action.Plan(...).Affected` turn purple; a hovered `ColumnAttackIntent` tints the rest of that opposing column a softer red and the front living cell (`Affected[0]`) attack-red
+- `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple; a `ColumnAttackIntent` tints every opposing cell in `intent.Cell.Column` a softer red and the front living cell (`Affected[0]`) attack-red
 
 `TimelineController`
 
 - on enable, show `BattleSession.Intents`
 - `FightController.Changed`: refresh slots
-- `TimelineHover`: show or clear `IntentPreview`; `IntentPreviewArrowController` draws a tapered parabolic arrow from actor chest to target: yellow, or purple for `TelegraphedAttackIntent`. A Move draws to the destination cell and does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow
+- `TimelineHover`: show or clear `IntentPreview`; on `IntentPreviewArrows` in `Battle.unity`, `TelegraphedPreviewArrowController` draws a tapered parabolic purple arrow from actor chest to target only for `TelegraphedAttackIntent`. `MovePreviewArrowController` draws a wide grey floor ribbon from the actor stand position to the destination cell stand position only for `MoveIntent`; when `MoveIntent.Affected` has the destination occupant, a second ribbon on the other side of the path returns that occupant to the origin. A Move does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow
 - owns the shared action `Details` panel used when a timeline slot is hovered
 
 `TimelineSlotController`

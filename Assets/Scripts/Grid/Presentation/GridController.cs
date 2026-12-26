@@ -4,6 +4,7 @@ using UnityEngine;
 public class GridCellController : MonoBehaviour {
     static readonly Color HoverColor = Color.white;
     static readonly Color AttackColor = Color.red;
+    static readonly Color ColumnColor = new(0.72f, 0.28f, 0.28f, 0.7f);
     static readonly Color CollateralColor = new(0.60f, 0.25f, 0.85f, 1f);
     static readonly Color ActorColor = Color.yellow;
     static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
@@ -27,6 +28,8 @@ public class GridCellController : MonoBehaviour {
     bool previewActor = false;
     bool previewTarget = false;
     bool previewCollateral = false;
+    bool previewColumn = false;
+    bool previewColumnFront = false;
     bool previewOpponents = false;
 
     public GridCell Cell { get; private set; }
@@ -95,6 +98,8 @@ public class GridCellController : MonoBehaviour {
     void OnIntentPreviewChanged(Intent intent) {
         previewActor = IsActorCell(intent);
         previewTarget = IsTargetCell(intent);
+        previewColumn = IsColumnStripeCell(intent);
+        previewColumnFront = IsColumnFrontCell(intent);
         previewCollateral = IsAffectedCell(intent, intent?.Cell);
         previewOpponents = intent?.Action is Attack;
         RefreshColor();
@@ -116,6 +121,10 @@ public class GridCellController : MonoBehaviour {
     }
 
     bool IsTargetCell(Intent intent) {
+        if (intent is ColumnAttackIntent) {
+            return IsColumnFrontCell(intent);
+        }
+
         return intent != null
             && intent.Action != null
             && Cell != null
@@ -125,6 +134,8 @@ public class GridCellController : MonoBehaviour {
     }
 
     void RefreshColor() {
+        Intent columnHover = ColumnHoverPlan();
+
         if (previewActor) {
             targetColor = ActorColor;
             return;
@@ -132,6 +143,16 @@ public class GridCellController : MonoBehaviour {
 
         if (hovered && targetable) {
             targetColor = ActorColor;
+            return;
+        }
+
+        if (previewColumnFront || IsColumnFrontCell(columnHover)) {
+            targetColor = AttackColor;
+            return;
+        }
+
+        if (previewColumn || IsColumnStripeCell(columnHover)) {
+            targetColor = ColumnColor;
             return;
         }
 
@@ -158,6 +179,49 @@ public class GridCellController : MonoBehaviour {
             ? ActionTargets.Action is Attack
             : previewOpponents;
         return opponents ? AttackColor : MoveColor;
+    }
+
+    Intent ColumnHoverPlan() {
+        if (Cell == null || !ActionTargets.IsActive || ActionTargets.Action is not ColumnAttack) {
+            return null;
+        }
+
+        GridCellController hoveredCell = CellHover.Current;
+        if (
+            hoveredCell == null
+            || hoveredCell.Cell == null
+            || !ActionTargets.Contains(hoveredCell.Cell, hoveredCell.Side)
+        ) {
+            return null;
+        }
+
+        Intent hover = ActionTargets.Action.Plan(ActionTargets.Actor, hoveredCell.Cell);
+        return hover is ColumnAttackIntent ? hover : null;
+    }
+
+    bool IsColumnStripeCell(Intent intent) {
+        return intent is ColumnAttackIntent
+            && intent.Cell != null
+            && Cell != null
+            && intent.TargetGrid == Side
+            && Cell.Column == intent.Cell.Column
+            && !IsColumnFrontCell(intent);
+    }
+
+    bool IsColumnFrontCell(Intent intent) {
+        if (intent is not ColumnAttackIntent || Cell == null || intent.TargetGrid != Side) {
+            return false;
+        }
+
+        if (intent.Affected.Count == 0) {
+            return false;
+        }
+
+        GridCell frontCell = OccupiedByHelper.FindCell(
+            BattleSession.Occupants(Side).Living,
+            intent.Affected[0]
+        );
+        return frontCell != null && frontCell.Equals(Cell);
     }
 
     bool IsHoverAffectedCell() {

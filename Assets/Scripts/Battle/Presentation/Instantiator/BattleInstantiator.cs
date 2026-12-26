@@ -8,12 +8,6 @@ public class BattleInstantiator : MonoBehaviour {
     [SerializeField]
     List<CharacterPrefab> characterPrefabs;
 
-    void Awake() {
-        if (GetComponent<IntentPreviewArrowController>() == null) {
-            gameObject.AddComponent<IntentPreviewArrowController>();
-        }
-    }
-
     void Start() {
         Grid allyGrid = BattleSession.AllyGrid;
         Grid enemyGrid = BattleSession.EnemyGrid;

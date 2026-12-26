@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class IntentPreviewArrowController : MonoBehaviour {
+public class TelegraphedPreviewArrowController : MonoBehaviour {
     const int ShaftSegments = 24;
     const float ChestHeight = 0.85f;
     const float ArcMin = 0.45f;
@@ -15,10 +15,8 @@ public class IntentPreviewArrowController : MonoBehaviour {
     const float TargetCharacterInset = 0.95f;
     const float TargetCellInset = 0.25f;
 
-    static readonly Color StartColor = new(1f, 0.78f, 0.15f, 0.92f);
-    static readonly Color EndColor = new(1f, 0.95f, 0.35f, 1f);
-    static readonly Color TelegraphStartColor = new(0.50f, 0.18f, 0.78f, 0.92f);
-    static readonly Color TelegraphEndColor = new(0.60f, 0.25f, 0.85f, 1f);
+    static readonly Color StartColor = new(0.50f, 0.18f, 0.78f, 0.92f);
+    static readonly Color EndColor = new(0.60f, 0.25f, 0.85f, 1f);
 
     static Material sharedMaterial;
 
@@ -55,12 +53,15 @@ public class IntentPreviewArrowController : MonoBehaviour {
     }
 
     void OnTimelineHoverChanged(Intent intent) {
-        if (!TryGetEndpoints(intent, out Vector3 from, out Vector3 to, out bool targetHasCharacter)) {
+        if (
+            intent is not TelegraphedAttackIntent
+            || !TryGetEndpoints(intent, out Vector3 from, out Vector3 to, out bool targetHasCharacter)
+        ) {
             Hide();
             return;
         }
 
-        Show(from, to, targetHasCharacter, intent is TelegraphedAttackIntent);
+        Show(from, to, targetHasCharacter);
     }
 
     static bool TryGetEndpoints(
@@ -135,14 +136,7 @@ public class IntentPreviewArrowController : MonoBehaviour {
         return to - delta / length * clamped;
     }
 
-    void Show(Vector3 from, Vector3 to, bool targetHasCharacter, bool telegraphed) {
-        Color start = telegraphed ? TelegraphStartColor : StartColor;
-        Color end = telegraphed ? TelegraphEndColor : EndColor;
-        shaft.colorGradient = CreateGradient(start, end);
-        head.startColor = end;
-        head.endColor = end;
-        Tint(end);
-
+    void Show(Vector3 from, Vector3 to, bool targetHasCharacter) {
         float targetInset = targetHasCharacter ? TargetCharacterInset : TargetCellInset;
         arcFrom = from;
         arcTo = InsetToward(from, to, targetInset);
@@ -227,7 +221,7 @@ public class IntentPreviewArrowController : MonoBehaviour {
             new Keyframe(0f, StartWidth),
             new Keyframe(1f, EndWidth)
         );
-        line.colorGradient = CreateGradient(StartColor, EndColor);
+        line.colorGradient = CreateGradient();
         line.numCapVertices = 6;
         line.numCornerVertices = 6;
         line.alignment = LineAlignment.View;
@@ -255,28 +249,16 @@ public class IntentPreviewArrowController : MonoBehaviour {
         return line;
     }
 
-    static void Tint(Color color) {
-        if (sharedMaterial == null) {
-            return;
-        }
-
-        if (sharedMaterial.HasProperty("_BaseColor")) {
-            sharedMaterial.SetColor("_BaseColor", color);
-        }
-
-        sharedMaterial.color = color;
-    }
-
-    static Gradient CreateGradient(Color start, Color end) {
+    static Gradient CreateGradient() {
         Gradient gradient = new Gradient();
         gradient.SetKeys(
             new[] {
-                new GradientColorKey(start, 0f),
-                new GradientColorKey(end, 1f),
+                new GradientColorKey(StartColor, 0f),
+                new GradientColorKey(EndColor, 1f),
             },
             new[] {
-                new GradientAlphaKey(start.a, 0f),
-                new GradientAlphaKey(end.a, 1f),
+                new GradientAlphaKey(StartColor.a, 0f),
+                new GradientAlphaKey(EndColor.a, 1f),
             }
         );
         return gradient;
@@ -294,9 +276,9 @@ public class IntentPreviewArrowController : MonoBehaviour {
             ?? Shader.Find("Unlit/Color");
         sharedMaterial = new Material(shader);
         if (sharedMaterial.HasProperty("_BaseColor")) {
-            sharedMaterial.SetColor("_BaseColor", Color.white);
+            sharedMaterial.SetColor("_BaseColor", EndColor);
         } else {
-            sharedMaterial.color = Color.white;
+            sharedMaterial.color = EndColor;
         }
 
         return sharedMaterial;
