@@ -17,19 +17,9 @@ public abstract class Attack : Action {
     protected override string DefaultNameKey => "Attack";
 
     public override List<GridCell> LegalCells(Character actor) =>
-        AttackResolver.CellsToAttack(this, TargetOccupants(actor));
+        AttackResolver.CellsToAttack(Mode, TargetOccupants(actor));
 
-    public override List<Character> Affected(Intent intent) {
-        Character main = intent.Target;
-
-        if (main == null) return new List<Character>();
-
-        List<Character> affected = new List<Character> { main };
-        foreach ((Character character, int _) in AttackResolver.CollateralHits(
-            Range, intent.Cell, TargetOccupants(intent.Actor)))
-            affected.Add(character);
-        return affected;
-    }
+    public override Intent Plan(Character actor, GridCell cell) => new CellAttackIntent(actor, this, cell);
 
     public override bool Execute(Intent intent) {
         Character main = intent.Target;

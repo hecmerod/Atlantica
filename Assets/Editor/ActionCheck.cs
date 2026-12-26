@@ -66,7 +66,7 @@ public static class ActionCheck {
         FailIf(intent.Target != target, "TelegraphedAttack should track the planned target.");
         BattleSession.EnemyOccupants[0, 0] = blocker;
         BattleSession.EnemyOccupants[1, 0] = target;
-        FailIf(attack.Affected(intent).Count != 0, "TelegraphedAttack should not affect a blocked target.");
+        FailIf(intent.Affected.Count != 0, "TelegraphedAttack should not affect a blocked target.");
         bool hitBlocked = attack.Execute(intent);
         FailIf(hitBlocked || target.Life.Current != 10, "TelegraphedAttack should miss behind a blocker.");
 
@@ -132,9 +132,9 @@ public static class ActionCheck {
         Enemy enemy = MakeEnemy("enemy", 5);
         Ally second = MakeAlly("second", 5);
         BattleSession.SetIntents(new Intent[] {
-            new Intent(first),
-            new Intent(enemy),
-            new Intent(second),
+            new IdleIntent(first),
+            new IdleIntent(enemy),
+            new IdleIntent(second),
         });
         FailIf(
             BattleSession.Intents.Count != 3

@@ -35,9 +35,9 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Intent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` remains a Turn runtime type. `Action.Execute` is the perform API.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API.
 
-Actions own legality, planning, affected characters and execution. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
+Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan` returns the matching `Intent` subclass. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
 **Presentation** holds Unity objects: controllers, views, input, instantiation, and events.
 
@@ -79,7 +79,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `AttackResolver.CollateralHits(range, cell, characters)` returns living occupants behind `cell` in the same column. It does not include the main target. `AttackRange` values are the depth behind the target: `Single` `0`, `Vertical2` `1`, `Vertical3` `2`. `AttackResolver.FirstLivingInColumn` / `FirstLivingCellInColumn` read the frontmost living occupant in a column.
 
-`Action.Execute(intent)` is the perform entry. `FightController` calls it on resolve. `Attack.Execute` damages only the main target: the living occupant of `Intent.Cell` on the opposing occupancy array. It misses when that cell is empty. `SimpleAttack` damages only the main target. `Vertical2Attack` and `Vertical3Attack` call base then `CollateralHits`. `Vertical2Attack` damages `D` then `D/2`. `Vertical3Attack` damages `D`, `D`, then `D/2`. `TelegraphedAttack` stores the occupant and misses if the target is dead, gone, or illegal. `ColumnAttack` stores a cell only to choose a column; at preview and perform time it damages the frontmost living occupant in that column on the opposing occupancy array.
+`Action.Execute(intent)` is the perform entry. `FightController` calls it on resolve. `Attack.Execute` damages only the main target: the living occupant of `Intent.Cell` on the opposing occupancy array. It misses when that cell is empty. `SimpleAttack` damages only the main target. `Vertical2Attack` and `Vertical3Attack` call base then `CollateralHits`. `Vertical2Attack` damages `D` then `D/2`. `Vertical3Attack` damages `D`, `D`, then `D/2`. `TelegraphedAttack` stores the occupant and misses if the target is dead, gone, or illegal. `ColumnAttack` still stores a cell to choose a column; preview and perform still damage the frontmost living occupant in that column on the opposing occupancy array. `Affected` is no longer an `Action` API.
 
 `Move.Execute` writes the actor’s occupancy array and returns whether occupancy changed.
 
@@ -97,9 +97,9 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - `Text(action)` returns the localized details string. An `Attack` interpolates damage, melee vs ranged targeting, and range through Smart String keys in the same table. Other actions look up `NameKey`
 
-`Intent` holds runtime `Action`, `Actor`, and `IsEnemy`. `IsPending` is true when an ally has no action. A null action on an enemy is Wait. `Cell` is the planned cell, or the stored target’s current cell when the intent stores a character. `Affected` is the living characters the action would hit or displace from current occupancy. `TargetsEnemyGrid` asks the action which grid the cell is on.
+`Intent` is abstract and holds runtime `Action`, `Actor`, and `IsEnemy`. `IdleIntent` is Pending and Wait: `Target` and `Cell` are null and `Affected` is empty. `MoveIntent` stores the destination cell; `Target` is the living occupant of that cell on `TargetsEnemyGrid`, and `Affected` is the living occupant of that cell on the actor's own grid. `CellAttackIntent` stores the planned cell; `Target` is the living occupant of that cell on the opposing grid, and `Affected` is that target plus collateral hits behind it. `TelegraphedAttackIntent` stores the occupant of the clicked cell and `Cell` follows that character; `Affected` is empty unless the target is still legal. `ColumnAttackIntent.Cell` is the clicked cell and `Affected` is the frontmost living occupant in that column. `IsPending` is true when an ally has no action. A null action on an enemy is Wait. `TargetsEnemyGrid` asks the action which grid the cell is on.
 
-Cell-based attack targets are the living occupant of `Cell` on the opposing occupancy array, read at preview, block, and perform time. `TelegraphedAttack` stores the occupant of the clicked cell and `Cell` follows that character. It misses if the target is dead, gone, or illegal.
+Cell-based attack targets are the living occupant of `Cell` on the opposing occupancy array, read at preview, block, and perform time. `TelegraphedAttack` misses if the target is dead, gone, or illegal.
 
 `Brain.Decide` builds enemy intents from each enemy’s action list. It uses the first `Attack` that has a legal cell and stores `attack.Plan(enemy, cell)`. Enemies never move. An enemy with no legal attack waits.
 
@@ -308,6 +308,8 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(isEnemy), row, column)` 
 2. Add it to the character’s action list.
 3. Optionally set `nameKey`.
 4. Add any new `nameKey` to the HUD and Actions tables in English and Spanish.
+5. `Plan` must return the matching `Intent` subclass.
+6. A new visualization or targeting rule gets a new `Intent` child only when `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, or `ColumnAttackIntent` cannot express it.
 
 ### New character
 

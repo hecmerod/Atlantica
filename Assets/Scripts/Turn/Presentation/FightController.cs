@@ -75,7 +75,7 @@ public partial class FightController : MonoBehaviour {
                 continue;
             }
 
-            next.Add(new Intent(character));
+            next.Add(new IdleIntent(character));
         }
 
         next.AddRange(Brain.Decide());

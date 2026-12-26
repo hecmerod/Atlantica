@@ -21,6 +21,6 @@ public static class Brain {
             }
         }
 
-        return new Intent(enemy);
+        return new IdleIntent(enemy);
     }
 }

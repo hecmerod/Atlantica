@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 [Serializable]
 public class TelegraphedAttack : Attack {
@@ -11,17 +10,8 @@ public class TelegraphedAttack : Attack {
             cell.Row,
             cell.Column
         );
-        if (tracked == null) {
-            return new Intent(actor, this, cell);
-        }
 
-        return new Intent(actor, this, tracked);
-    }
-
-    public override List<Character> Affected(Intent intent) {
-        if (!TargetStillLegal(intent)) return new List<Character>();
-
-        return base.Affected(intent);
+        return new TelegraphedAttackIntent(actor, this, tracked);
     }
 
     public override bool Execute(Intent intent) {
@@ -38,7 +28,7 @@ public class TelegraphedAttack : Attack {
         if (intent?.Actor == null) return false;
 
         return AttackResolver.IsLegalTargetCell(
-            this,
+            Mode,
             intent.Cell,
             TargetOccupants(intent.Actor)
         );

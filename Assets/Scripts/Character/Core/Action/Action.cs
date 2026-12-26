@@ -11,8 +11,7 @@ public abstract class Action {
     protected abstract string DefaultNameKey { get; }
 
     public abstract List<GridCell> LegalCells(Character actor);
-    public virtual Intent Plan(Character actor, GridCell cell) => new Intent(actor, this, cell);
-    public abstract List<Character> Affected(Intent intent);
+    public abstract Intent Plan(Character actor, GridCell cell);
     public abstract bool Execute(Intent intent);
 
     public bool TargetsEnemyGrid(Character actor) => (this is Attack) != (actor is Enemy);

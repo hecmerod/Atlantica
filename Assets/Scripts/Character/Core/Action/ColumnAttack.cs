@@ -29,14 +29,7 @@ public class ColumnAttack : Attack {
         return cells;
     }
 
-    public override List<Character> Affected(Intent intent) {
-        Character main = MainTarget(intent);
-        if (main == null) {
-            return new List<Character>();
-        }
-
-        return new List<Character> { main };
-    }
+    public override Intent Plan(Character actor, GridCell cell) => new ColumnAttackIntent(actor, this, cell);
 
     public override bool Execute(Intent intent) {
         Character main = MainTarget(intent);

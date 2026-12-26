@@ -8,23 +8,7 @@ public class Move : Action {
     public override List<GridCell> LegalCells(Character actor) =>
         MoveResolver.CellsToMove(actor, TargetOccupants(actor));
 
-    public override List<Character> Affected(Intent intent) {
-        List<Character> affected = new List<Character>();
-        if (intent?.Cell == null) {
-            return affected;
-        }
-
-        Character occupant = OccupiedByHelper.Get(
-            TargetOccupants(intent.Actor),
-            intent.Cell.Row,
-            intent.Cell.Column
-        );
-        if (occupant != null && occupant.IsAlive) {
-            affected.Add(occupant);
-        }
-
-        return affected;
-    }
+    public override Intent Plan(Character actor, GridCell cell) => new MoveIntent(actor, this, cell);
 
     public override bool Execute(Intent intent) {
         if (intent?.Actor == null || intent.Cell == null || !intent.Actor.IsAlive) {

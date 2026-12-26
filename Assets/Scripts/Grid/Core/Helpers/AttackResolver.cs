@@ -1,17 +1,6 @@
 using System.Collections.Generic;
 
 public static class AttackResolver {
-    public static List<GridCell> CellsToAttack(Attack attack, Character[,] characters) {
-        switch (attack.Mode) {
-            case AttackMode.Ranged:
-                return CellsToRangedAttack(attack, characters);
-            case AttackMode.Melee:
-                return CellsToMeleeAttack(attack, characters);
-            default:
-                return new List<GridCell>();
-        }
-    }
-
     public static Character FirstLivingInColumn(Character[,] occupants, int column) {
         if (occupants == null || column < 0 || column >= occupants.GetLength(1)) {
             return null;
@@ -27,28 +16,14 @@ public static class AttackResolver {
         return null;
     }
 
-    public static GridCell FirstLivingCellInColumn(Character[,] occupants, int column) {
-        if (occupants == null || column < 0 || column >= occupants.GetLength(1)) {
-            return null;
-        }
-
-        for (int row = 0; row < occupants.GetLength(0); row++) {
-            if (occupants[row, column] is { IsAlive: true }) {
-                return new GridCell(row, column);
-            }
-        }
-
-        return null;
-    }
-
-    public static bool IsLegalTargetCell(Attack attack, GridCell cell, Character[,] occupants) {
-        if (attack == null || cell == null || occupants == null) {
+    public static bool IsLegalTargetCell(AttackMode mode, GridCell cell, Character[,] occupants) {
+        if (cell == null || occupants == null) {
             return false;
         }
 
         int row = cell.Row;
         int column = cell.Column;
-        foreach (GridCell legal in CellsToAttack(attack, occupants)) {
+        foreach (GridCell legal in CellsToAttack(mode, occupants)) {
             if (legal.Row == row && legal.Column == column) {
                 return true;
             }
@@ -82,8 +57,18 @@ public static class AttackResolver {
 
         return hits;
     }
+    public static List<GridCell> CellsToAttack(AttackMode mode, Character[,] characters) {
+        switch (mode) {
+            case AttackMode.Ranged:
+                return CellsToRangedAttack(characters);
+            case AttackMode.Melee:
+                return CellsToMeleeAttack(characters);
+            default:
+                return new List<GridCell>();
+        }
+    }
 
-    static List<GridCell> CellsToRangedAttack(Attack attack, Character[,] characters) {
+    static List<GridCell> CellsToRangedAttack(Character[,] characters) {
         List<GridCell> cells = new List<GridCell>();
 
         for (int row = 0; row < characters.GetLength(0); row++) {
@@ -100,7 +85,7 @@ public static class AttackResolver {
         return cells;
     }
 
-    static List<GridCell> CellsToMeleeAttack(Attack attack, Character[,] characters) {
+    static List<GridCell> CellsToMeleeAttack(Character[,] characters) {
         List<GridCell> cells = new List<GridCell>();
 
         for (int row = 0; row < characters.GetLength(0); row++) {
