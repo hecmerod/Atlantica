@@ -248,7 +248,7 @@ Only controllers subscribe.
 
 - on enable, show `BattleSession.Intents`
 - `FightController.Changed`: refresh slots
-- `TimelineHover`: show or clear `IntentPreview`; `IntentPreviewArrowController` draws a tapered parabolic yellow arrow from actor chest to target. A Move draws to the destination cell and does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow
+- `TimelineHover`: show or clear `IntentPreview`; `IntentPreviewArrowController` draws a tapered parabolic arrow from actor chest to target: yellow, or purple for `TelegraphedAttackIntent`. A Move draws to the destination cell and does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow
 - owns the shared action `Details` panel used when a timeline slot is hovered
 
 `TimelineSlotController`
