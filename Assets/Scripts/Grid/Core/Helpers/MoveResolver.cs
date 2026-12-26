@@ -14,11 +14,6 @@ public static class MoveResolver {
                     continue;
                 }
 
-                Character occupant = occupants[row, column];
-                if (occupant != null && !occupant.IsAlive) {
-                    continue;
-                }
-
                 cells.Add(new GridCell(row, column));
             }
         }

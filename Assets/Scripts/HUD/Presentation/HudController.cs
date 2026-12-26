@@ -142,7 +142,7 @@ public class HudController : MonoBehaviour {
         }
 
         return OccupiedByHelper.Get(
-            BattleSession.Occupants(cell.IsEnemy),
+            BattleSession.Occupants(cell.Side).Living,
             cell.Cell.Row,
             cell.Cell.Column
         );
@@ -154,11 +154,11 @@ public class HudController : MonoBehaviour {
         }
 
         Character occupant = OccupiedByHelper.Get(
-            BattleSession.Occupants(cell.IsEnemy),
+            BattleSession.Occupants(cell.Side).Living,
             cell.Cell.Row,
             cell.Cell.Column
         );
-        if (CellClick.Consumed || ActionTargets.Contains(cell.Cell, cell.IsEnemy)) {
+        if (CellClick.Consumed || ActionTargets.Contains(cell.Cell, cell.Side)) {
             CellSelection.Clear();
             return;
         }
@@ -180,12 +180,12 @@ public class HudController : MonoBehaviour {
         }
 
         GridCell targetCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(view.IsEnemy),
+            BattleSession.Occupants(view.Side).All,
             view.Character
         );
         if (
             CharacterClick.Consumed
-            || (targetCell != null && ActionTargets.Contains(targetCell, view.IsEnemy))
+            || (targetCell != null && ActionTargets.Contains(targetCell, view.Side))
         ) {
             CellSelection.Clear();
             return;
@@ -202,7 +202,12 @@ public class HudController : MonoBehaviour {
     }
 
     void OnTimelineClick(Intent intent) {
-        if (FightController.IsFighting || intent == null || intent.Actor == null || intent.IsEnemy) {
+        if (
+            FightController.IsFighting
+            || intent == null
+            || intent.Actor == null
+            || intent.Side == BattleSide.Enemy
+        ) {
             return;
         }
 
@@ -215,8 +220,11 @@ public class HudController : MonoBehaviour {
     }
 
     static void SetCellSelection(Character character) {
-        bool isEnemy = character is Enemy;
-        GridCell occupied = OccupiedByHelper.FindCell(BattleSession.Occupants(isEnemy), character);
+        BattleSide side = character.Side();
+        GridCell occupied = OccupiedByHelper.FindCell(
+            BattleSession.Occupants(side).All,
+            character
+        );
         GridCellController view =
             occupied == null
                 ? null
@@ -224,7 +232,7 @@ public class HudController : MonoBehaviour {
                     FindObjectsByType<GridCellController>(),
                     occupied.Row,
                     occupied.Column,
-                    isEnemy
+                    side
                 );
         if (view == null)
             CellSelection.Clear();

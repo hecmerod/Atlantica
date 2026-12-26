@@ -18,25 +18,25 @@ public class TelegraphedAttackIntent : Intent {
             }
 
             Character main = OccupiedByHelper.Get(
-                BattleSession.Occupants(TargetsEnemyGrid),
+                BattleSession.Occupants(TargetGrid).Living,
                 cell.Row,
                 cell.Column
             );
-            return main != null && main.IsAlive ? main : null;
+            return main;
         }
     }
 
     public override GridCell Cell => target == null
         ? cell
         : target.IsAlive
-            ? OccupiedByHelper.FindCell(BattleSession.Occupants(target is Enemy), target)
+            ? OccupiedByHelper.FindCell(BattleSession.Occupants(target.Side()).All, target)
             : null;
 
     public override List<Character> Affected {
         get {
             Attack attack = Action as Attack;
 
-            Character[,] occupants = BattleSession.Occupants(TargetsEnemyGrid);
+            Character[,] occupants = BattleSession.Occupants(TargetGrid).Living;
             if (!AttackResolver.IsLegalTargetCell(attack.Mode, Cell, occupants))
                 return new List<Character>();
 

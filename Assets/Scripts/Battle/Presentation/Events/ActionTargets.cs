@@ -25,8 +25,15 @@ public static partial class ActionTargets {
         Changed?.Invoke(Cells);
     }
 
-    public static bool Contains(GridCell cell, bool isEnemy) {
-        if (!IsActive || cell == null || Action.TargetsEnemyGrid(Actor) != isEnemy) {
+    public static bool Contains(GridCell cell, BattleSide side) {
+        if (!IsActive || cell == null) {
+            return false;
+        }
+
+        BattleSide targetGrid = Action.TargetsEnemyGrid(Actor)
+            ? BattleSide.Enemy
+            : BattleSide.Ally;
+        if (targetGrid != side) {
             return false;
         }
 

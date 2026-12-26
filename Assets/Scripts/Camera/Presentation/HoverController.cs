@@ -42,7 +42,7 @@ public class HoverController : MonoBehaviour {
                 FindObjectsByType<GridCellController>(),
                 character.Row,
                 character.Column,
-                character.IsEnemy
+                character.Side
             );
 
         return PointerHitHelper.Cell(hit);

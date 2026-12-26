@@ -30,7 +30,7 @@ public class GridCellController : MonoBehaviour {
     bool previewOpponents = false;
 
     public GridCell Cell { get; private set; }
-    public bool IsEnemy { get; private set; }
+    public BattleSide Side { get; private set; }
 
     void Awake() {
         circle = GetComponent<Renderer>();
@@ -64,10 +64,10 @@ public class GridCellController : MonoBehaviour {
         ApplyColor();
     }
 
-    public void Setup(GridCell cell, bool isEnemy) {
+    public void Setup(GridCell cell, BattleSide side) {
         Cell = cell;
-        IsEnemy = isEnemy;
-        name = $"{(isEnemy ? "Enemy" : "Ally")}Cell_{cell.Row}_{cell.Column}";
+        Side = side;
+        name = $"{(side == BattleSide.Enemy ? "Enemy" : "Ally")}Cell_{cell.Row}_{cell.Column}";
         RefreshColor();
     }
 
@@ -88,7 +88,7 @@ public class GridCellController : MonoBehaviour {
     }
 
     void OnActionTargetsChanged(IReadOnlyList<GridCell> _) {
-        targetable = ActionTargets.Contains(Cell, IsEnemy);
+        targetable = ActionTargets.Contains(Cell, Side);
         RefreshColor();
     }
 
@@ -104,10 +104,13 @@ public class GridCellController : MonoBehaviour {
         GridCell actorCell =
             intent == null
                 ? null
-                : OccupiedByHelper.FindCell(BattleSession.Occupants(intent.IsEnemy), intent.Actor);
+                : OccupiedByHelper.FindCell(
+                    BattleSession.Occupants(intent.Side).All,
+                    intent.Actor
+                );
         return intent != null
             && Cell != null
-            && intent.IsEnemy == IsEnemy
+            && intent.Side == Side
             && actorCell != null
             && actorCell.Equals(Cell);
     }
@@ -117,7 +120,7 @@ public class GridCellController : MonoBehaviour {
             && intent.Action != null
             && Cell != null
             && intent.Cell != null
-            && intent.TargetsEnemyGrid == IsEnemy
+            && intent.TargetGrid == Side
             && intent.Cell.Equals(Cell);
     }
 
@@ -166,7 +169,7 @@ public class GridCellController : MonoBehaviour {
         if (
             hoveredCell == null
             || hoveredCell.Cell == null
-            || !ActionTargets.Contains(hoveredCell.Cell, hoveredCell.IsEnemy)
+            || !ActionTargets.Contains(hoveredCell.Cell, hoveredCell.Side)
         ) {
             return false;
         }
@@ -176,16 +179,16 @@ public class GridCellController : MonoBehaviour {
     }
 
     bool IsAffectedCell(Intent intent, GridCell mainCell) {
-        if (intent?.Action == null || Cell == null || intent.TargetsEnemyGrid != IsEnemy) {
+        if (intent?.Action == null || Cell == null || intent.TargetGrid != Side) {
             return false;
         }
 
         Character occupant = OccupiedByHelper.Get(
-            BattleSession.Occupants(IsEnemy),
+            BattleSession.Occupants(Side).Living,
             Cell.Row,
             Cell.Column
         );
-        if (occupant == null || !occupant.IsAlive) {
+        if (occupant == null) {
             return false;
         }
 

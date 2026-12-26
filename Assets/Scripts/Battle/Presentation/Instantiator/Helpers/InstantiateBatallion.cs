@@ -6,16 +6,14 @@ public static class InstantiateBatallion {
         List<CharacterPrefab> characterPrefabs,
         Grid grid,
         string rootName,
-        bool isEnemy
+        BattleSide side
     ) {
-        Character[,] occupants = isEnemy
-            ? BattleSession.EnemyOccupants
-            : BattleSession.AllyOccupants;
-        if (grid == null || occupants == null) {
+        Occupancy occupancy = BattleSession.Occupants(side);
+        if (grid == null || occupancy == null) {
             return;
         }
 
-        Spawn(characterPrefabs, grid, occupants, rootName, isEnemy);
+        Spawn(characterPrefabs, grid, occupancy.All, rootName, side);
     }
 
     public static void Instantiate(
@@ -23,7 +21,7 @@ public static class InstantiateBatallion {
         Grid grid,
         BatallionSO batallion,
         string rootName,
-        bool isEnemy
+        BattleSide side
     ) {
         if (batallion == null || grid == null) {
             return;
@@ -38,7 +36,7 @@ public static class InstantiateBatallion {
             }
         }
 
-        Spawn(characterPrefabs, grid, occupants, rootName, isEnemy);
+        Spawn(characterPrefabs, grid, occupants, rootName, side);
     }
 
     static void Spawn(
@@ -46,7 +44,7 @@ public static class InstantiateBatallion {
         Grid grid,
         Character[,] occupants,
         string rootName,
-        bool isEnemy
+        BattleSide side
     ) {
         Transform root = new GameObject(rootName).transform;
         for (int row = 0; row < occupants.GetLength(0); row++) {
@@ -62,10 +60,10 @@ public static class InstantiateBatallion {
                     continue;
                 }
 
-                Vector3 position = GridHelper.GetStandPosition(grid, row, column, isEnemy);
-                Quaternion rotation = Quaternion.Euler(0f, isEnemy ? 180f : 0f, 0f);
+                Vector3 position = GridHelper.GetStandPosition(grid, row, column, side);
+                Quaternion rotation = Quaternion.Euler(0f, side == BattleSide.Enemy ? 180f : 0f, 0f);
                 CharacterController instance = Object.Instantiate(prefab, position, rotation, root);
-                instance.Setup(character, row, column, isEnemy);
+                instance.Setup(character, row, column, side);
                 instance.name = $"{character.Id}_{row}_{column}";
             }
         }

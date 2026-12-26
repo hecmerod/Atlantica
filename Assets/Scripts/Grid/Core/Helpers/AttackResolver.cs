@@ -8,7 +8,7 @@ public static class AttackResolver {
 
         for (int row = 0; row < occupants.GetLength(0); row++) {
             Character occupant = occupants[row, column];
-            if (occupant != null && occupant.IsAlive) {
+            if (occupant != null) {
                 return occupant;
             }
         }
@@ -43,14 +43,14 @@ public static class AttackResolver {
         }
 
         Character main = OccupiedByHelper.Get(characters, cell.Row, cell.Column);
-        if (main == null || !main.IsAlive) {
+        if (main == null) {
             return hits;
         }
 
         int depth = (int)range;
         for (int distance = 1; distance <= depth; distance++) {
             Character occupant = OccupiedByHelper.Get(characters, cell.Row + distance, cell.Column);
-            if (occupant != null && occupant.IsAlive) {
+            if (occupant != null) {
                 hits.Add((occupant, distance));
             }
         }
@@ -75,7 +75,7 @@ public static class AttackResolver {
             for (int column = 0; column < characters.GetLength(1); column++) {
                 Character occupant = characters[row, column];
 
-                if (occupant == null || !occupant.IsAlive)
+                if (occupant == null)
                     continue;
 
                 cells.Add(new GridCell(row, column));
@@ -92,7 +92,7 @@ public static class AttackResolver {
             for (int column = 0; column < characters.GetLength(1); column++) {
                 Character occupant = characters[row, column];
 
-                if (occupant == null || !occupant.IsAlive)
+                if (occupant == null)
                     continue;
                 if (HasCharacterInFront(characters, row, column))
                     continue;
@@ -107,7 +107,7 @@ public static class AttackResolver {
     static bool HasCharacterInFront(Character[,] characters, int row, int column) {
         for (int frontRow = 0; frontRow < row; frontRow++) {
             Character occupant = characters[frontRow, column];
-            if (occupant != null && occupant.IsAlive)
+            if (occupant != null)
                 return true;
         }
 

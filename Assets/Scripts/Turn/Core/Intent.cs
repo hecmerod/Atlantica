@@ -9,9 +9,11 @@ public abstract class Intent {
     public Character Actor { get; }
     public virtual Action Action { get; }
     public abstract Character Target { get; }
-    public bool IsEnemy => Actor is Enemy;
-    public bool IsPending => Action == null && !IsEnemy;
+    public BattleSide Side => Actor.Side();
+    public bool IsPending => Action == null && Side == BattleSide.Ally;
     public bool TargetsEnemyGrid => Action != null && Action.TargetsEnemyGrid(Actor);
+    public BattleSide TargetGrid =>
+        TargetsEnemyGrid ? BattleSide.Enemy : BattleSide.Ally;
     public abstract GridCell Cell { get; }
     public abstract List<Character> Affected { get; }
 }

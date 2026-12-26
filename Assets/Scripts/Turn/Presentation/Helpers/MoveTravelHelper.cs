@@ -29,12 +29,12 @@ public static class MoveTravelHelper {
             return false;
         }
 
-        from = GridHelper.GetStandPosition(grid, origin.Row, origin.Column, intent.IsEnemy);
+        from = GridHelper.GetStandPosition(grid, origin.Row, origin.Column, intent.Side);
         to = GridHelper.GetStandPosition(
             grid,
             intent.Cell.Row,
             intent.Cell.Column,
-            intent.IsEnemy
+            intent.Side
         );
 
         Character occupant = OccupiedByHelper.Get(

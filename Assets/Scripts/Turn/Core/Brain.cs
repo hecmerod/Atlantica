@@ -5,7 +5,7 @@ public static class Brain {
     public static List<Intent> Decide() {
         List<Intent> intents = new List<Intent>();
         foreach (Character enemy in BattleSession.Enemies.Characters) {
-            if (enemy == null || !enemy.IsAlive) continue;
+            if (enemy == null) continue;
 
             intents.Add(DecideEnemy(enemy));
         }

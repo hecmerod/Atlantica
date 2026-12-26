@@ -102,15 +102,15 @@ public class AnimationController : MonoBehaviour {
         if (blocked || waitingInterval || waitingDeath)
             return;
 
-        CharacterController view = FindCharacterView.Find(views, intent.Actor, intent.IsEnemy);
+        CharacterController view = FindCharacterView.Find(views, intent.Actor, intent.Side);
         IntentPreview.Show(intent);
         IntentPlay.Raise(intent);
 
         IntentPresentation presentation = StartIntentPresentation.Start(
             intent,
             view,
-            BattleSession.Occupants(intent.IsEnemy),
-            intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid,
+            BattleSession.Occupants(intent.Side).All,
+            BattleSession.Grid(intent.Side),
             views,
             PlayInterval
         );

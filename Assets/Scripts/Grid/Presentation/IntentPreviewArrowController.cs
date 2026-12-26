@@ -75,7 +75,7 @@ public class IntentPreviewArrowController : MonoBehaviour {
         }
 
         GridCell actorCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(intent.IsEnemy),
+            BattleSession.Occupants(intent.Side).All,
             intent.Actor
         );
         if (actorCell == null) {
@@ -84,24 +84,25 @@ public class IntentPreviewArrowController : MonoBehaviour {
 
         CharacterController[] views = FindObjectsByType<CharacterController>();
 
-        Grid actorGrid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
-        CharacterController actorView = FindCharacterView.Find(views, intent.Actor, intent.IsEnemy);
-        from = GetChestAnchor(actorView, actorGrid, actorCell, intent.IsEnemy);
+        BattleSide actorSide = intent.Side;
+        Grid actorGrid = BattleSession.Grid(actorSide);
+        CharacterController actorView = FindCharacterView.Find(views, intent.Actor, actorSide);
+        from = GetChestAnchor(actorView, actorGrid, actorCell, actorSide);
 
-        bool targetIsEnemy = intent.TargetsEnemyGrid;
-        Grid targetGrid = targetIsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
+        BattleSide targetSide = intent.TargetGrid;
+        Grid targetGrid = BattleSession.Grid(targetSide);
         CharacterController targetView = null;
         GridCell targetCell = intent.Cell;
         if (intent.Action is Attack) {
             Character target = OccupiedByHelper.Get(
-                BattleSession.Occupants(targetIsEnemy),
+                BattleSession.Occupants(targetSide).Living,
                 targetCell.Row,
                 targetCell.Column
             );
-            targetView = FindCharacterView.Find(views, target, targetIsEnemy);
+            targetView = FindCharacterView.Find(views, target, targetSide);
         }
 
-        to = GetChestAnchor(targetView, targetGrid, targetCell, targetIsEnemy);
+        to = GetChestAnchor(targetView, targetGrid, targetCell, targetSide);
         targetHasCharacter = targetView != null;
         return (to - from).sqrMagnitude > 0.01f;
     }
@@ -110,13 +111,13 @@ public class IntentPreviewArrowController : MonoBehaviour {
         CharacterController view,
         Grid grid,
         GridCell cell,
-        bool isEnemy
+        BattleSide side
     ) {
         if (view != null) {
             return view.transform.position + Vector3.up * ChestHeight;
         }
 
-        Vector3 position = GridHelper.GetStandPosition(grid, cell.Row, cell.Column, isEnemy);
+        Vector3 position = GridHelper.GetStandPosition(grid, cell.Row, cell.Column, side);
         position.y += ChestHeight;
         return position;
     }

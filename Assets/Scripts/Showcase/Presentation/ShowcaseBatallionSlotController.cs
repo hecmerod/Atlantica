@@ -14,7 +14,7 @@ public class ShowcaseBatallionSlotController : MonoBehaviour, IPointerClickHandl
     Text slotName;
 
     [SerializeField]
-    bool isEnemy;
+    BattleSide side;
 
     BatallionSO batallion;
 
@@ -23,7 +23,7 @@ public class ShowcaseBatallionSlotController : MonoBehaviour, IPointerClickHandl
     }
 
     void OnEnable() {
-        if (isEnemy) {
+        if (side == BattleSide.Enemy) {
             EnemyBatallionSelection.Changed += OnSelectionChanged;
         } else {
             AllyBatallionSelection.Changed += OnSelectionChanged;
@@ -32,9 +32,9 @@ public class ShowcaseBatallionSlotController : MonoBehaviour, IPointerClickHandl
         RefreshColor();
     }
 
-    public void Show(BatallionSO batallion, bool isEnemy) {
+    public void Show(BatallionSO batallion, BattleSide side) {
         Bind();
-        this.isEnemy = isEnemy;
+        this.side = side;
         this.batallion = batallion;
         gameObject.SetActive(true);
         if (slotName != null) {
@@ -54,7 +54,7 @@ public class ShowcaseBatallionSlotController : MonoBehaviour, IPointerClickHandl
             return;
         }
 
-        if (isEnemy) {
+        if (side == BattleSide.Enemy) {
             EnemyBatallionClick.Raise(batallion);
         } else {
             AllyBatallionClick.Raise(batallion);
@@ -62,7 +62,7 @@ public class ShowcaseBatallionSlotController : MonoBehaviour, IPointerClickHandl
     }
 
     void OnDisable() {
-        if (isEnemy) {
+        if (side == BattleSide.Enemy) {
             EnemyBatallionSelection.Changed -= OnSelectionChanged;
         } else {
             AllyBatallionSelection.Changed -= OnSelectionChanged;
@@ -82,11 +82,11 @@ public class ShowcaseBatallionSlotController : MonoBehaviour, IPointerClickHandl
     }
 
     Color SlotColor() {
-        BatallionSO selected = isEnemy
+        BatallionSO selected = side == BattleSide.Enemy
             ? EnemyBatallionSelection.Current
             : AllyBatallionSelection.Current;
         if (batallion != null && batallion == selected) {
-            return isEnemy ? EnemyColor : AllyColor;
+            return side == BattleSide.Enemy ? EnemyColor : AllyColor;
         }
 
         return PendingColor;

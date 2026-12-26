@@ -11,7 +11,7 @@ public class CharacterController : MonoBehaviour {
     public Character Character { get; private set; }
     public int Row { get; private set; }
     public int Column { get; private set; }
-    public bool IsEnemy { get; private set; }
+    public BattleSide Side { get; private set; }
 
     [SerializeField]
     Transform body;
@@ -51,16 +51,16 @@ public class CharacterController : MonoBehaviour {
         CaptureRestPose();
     }
 
-    public void Setup(Character character, int row, int column, bool isEnemy) {
+    public void Setup(Character character, int row, int column, BattleSide side) {
         Character = character;
         Row = row;
         Column = column;
-        IsEnemy = isEnemy;
+        Side = side;
     }
 
     public void Place(int row, int column, Vector3 position) {
         StopMoveTravel();
-        Setup(Character, row, column, IsEnemy);
+        Setup(Character, row, column, Side);
         transform.position = position;
         name = $"{Character.Id}_{row}_{column}";
     }

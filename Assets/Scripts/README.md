@@ -35,7 +35,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API.
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan` returns the matching `Intent` subclass. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
@@ -47,20 +47,30 @@ Actions own legality, planning, and execution. Intents own `Affected`. `Action.P
 
 `BattleSession` owns the current battle:
 
-- `Allies` / `Enemies`
+- `Allies` / `Enemies` (`Characters` living only; `Dead` on each battalion)
 - `AllyGrid` / `EnemyGrid`
-- `AllyOccupants` / `EnemyOccupants`
+- `AllyOccupants` / `EnemyOccupants` (`Occupancy` with living and dead on the grid)
 - current-turn `Intents`
 
 `BattleSession.Set` creates the grids, builds runtime battalions, allocates occupancy, fills each cell from the ScriptableObject members, and clears intents.
 
-`BattleSession.Occupants(isEnemy)` returns the matching occupancy array.
+`Batallion.RegisterDeath(character)` removes a dead unit from `Characters`, appends it to `Dead` (idempotent), and returns if the character is null or still alive.
+
+`Batallion.HasLiving` is true when `Characters` still has members.
+
+`BattleSide` is `Ally` or `Enemy`. `Character.Side()` returns the actor’s side. `BattleSession.Occupants(side)`, `BattleSession.Grid(side)`, and `BattleSession.Batallion(side)` return the matching session objects.
+
+`BattleSession.RegisterDeath(character, side)` calls the matching battalion’s `RegisterDeath`. Dead units stay on the grid in `Occupancy.All` until moved or overwritten.
+
+`BattleSession.RegisterDeathsFromOccupancy` scans `Occupancy.All` and registers roster death for every dead occupant. `FightController` calls it after each intent resolves.
+
+`Occupancy` stores the grid roster. `All` includes living and dead occupants. `Living` returns a snapshot array with only living occupants (dead cells are null). Use `All` for writes, position lookup, and corpse displacement. Use `Living` for legality, targeting, and move destinations.
 
 `BattleSession.SetIntents` replaces the intent list and sorts by speed, then allies before enemies. The sort is stable, so equal speed keeps insertion order. `BattleSession.ReplaceIntent` replaces the intent for that actor in place.
 
-Occupancy is `Character[,]`. Row `0` is the front row. The ally grid is 3x3. The enemy grid size comes from `BattleSession.Set`.
+Row `0` is the front row. The ally grid is 3x3. The enemy grid size comes from `BattleSession.Set`.
 
-Write occupancy on `BattleSession` or on the array the caller already holds. Clear a dead unit with `occupants[row, column] = null`. `Move.Execute` writes the occupancy array for the actor’s side.
+Write occupancy through `occupancy.All[row, column]`. `Move.Execute` writes the actor’s side and displaces a dead destination occupant to the mover’s origin in `All`.
 
 ## Helpers
 
@@ -74,10 +84,10 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `AttackResolver.CellsToAttack(attack, characters)` returns legal target cells on the occupancy array it receives.
 
-- Ranged: every living occupant
-- Melee: every living occupant with no living unit in front of it in the same column
+- Ranged: every occupant
+- Melee: every occupant with no unit in front of it in the same column
 
-`AttackResolver.CollateralHits(range, cell, characters)` returns living occupants behind `cell` in the same column. It does not include the main target. `AttackRange` values are the depth behind the target: `Single` `0`, `Vertical2` `1`, `Vertical3` `2`. `AttackResolver.FirstLivingInColumn` / `FirstLivingCellInColumn` read the frontmost living occupant in a column.
+`AttackResolver.CollateralHits(range, cell, characters)` returns occupants behind `cell` in the same column. It does not include the main target. `AttackRange` values are the depth behind the target: `Single` `0`, `Vertical2` `1`, `Vertical3` `2`. `AttackResolver.FirstLivingInColumn` / `FirstLivingCellInColumn` read the frontmost living occupant in a column.
 
 `Action.Execute(intent)` is the perform entry. `FightController` calls it on resolve. `Attack.Execute` damages only the main target: the living occupant of `Intent.Cell` on the opposing occupancy array. It misses when that cell is empty. `SimpleAttack` damages only the main target. `Vertical2Attack` and `Vertical3Attack` call base then `CollateralHits`. `Vertical2Attack` damages `D` then `D/2`. `Vertical3Attack` damages `D`, `D`, then `D/2`. `TelegraphedAttack` stores the occupant and misses if the target is dead, gone, or illegal. `ColumnAttack` still stores a cell to choose a column; preview and perform still damage the frontmost living occupant in that column on the opposing occupancy array. `Affected` is no longer an `Action` API.
 
@@ -85,7 +95,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `MoveResolver` reads an occupancy array:
 
-- `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, where the occupant is null or living
+- `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, including occupied cells (pass `Occupancy.All`). Empty cells clear the origin. Occupied cells swap: living partner or dead occupant moves to the origin.
 
 `HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Pending`, and `Wait`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
 
@@ -97,7 +107,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - `Text(action)` returns the localized details string. An `Attack` interpolates damage, melee vs ranged targeting, and range through Smart String keys in the same table. Other actions look up `NameKey`
 
-`Intent` is abstract and holds runtime `Action`, `Actor`, and `IsEnemy`. `IdleIntent` is Pending and Wait: `Target` and `Cell` are null and `Affected` is empty. `MoveIntent` stores the destination cell; `Target` is the living occupant of that cell on `TargetsEnemyGrid`, and `Affected` is the living occupant of that cell on the actor's own grid. `CellAttackIntent` stores the planned cell; `Target` is the living occupant of that cell on the opposing grid, and `Affected` is that target plus collateral hits behind it. `TelegraphedAttackIntent` stores the occupant of the clicked cell and `Cell` follows that character; `Affected` is empty unless the target is still legal. `ColumnAttackIntent.Cell` is the clicked cell and `Affected` is the frontmost living occupant in that column. `IsPending` is true when an ally has no action. A null action on an enemy is Wait. `TargetsEnemyGrid` asks the action which grid the cell is on.
+`Intent` is abstract and holds runtime `Action`, `Actor`, `Side`, and `TargetGrid`. `IdleIntent` is Pending and Wait: `Target` and `Cell` are null and `Affected` is empty. `MoveIntent` stores the destination cell; `Target` is the occupant of that cell on `TargetsEnemyGrid`, and `Affected` is the occupant of that cell on the actor's own grid. `CellAttackIntent` stores the planned cell; `Target` is the occupant of that cell on the opposing grid, and `Affected` is that target plus collateral hits behind it. `TelegraphedAttackIntent` stores the occupant of the clicked cell and `Cell` follows that character; `Affected` is empty unless the target is still legal. `ColumnAttackIntent.Cell` is the clicked cell and `Affected` is the frontmost living occupant in that column. `IsPending` is true when an ally has no action. A null action on an enemy is Wait. `TargetsEnemyGrid` asks the action which grid the cell is on.
 
 Cell-based attack targets are the living occupant of `Cell` on the opposing occupancy array, read at preview, block, and perform time. `TelegraphedAttack` misses if the target is dead, gone, or illegal.
 
@@ -107,7 +117,7 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `MoveTravelHelper.TryGetTravel` returns the actor stand positions and the living destination occupant for a move.
 
-`FindCharacterView` looks up views. `Find` matches a living or dead character. `FindAllDeadAtCell` returns every dead view whose `DeathPresented` is true and whose current `Row`/`Column` match a cell, because occupancy no longer records a corpse.
+`FindCharacterView` looks up views. `Find` matches a living or dead character. `FindAllDeadAtCell` returns dead views at a cell for move presentation when a corpse is not yet displaced in the view layer.
 
 `FindPrefab` and `BatallionHelpers` look up by id or cell.
 
@@ -196,7 +206,7 @@ Only controllers subscribe.
 
 `HudController`
 
-- `CellHover`: if the hovered cell has a living occupant (`OccupiedByHelper.Get` on `BattleSession.Occupants(cell.IsEnemy)`), present that character’s HUD (life bar; buttons if Ally) without writing `CharacterSelection`, `CellSelection`, or targets. When hover is empty or cleared, present `CharacterSelection.Current` if set, else hide HUD visuals
+- `CellHover`: if the hovered cell has a living occupant (`OccupiedByHelper.Get` on `BattleSession.Occupants(cell.Side).Living`), present that character’s HUD (life bar; buttons if Ally) without writing `CharacterSelection`, `CellSelection`, or targets. When hover is empty or cleared, present `CharacterSelection.Current` if set, else hide HUD visuals
 - Action buttons show the selected ally’s actions when one is selected, and the hovered ally’s actions only when none is selected
 - `CellClick`: on a completed action-target click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
 - `CharacterClick`: on a completed action-target click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
@@ -212,7 +222,7 @@ Only controllers subscribe.
 - `CellClick`: if action targeting is active and the cell is legal for that action, store the planned intent on `BattleSession` and raise `Changed`
 - `CharacterClick`: if action targeting is active and the character’s cell is legal for that action, store the planned intent on `BattleSession` and raise `Changed`
 - `FightClick`: start resolution when every intent is ready. Set resolving/`IsFighting`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
-- `IntentResolve`: execute `Action`, miss if the planned attack cell has no living occupant, refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active. After a successful move it refreshes views and Places displaced corpses. `ClearDead` still clears dead occupancy and leaves views active.
+- `IntentResolve`: execute `Action`, miss if the planned attack cell has no living occupant, refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active. After a successful move it refreshes views and Places displaced corpses. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active.
 - `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, then `TurnBegin` if both sides still have living units
 
 `AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays attack and death through the prefab `Animator` (`Attack` / `Death` / `Idle` on layer 0) when one is present, otherwise through legacy `Animation` clips on `Body`. It interpolates the prefab root for move travel.
@@ -277,7 +287,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
 4. The player selects an ally, chooses an action, and clicks a legal cell or character for that action.
-5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.6s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent’s `Affected` contains its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `ClearDead` clears occupancy and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve through `Attack.Execute` against `Intent.Cell` occupancy on the opposing grid; vertical attacks also damage living occupants behind that cell in the same column.
+5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent 0.6s after the previous start so unrelated animations can overlap. An intent waits if a still-executing intent’s `Affected` contains its actor. Each start previews the intent, raises `IntentPlay`, and plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve through `Attack.Execute` against `Intent.Cell` occupancy on the opposing grid; vertical attacks also damage living occupants behind that cell in the same column.
 6. If both sides still have living units, `TurnBegin` starts the next planning turn.
 
 Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.
@@ -300,7 +310,7 @@ Play verification for this feature starts from Showcase. Overworld remains a val
 
 ### New occupancy read or write
 
-Read with `OccupiedByHelper.Get(BattleSession.Occupants(isEnemy), row, column)` from a controller or session method. Write on the occupancy array `BattleSession` owns.
+Read with `OccupiedByHelper.Get(BattleSession.Occupants(side).Living, row, column)` or `.All` when dead occupants matter. Write on `occupancy.All`.
 
 ### New action
 

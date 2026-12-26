@@ -97,7 +97,7 @@ public class TimelineSlotController
             return;
         }
 
-        if (!intent.IsEnemy && !intent.IsPending) {
+        if (intent.Side == BattleSide.Ally && !intent.IsPending) {
             createdClicked = true;
         }
 
@@ -198,7 +198,7 @@ public class TimelineSlotController
 
     Color SlotColor() {
         Color color;
-        if (intent.IsEnemy) {
+        if (intent.Side == BattleSide.Enemy) {
             color = EnemyColor;
         } else if (!intent.IsPending) {
             if (createdClicked && CharacterSelection.Current == intent.Actor) {
@@ -242,7 +242,7 @@ public class TimelineSlotController
     static string SlotName(Intent intent) {
         string name = intent.Actor.Id;
         GridCell cell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(intent.IsEnemy),
+            BattleSession.Occupants(intent.Side).All,
             intent.Actor
         );
         if (cell == null) {

@@ -99,8 +99,8 @@ public class ShowcaseHudController : MonoBehaviour {
         PrepareList(enemyList);
         ClearList(allyList);
         ClearList(enemyList);
-        Spawn(allyList, LoadBatallions.FromFolder(LoadBatallions.AlliesFolder), false);
-        Spawn(enemyList, LoadBatallions.FromFolder(LoadBatallions.EnemiesFolder), true);
+        Spawn(allyList, LoadBatallions.FromFolder(LoadBatallions.AlliesFolder), BattleSide.Ally);
+        Spawn(enemyList, LoadBatallions.FromFolder(LoadBatallions.EnemiesFolder), BattleSide.Enemy);
     }
 
     static void PrepareList(Transform list) {
@@ -124,7 +124,7 @@ public class ShowcaseHudController : MonoBehaviour {
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
     }
 
-    void Spawn(Transform list, List<BatallionSO> batallions, bool isEnemy) {
+    void Spawn(Transform list, List<BatallionSO> batallions, BattleSide side) {
         if (list == null || slotPrefab == null || batallions == null) {
             return;
         }
@@ -139,7 +139,7 @@ public class ShowcaseHudController : MonoBehaviour {
             layout.minHeight = SlotHeight;
             layout.preferredHeight = SlotHeight;
             layout.flexibleHeight = 0f;
-            slot.Show(batallions[i], isEnemy);
+            slot.Show(batallions[i], side);
         }
     }
 

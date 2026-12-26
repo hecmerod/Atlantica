@@ -5,20 +5,20 @@ public static class GridHelper {
     public const float GridGap = 5f;
     public const float CellHeightOffset = 0.05f;
 
-    public static Vector3 GetCellPosition(Grid grid, GridCell cell, bool isEnemy) =>
-        GetCellPosition(grid, cell.Row, cell.Column, isEnemy);
+    public static Vector3 GetCellPosition(Grid grid, GridCell cell, BattleSide side) =>
+        GetCellPosition(grid, cell.Row, cell.Column, side);
 
-    public static Vector3 GetCellPosition(Grid grid, int row, int column, bool isEnemy) {
+    public static Vector3 GetCellPosition(Grid grid, int row, int column, BattleSide side) {
         float x = (column - (grid.columns - 1) * 0.5f) * CellSize;
-        float facing = isEnemy ? 1f : -1f;
+        float facing = side == BattleSide.Enemy ? 1f : -1f;
         float z = facing * (GridGap * 0.5f + row * CellSize);
 
         float y = GetTerrainHeight(x, z) + CellHeightOffset;
         return new Vector3(x, y, z);
     }
 
-    public static Vector3 GetStandPosition(Grid grid, int row, int column, bool isEnemy) {
-        Vector3 position = GetCellPosition(grid, row, column, isEnemy);
+    public static Vector3 GetStandPosition(Grid grid, int row, int column, BattleSide side) {
+        Vector3 position = GetCellPosition(grid, row, column, side);
         position.y += 0.04f;
         return position;
     }

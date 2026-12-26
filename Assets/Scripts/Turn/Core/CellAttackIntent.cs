@@ -13,12 +13,11 @@ public class CellAttackIntent : Intent {
                 return null;
             }
 
-            Character main = OccupiedByHelper.Get(
-                BattleSession.Occupants(TargetsEnemyGrid),
+            return OccupiedByHelper.Get(
+                BattleSession.Occupants(TargetGrid).Living,
                 Cell.Row,
                 Cell.Column
             );
-            return main != null && main.IsAlive ? main : null;
         }
     }
 
@@ -34,7 +33,7 @@ public class CellAttackIntent : Intent {
             Attack attack = (Attack)Action;
             List<Character> affected = new List<Character> { main };
             foreach ((Character character, int _) in AttackResolver.CollateralHits(
-                attack.Range, Cell, BattleSession.Occupants(TargetsEnemyGrid)))
+                attack.Range, Cell, BattleSession.Occupants(TargetGrid).Living))
                 affected.Add(character);
             return affected;
         }

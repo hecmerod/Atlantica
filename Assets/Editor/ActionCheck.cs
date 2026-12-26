@@ -10,8 +10,8 @@ public static class ActionCheck {
             return;
         }
 
-        Character[,] previousAllies = BattleSession.AllyOccupants;
-        Character[,] previousEnemies = BattleSession.EnemyOccupants;
+        Occupancy previousAllies = BattleSession.AllyOccupants;
+        Occupancy previousEnemies = BattleSession.EnemyOccupants;
         try {
             CheckDamage();
             CheckTelegraphedAttack();
@@ -33,8 +33,8 @@ public static class ActionCheck {
         Enemy back = MakeEnemy("back");
         Ally actor = MakeAlly("ally");
         BattleSession.EnemyOccupants = Column(front, mid, back);
-        BattleSession.AllyOccupants = new Character[3, 3];
-        BattleSession.AllyOccupants[0, 0] = actor;
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
 
         AssertDamage(MakeAttack<SimpleAttack>(7), actor, front, mid, back, 7, 0, 0, "Simple");
         ResetLife(front, mid, back);
@@ -48,30 +48,30 @@ public static class ActionCheck {
         Enemy target = MakeEnemy("target");
         Enemy blocker = MakeEnemy("blocker");
         TelegraphedAttack attack = MakeAttack<TelegraphedAttack>(7);
-        BattleSession.AllyOccupants = new Character[3, 3];
-        BattleSession.AllyOccupants[0, 0] = actor;
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
 
-        BattleSession.EnemyOccupants = new Character[3, 3];
-        BattleSession.EnemyOccupants[0, 0] = target;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = target;
         Intent intent = attack.Plan(actor, new GridCell(0, 0));
-        BattleSession.EnemyOccupants[0, 0] = null;
-        BattleSession.EnemyOccupants[0, 1] = target;
+        BattleSession.EnemyOccupants.All[0, 0] = null;
+        BattleSession.EnemyOccupants.All[0, 1] = target;
         bool hitMoved = attack.Execute(intent);
         FailIf(!hitMoved || target.Life.Current != 3, "TelegraphedAttack should hit after a legal move.");
 
         target.Life.Current = 10;
-        BattleSession.EnemyOccupants = new Character[3, 3];
-        BattleSession.EnemyOccupants[0, 0] = target;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = target;
         intent = attack.Plan(actor, new GridCell(0, 0));
         FailIf(intent.Target != target, "TelegraphedAttack should track the planned target.");
-        BattleSession.EnemyOccupants[0, 0] = blocker;
-        BattleSession.EnemyOccupants[1, 0] = target;
+        BattleSession.EnemyOccupants.All[0, 0] = blocker;
+        BattleSession.EnemyOccupants.All[1, 0] = target;
         FailIf(intent.Affected.Count != 0, "TelegraphedAttack should not affect a blocked target.");
         bool hitBlocked = attack.Execute(intent);
         FailIf(hitBlocked || target.Life.Current != 10, "TelegraphedAttack should miss behind a blocker.");
 
-        BattleSession.EnemyOccupants = new Character[3, 3];
-        BattleSession.EnemyOccupants[0, 0] = target;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = target;
         intent = attack.Plan(actor, new GridCell(0, 0));
         target.Life.Current = 0;
         bool hitDead = attack.Execute(intent);
@@ -79,10 +79,10 @@ public static class ActionCheck {
         FailIf(intent.Cell != null, "TelegraphedAttack dead target should have a null Cell.");
 
         target.Life.Current = 10;
-        BattleSession.EnemyOccupants = new Character[3, 3];
-        BattleSession.EnemyOccupants[0, 0] = target;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = target;
         intent = attack.Plan(actor, new GridCell(0, 0));
-        BattleSession.EnemyOccupants[0, 0] = null;
+        BattleSession.EnemyOccupants.All[0, 0] = null;
         bool hitGone = attack.Execute(intent);
         FailIf(hitGone, "TelegraphedAttack should miss a target removed from occupancy.");
     }
@@ -92,19 +92,19 @@ public static class ActionCheck {
         Enemy planned = MakeEnemy("planned");
         Enemy occupant = MakeEnemy("occupant");
         SimpleAttack attack = MakeAttack<SimpleAttack>(7);
-        BattleSession.AllyOccupants = new Character[3, 3];
-        BattleSession.AllyOccupants[0, 0] = actor;
-        BattleSession.EnemyOccupants = new Character[3, 3];
-        BattleSession.EnemyOccupants[0, 0] = planned;
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = planned;
         Intent intent = attack.Plan(actor, new GridCell(0, 0));
-        BattleSession.EnemyOccupants[0, 0] = occupant;
+        BattleSession.EnemyOccupants.All[0, 0] = occupant;
         bool hitNew = attack.Execute(intent);
         FailIf(!hitNew || occupant.Life.Current != 3, "Cell attack should hit the new occupant.");
         FailIf(planned.Life.Current != 10, "Cell attack should leave the original target unharmed.");
 
-        BattleSession.EnemyOccupants[0, 0] = planned;
+        BattleSession.EnemyOccupants.All[0, 0] = planned;
         intent = attack.Plan(actor, new GridCell(0, 0));
-        BattleSession.EnemyOccupants[0, 0] = null;
+        BattleSession.EnemyOccupants.All[0, 0] = null;
         bool hitEmpty = attack.Execute(intent);
         FailIf(hitEmpty, "Cell attack should miss an empty cell.");
     }
@@ -114,8 +114,8 @@ public static class ActionCheck {
         Enemy front = MakeEnemy("front");
         Enemy mid = MakeEnemy("mid");
         ColumnAttack attack = MakeAttack<ColumnAttack>(7);
-        BattleSession.AllyOccupants = new Character[3, 3];
-        BattleSession.AllyOccupants[0, 0] = actor;
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
         BattleSession.EnemyOccupants = Column(front, mid, null);
         Intent intent = attack.Plan(actor, new GridCell(2, 0));
         bool hitFront = attack.Execute(intent);
@@ -212,12 +212,15 @@ public static class ActionCheck {
             Life = new Life { Current = 10, MaxValue = 10 },
         };
 
-    static Character[,] Column(Character front, Character mid, Character back) {
-        Character[,] occupants = new Character[3, 3];
+    static Occupancy Grid3() => new Occupancy(3, 3);
+
+    static Occupancy Column(Character front, Character mid, Character back) {
+        Occupancy occupancy = Grid3();
+        Character[,] occupants = occupancy.All;
         occupants[0, 0] = front;
         occupants[1, 0] = mid;
         occupants[2, 0] = back;
-        return occupants;
+        return occupancy;
     }
 
     static void ResetLife(params Character[] characters) {

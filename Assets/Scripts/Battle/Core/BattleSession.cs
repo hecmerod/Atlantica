@@ -12,8 +12,8 @@ public static partial class BattleSession {
     public static Grid AllyGrid { get; private set; }
     public static Grid EnemyGrid { get; private set; }
 
-    public static Character[,] AllyOccupants { get; set; }
-    public static Character[,] EnemyOccupants { get; set; }
+    public static Occupancy AllyOccupants { get; set; }
+    public static Occupancy EnemyOccupants { get; set; }
 
     public static IReadOnlyList<Intent> Intents => intents;
 
@@ -29,11 +29,11 @@ public static partial class BattleSession {
         Allies = allies.ToBatallion();
         Enemies = enemies.ToBatallion();
 
-        AllyOccupants = new Character[AllyGrid.rows, AllyGrid.columns];
-        EnemyOccupants = new Character[EnemyGrid.rows, EnemyGrid.columns];
+        AllyOccupants = new Occupancy(AllyGrid.rows, AllyGrid.columns);
+        EnemyOccupants = new Occupancy(EnemyGrid.rows, EnemyGrid.columns);
 
-        FillOccupiedBy(allies, false);
-        FillOccupiedBy(enemies, true);
+        FillOccupiedBy(allies, BattleSide.Ally);
+        FillOccupiedBy(enemies, BattleSide.Enemy);
         ClearIntents();
     }
 
@@ -50,7 +50,7 @@ public static partial class BattleSession {
         intents.AddRange(
             next.Where(intent => intent != null)
                 .OrderByDescending(intent => intent.Actor.Speed)
-                .ThenBy(intent => intent.IsEnemy)
+                .ThenBy(intent => intent.Side)
         );
     }
 
@@ -71,11 +71,49 @@ public static partial class BattleSession {
         return false;
     }
 
-    public static Character[,] Occupants(bool isEnemy) => isEnemy ? EnemyOccupants : AllyOccupants;
+    public static Grid Grid(BattleSide side) =>
+        side == BattleSide.Enemy ? EnemyGrid : AllyGrid;
 
-    static void FillOccupiedBy(BatallionSO batallion, bool isEnemy) {
-        Batallion runtime = isEnemy ? Enemies : Allies;
-        Character[,] occupants = Occupants(isEnemy);
+    public static Batallion Batallion(BattleSide side) =>
+        side == BattleSide.Enemy ? Enemies : Allies;
+
+    public static Occupancy Occupants(BattleSide side) =>
+        side == BattleSide.Enemy ? EnemyOccupants : AllyOccupants;
+
+    public static void RegisterDeath(Character character, BattleSide side) {
+        if (character == null || character.IsAlive) {
+            return;
+        }
+
+        Batallion(side)?.RegisterDeath(character);
+    }
+
+    public static void RegisterDeathsFromOccupancy() {
+        RegisterDeathsFromOccupancy(BattleSide.Ally);
+        RegisterDeathsFromOccupancy(BattleSide.Enemy);
+    }
+
+    public static void RegisterDeathsFromOccupancy(BattleSide side) {
+        Grid grid = Grid(side);
+        Occupancy occupancy = Occupants(side);
+        if (grid == null || occupancy == null) {
+            return;
+        }
+
+        Character[,] all = occupancy.All;
+        for (int row = 0; row < grid.rows; row++) {
+            for (int column = 0; column < grid.columns; column++) {
+                Character character = OccupiedByHelper.Get(all, row, column);
+                if (character != null && !character.IsAlive) {
+                    RegisterDeath(character, side);
+                }
+            }
+        }
+    }
+
+    static void FillOccupiedBy(BatallionSO batallion, BattleSide side) {
+        Batallion runtime = Batallion(side);
+        Character[,] occupants = Occupants(side).All;
 
         int count = batallion.Members.Count;
 

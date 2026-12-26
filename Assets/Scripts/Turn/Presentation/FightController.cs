@@ -71,7 +71,7 @@ public partial class FightController : MonoBehaviour {
 
         List<Intent> next = new List<Intent>();
         foreach (Character character in BattleSession.Allies.Characters) {
-            if (character == null || !character.IsAlive) {
+            if (character == null) {
                 continue;
             }
 
@@ -93,7 +93,7 @@ public partial class FightController : MonoBehaviour {
         }
     }
 
-    static void TryAssign(GridCell cell, bool isEnemy) {
+    static void TryAssign(GridCell cell, BattleSide side) {
         if (
             IsFighting
             || !ActionTargets.IsActive
@@ -104,7 +104,7 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        if (!ActionTargets.Contains(cell, isEnemy)) {
+        if (!ActionTargets.Contains(cell, side)) {
             return;
         }
 
@@ -121,11 +121,11 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        if (!ActionTargets.IsActive || !ActionTargets.Contains(cell.Cell, cell.IsEnemy)) {
+        if (!ActionTargets.IsActive || !ActionTargets.Contains(cell.Cell, cell.Side)) {
             return;
         }
 
-        TryAssign(cell.Cell, cell.IsEnemy);
+        TryAssign(cell.Cell, cell.Side);
         CellClick.Consume();
     }
 
@@ -139,14 +139,14 @@ public partial class FightController : MonoBehaviour {
         }
 
         GridCell targetCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(view.IsEnemy),
+            BattleSession.Occupants(view.Side).All,
             view.Character
         );
-        if (targetCell == null || !ActionTargets.Contains(targetCell, view.IsEnemy)) {
+        if (targetCell == null || !ActionTargets.Contains(targetCell, view.Side)) {
             return;
         }
 
-        TryAssign(targetCell, view.IsEnemy);
+        TryAssign(targetCell, view.Side);
         CharacterClick.Consume();
     }
 
@@ -178,7 +178,7 @@ public partial class FightController : MonoBehaviour {
         resolving = false;
         FightEnd.Raise();
 
-        if (HasLiving(BattleSession.Allies) && HasLiving(BattleSession.Enemies)) {
+        if (BattleSession.Allies.HasLiving && BattleSession.Enemies.HasLiving) {
             TurnBegin.Raise();
         } else {
             Refresh();
@@ -187,7 +187,7 @@ public partial class FightController : MonoBehaviour {
 
     void OnIntentResolve(Intent intent) {
         Execute(intent);
-        ClearDead();
+        BattleSession.RegisterDeathsFromOccupancy();
     }
 
     static void Execute(Intent intent) {
@@ -199,7 +199,7 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        Character[,] own = BattleSession.Occupants(intent.IsEnemy);
+        Character[,] own = BattleSession.Occupants(intent.Side).All;
         GridCell origin = null;
         GridCell destination = intent.Cell;
         if (intent.Action is Move) {
@@ -208,13 +208,13 @@ public partial class FightController : MonoBehaviour {
 
         bool applied = intent.Action.Execute(intent);
         if (intent.Action is Move && applied) {
-            Grid grid = intent.IsEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
-            RefreshViews(intent.IsEnemy, grid, own, origin, destination);
+            Grid grid = BattleSession.Grid(intent.Side);
+            RefreshViews(intent.Side, grid, own, origin, destination);
         }
     }
 
     static void RefreshViews(
-        bool isEnemy,
+        BattleSide side,
         Grid grid,
         Character[,] occupants,
         GridCell origin,
@@ -228,16 +228,16 @@ public partial class FightController : MonoBehaviour {
         for (int row = 0; row < occupants.GetLength(0); row++) {
             for (int column = 0; column < occupants.GetLength(1); column++) {
                 Character character = occupants[row, column];
-                if (character == null || !character.IsAlive) {
+                if (character == null) {
                     continue;
                 }
 
                 foreach (CharacterController view in views) {
-                    if (view.Character != character || view.IsEnemy != isEnemy) {
+                    if (view.Character != character || view.Side != side) {
                         continue;
                     }
 
-                    Vector3 position = GridHelper.GetStandPosition(grid, row, column, isEnemy);
+                    Vector3 position = GridHelper.GetStandPosition(grid, row, column, side);
                     view.Place(row, column, position);
                     break;
                 }
@@ -256,13 +256,13 @@ public partial class FightController : MonoBehaviour {
             views,
             destination.Row,
             destination.Column,
-            isEnemy
+            side
         );
         Vector3 originPosition = GridHelper.GetStandPosition(
             grid,
             origin.Row,
             origin.Column,
-            isEnemy
+            side
         );
         foreach (CharacterController corpse in corpses) {
             if (corpse != null) {
@@ -274,44 +274,11 @@ public partial class FightController : MonoBehaviour {
     void Refresh() {
         if (fightButton != null) {
             fightButton.gameObject.SetActive(
-                IsReady && HasLiving(BattleSession.Allies) && HasLiving(BattleSession.Enemies)
+                IsReady
+                    && BattleSession.Allies.HasLiving
+                    && BattleSession.Enemies.HasLiving
             );
         }
     }
 
-    static void ClearDead() {
-        ClearDead(false);
-        ClearDead(true);
-    }
-
-    static void ClearDead(bool isEnemy) {
-        Grid grid = isEnemy ? BattleSession.EnemyGrid : BattleSession.AllyGrid;
-        Character[,] occupants = BattleSession.Occupants(isEnemy);
-        if (grid == null) {
-            return;
-        }
-
-        for (int row = 0; row < grid.rows; row++) {
-            for (int column = 0; column < grid.columns; column++) {
-                Character character = OccupiedByHelper.Get(occupants, row, column);
-                if (character != null && !character.IsAlive) {
-                    occupants[row, column] = null;
-                }
-            }
-        }
-    }
-
-    static bool HasLiving(Batallion batallion) {
-        if (batallion?.Characters == null) {
-            return false;
-        }
-
-        foreach (Character character in batallion.Characters) {
-            if (character != null && character.IsAlive) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

@@ -4,14 +4,14 @@ public static class FindCharacterView {
     public static CharacterController Find(
         CharacterController[] views,
         Character character,
-        bool isEnemy
+        BattleSide side
     ) {
         if (views == null || character == null) {
             return null;
         }
 
         foreach (CharacterController view in views) {
-            if (view != null && view.Character == character && view.IsEnemy == isEnemy) {
+            if (view != null && view.Character == character && view.Side == side) {
                 return view;
             }
         }
@@ -23,7 +23,7 @@ public static class FindCharacterView {
         CharacterController[] views,
         int row,
         int column,
-        bool isEnemy
+        BattleSide side
     ) {
         if (views == null) {
             return System.Array.Empty<CharacterController>();
@@ -33,7 +33,7 @@ public static class FindCharacterView {
         foreach (CharacterController view in views) {
             if (
                 view != null
-                && view.IsEnemy == isEnemy
+                && view.Side == side
                 && view.Character != null
                 && !view.Character.IsAlive
                 && view.DeathPresented

@@ -13,12 +13,11 @@ public class MoveIntent : Intent {
                 return null;
             }
 
-            Character main = OccupiedByHelper.Get(
-                BattleSession.Occupants(TargetsEnemyGrid),
+            return OccupiedByHelper.Get(
+                BattleSession.Occupants(TargetGrid).Living,
                 Cell.Row,
                 Cell.Column
             );
-            return main != null && main.IsAlive ? main : null;
         }
     }
 
@@ -32,11 +31,11 @@ public class MoveIntent : Intent {
             }
 
             Character occupant = OccupiedByHelper.Get(
-                BattleSession.Occupants(Actor is Enemy),
+                BattleSession.Occupants(Side).All,
                 Cell.Row,
                 Cell.Column
             );
-            if (occupant != null && occupant.IsAlive) {
+            if (occupant != null) {
                 affected.Add(occupant);
             }
 

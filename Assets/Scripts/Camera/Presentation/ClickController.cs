@@ -41,7 +41,7 @@ public class ClickController : MonoBehaviour {
                 FindObjectsByType<GridCellController>(),
                 character.Row,
                 character.Column,
-                character.IsEnemy
+                character.Side
             );
             if (cell != null) {
                 CellClick.Raise(cell);

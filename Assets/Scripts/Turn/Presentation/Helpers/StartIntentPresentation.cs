@@ -44,7 +44,7 @@ public static class StartIntentPresentation {
                 CharacterController partnerView = FindCharacterView.Find(
                     views,
                     partner,
-                    intent.IsEnemy
+                    intent.Side
                 );
                 if (partnerView != null) {
                     partnerView.BeginMoveTravel(to, from, interval);
@@ -55,7 +55,7 @@ public static class StartIntentPresentation {
                     views,
                     intent.Cell.Row,
                     intent.Cell.Column,
-                    intent.IsEnemy
+                    intent.Side
                 );
                 foreach (CharacterController corpseView in corpseViews) {
                     if (corpseView != null) {

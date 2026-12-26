@@ -32,5 +32,5 @@ public abstract class Attack : Action {
     }
 
     protected Character[,] TargetOccupants(Character actor) =>
-        BattleSession.Occupants(actor is not Enemy);
+        BattleSession.Occupants(actor.Side().Opposite()).Living;
 }

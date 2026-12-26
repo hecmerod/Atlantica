@@ -40,8 +40,8 @@ public class ShowcaseInstantiator : MonoBehaviour {
             return;
         }
 
-        InstantiateGrid.Instantiate(gridCellPrefab, allyGrid, "AlliesGrid", false);
-        InstantiateBatallion.Instantiate(characterPrefabs, allyGrid, batallion, "Allies", false);
+        InstantiateGrid.Instantiate(gridCellPrefab, allyGrid, "AlliesGrid", BattleSide.Ally);
+        InstantiateBatallion.Instantiate(characterPrefabs, allyGrid, batallion, "Allies", BattleSide.Ally);
     }
 
     void OnEnemyChanged(BatallionSO batallion) {
@@ -51,8 +51,8 @@ public class ShowcaseInstantiator : MonoBehaviour {
             return;
         }
 
-        InstantiateGrid.Instantiate(gridCellPrefab, enemyGrid, "EnemiesGrid", true);
-        InstantiateBatallion.Instantiate(characterPrefabs, enemyGrid, batallion, "Enemies", true);
+        InstantiateGrid.Instantiate(gridCellPrefab, enemyGrid, "EnemiesGrid", BattleSide.Enemy);
+        InstantiateBatallion.Instantiate(characterPrefabs, enemyGrid, batallion, "Enemies", BattleSide.Enemy);
     }
 
     static void DestroyNamed(string objectName) {

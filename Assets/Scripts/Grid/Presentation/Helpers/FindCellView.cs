@@ -3,7 +3,7 @@ public static class FindCellView {
         GridCellController[] cells,
         int row,
         int column,
-        bool isEnemy
+        BattleSide side
     ) {
         if (cells == null) {
             return null;
@@ -14,7 +14,7 @@ public static class FindCellView {
                 cell?.Cell != null
                 && cell.Cell.Row == row
                 && cell.Cell.Column == column
-                && cell.IsEnemy == isEnemy
+                && cell.Side == side
             ) {
                 return cell;
             }

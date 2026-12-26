@@ -6,7 +6,7 @@ public class Move : Action {
     protected override string DefaultNameKey => "Move";
 
     public override List<GridCell> LegalCells(Character actor) =>
-        MoveResolver.CellsToMove(actor, TargetOccupants(actor));
+        MoveResolver.CellsToMove(actor, Occupancy(actor).All);
 
     public override Intent Plan(Character actor, GridCell cell) => new MoveIntent(actor, this, cell);
 
@@ -16,7 +16,7 @@ public class Move : Action {
         }
 
         Character actor = intent.Actor;
-        Character[,] ownOccupants = TargetOccupants(actor);
+        Character[,] ownOccupants = Occupancy(actor).All;
         if (ownOccupants == null || !LegalCells(actor).Contains(intent.Cell)) {
             return false;
         }
@@ -28,17 +28,11 @@ public class Move : Action {
 
         GridCell destination = intent.Cell;
         Character other = OccupiedByHelper.Get(ownOccupants, destination.Row, destination.Column);
-        if (other == null || !other.IsAlive) {
-            ownOccupants[destination.Row, destination.Column] = actor;
-            ownOccupants[origin.Row, origin.Column] = null;
-        } else {
-            ownOccupants[destination.Row, destination.Column] = actor;
-            ownOccupants[origin.Row, origin.Column] = other;
-        }
+        ownOccupants[destination.Row, destination.Column] = actor;
+        ownOccupants[origin.Row, origin.Column] = other;
 
         return true;
     }
 
-    protected Character[,] TargetOccupants(Character actor) =>
-        BattleSession.Occupants(actor is Enemy);
+    static Occupancy Occupancy(Character actor) => BattleSession.Occupants(actor.Side());
 }

@@ -13,12 +13,11 @@ public class ColumnAttackIntent : Intent {
                 return null;
             }
 
-            Character main = OccupiedByHelper.Get(
-                BattleSession.Occupants(TargetsEnemyGrid),
+            return OccupiedByHelper.Get(
+                BattleSession.Occupants(TargetGrid).Living,
                 Cell.Row,
                 Cell.Column
             );
-            return main != null && main.IsAlive ? main : null;
         }
     }
 
@@ -31,7 +30,7 @@ public class ColumnAttackIntent : Intent {
             }
 
             Character front = AttackResolver.FirstLivingInColumn(
-                BattleSession.Occupants(TargetsEnemyGrid),
+                BattleSession.Occupants(TargetGrid).Living,
                 Cell.Column
             );
             if (front == null) {
