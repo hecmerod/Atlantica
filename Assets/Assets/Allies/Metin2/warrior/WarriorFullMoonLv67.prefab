@@ -14,13 +14,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 4095942398258468822}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 629e200abf4b5417c9e8cb1d086e96a0, type: 3}
+  m_Script: {fileID: 11500000, guid: 6df822866a2b8454aaf3c5eb70a9a706, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  m_EditorClassIdentifier: Assembly-CSharp::AllyController
   body: {fileID: 0}
   attackClip: {fileID: 7572344613039948371, guid: 5a1cfa5e42704920a799d478befa43e8, type: 3}
   moveClip: {fileID: 2667949614841947897, guid: 5a1cfa5e42704920a799d478befa43e8, type: 3}
   deathClip: {fileID: 6586043444319273020, guid: 5a1cfa5e42704920a799d478befa43e8, type: 3}
+  hitClip: {fileID: 9179320512041422903, guid: 5a1cfa5e42704920a799d478befa43e8, type: 3}
 --- !u!136 &1993169453479211029
 CapsuleCollider:
   m_ObjectHideFlags: 0

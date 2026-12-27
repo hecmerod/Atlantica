@@ -78,6 +78,12 @@ public class LifeChangedController : MonoBehaviour {
 
         Billboard(root.transform);
         floaters.Add(new Floater { Root = root, Mesh = mesh, Start = start });
+
+        if (!change.IsHeal
+            && change.Character.IsAlive
+            && !characterView.DeathPresented) {
+            characterView.PlayHit();
+        }
     }
 
     void DestroyFloaters() {

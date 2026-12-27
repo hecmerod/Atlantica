@@ -6,6 +6,7 @@ public class CharacterController : MonoBehaviour {
     public const string AttackState = "Attack";
     public const string MoveState = "Move";
     public const string DeathState = "Death";
+    public const string HitState = "Hit_Front";
     public const float StateFade = 0.1f;
 
     public Character Character { get; private set; }
@@ -22,6 +23,9 @@ public class CharacterController : MonoBehaviour {
     [SerializeField]
     AnimationClip deathClip;
 
+    [SerializeField]
+    AnimationClip hitClip;
+
     Vector3 travelFrom;
     Vector3 travelTo;
     float travelDuration;
@@ -34,6 +38,7 @@ public class CharacterController : MonoBehaviour {
     public bool HasAttackAnimation => HasClipForState(attackClip, AttackState);
     public bool HasMoveAnimation => HasClipForState(moveClip, MoveState);
     public bool HasDeathAnimation => HasClipForState(deathClip, DeathState);
+    public bool HasHitAnimation => HasClipForState(hitClip, HitState);
     public bool DeathPresented { get; private set; }
 
     void Awake() {
@@ -103,6 +108,10 @@ public class CharacterController : MonoBehaviour {
 
     public float PlayAttack() {
         return PlayPresentationClip(attackClip, AttackState);
+    }
+
+    public float PlayHit() {
+        return PlayPresentationClip(hitClip, HitState);
     }
 
     public float PlayMove() {

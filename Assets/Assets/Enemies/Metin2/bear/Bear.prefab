@@ -21,6 +21,7 @@ MonoBehaviour:
   attackClip: {fileID: 7572344613039948371, guid: f1733b6b98a148c38d6fcd78a54a8a09, type: 3}
   moveClip: {fileID: 2667949614841947897, guid: f1733b6b98a148c38d6fcd78a54a8a09, type: 3}
   deathClip: {fileID: 6586043444319273020, guid: f1733b6b98a148c38d6fcd78a54a8a09, type: 3}
+  hitClip: {fileID: 9179320512041422903, guid: f1733b6b98a148c38d6fcd78a54a8a09, type: 3}
 --- !u!136 &-7252832620080567737
 CapsuleCollider:
   m_ObjectHideFlags: 0

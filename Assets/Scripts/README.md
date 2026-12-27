@@ -39,7 +39,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan(actor, cell)` returns the matching `Intent` subclass. `Action.Plan(actor, cell, side)` defaults to that two-argument plan; `Heal` uses `side` to pick the living occupant. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
-**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeChangedController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `LifeChanged`. It filters to the parent character and spawns unparented world-space damage/heal floaters. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
+**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeChangedController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `LifeChanged`. It filters to the parent character and spawns unparented world-space damage/heal floaters. After the floater, it also plays hit on a living view that is not yet presenting death: `!IsHeal`, `change.Character.IsAlive`, and `!DeathPresented`. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
 
 `CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy` and copies the asset action list onto the runtime character. It does not copy afflictions. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
 
@@ -128,7 +128,7 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
 
-`CharacterAnimationHelper` plays `Animator` states on layer 0 and returns the clip length used for presentation timing. There is no legacy `Animation` path.
+`CharacterAnimationHelper` plays `Animator` states on layer 0 and returns the clip length used for presentation timing. There is no legacy `Animation` path. It stays argument-only.
 
 Helpers:
 
@@ -244,7 +244,7 @@ Only controllers subscribe.
 
 - `Enter`: set `PostBattle` through `FightController.SetPhase`. If both sides still have living units, set `Review`, call `FightController.NotifyChanged`, and `FightController.Refresh`. If a side is wiped, `Refresh` only so the fight button hides and the turn stops
 
-`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays `Attack`, `Death`, and `Idle` on the prefab `Animator` (layer 0). Move travel interpolates the prefab root. `ResetBodyPose` only crossfades `Idle`.
+`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays `Attack`, `Death`, `Hit_Front` (`PlayHit`), and `Idle` on the prefab `Animator` (layer 0). Move travel interpolates the prefab root. `ResetBodyPose` only crossfades `Idle`. `AnimationController` does not wait on hit, the same as floaters.
 
 - `FightPresent`: copy `BattleSession.Intents` and schedule presentation
 - start each living intent only after the previous intent has resolved or been skipped, and 0.6s after the previous start. An intent starts only when no still-executing intent’s `Affected` contains that actor
@@ -257,7 +257,7 @@ Only controllers subscribe.
 
 `LifeChangedController`
 
-- `LifeChanged`: same spawn rules; red `TextMesh` when `IsHeal` is false, `Color.green` when true. Overlapping hits still overlap. `OnDisable` destroys leftovers
+- `LifeChanged`: same spawn rules; red `TextMesh` when `IsHeal` is false, `Color.green` when true. Overlapping hits still overlap. `OnDisable` destroys leftovers. After the floater, plays `Hit_Front` via `PlayHit` when the change is damage (`!IsHeal`), the character is still alive, and death is not already presented. Does not yield or wait.
 
 `GridCellController`
 
@@ -350,7 +350,7 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(side).Living, row, colum
 2. Add it to a `BatallionSO` with row and column.
 3. Map the same `CharacterSO` to a prefab on `BattleInstantiator`.
 4. Keep runtime identity on `Character.Id`.
-5. Wire prefab presentation (allies and enemies use the same contract): `Animator` with `Idle`, `Attack`, and `Death` on layer 0; assign matching FBX clips on `AllyController` or `EnemyController` for duration; root `CapsuleCollider`. Move clip stays unused by fight presentation; move travel lerps the root. Death plays after `IntentResolve` and holds the laying pose. Do not add `AfflictionController`; spawn attaches `CharacterShared`. See `Assets/Assets/Enemies/Metin2/README.md` and `Assets/Assets/Allies/Metin2/README.md`.
+5. Wire prefab presentation (allies and enemies use the same contract): `Animator` with `Idle`, `Attack`, `Death`, and `Hit_Front` on layer 0; assign matching FBX clips on `AllyController` or `EnemyController` for duration (`hitClip` for `Hit_Front`); root `CapsuleCollider`. Move clip stays unused by fight presentation; move travel lerps the root. Death plays after `IntentResolve` and holds the laying pose. Do not add `AfflictionController`; spawn attaches `CharacterShared`. See `Assets/Assets/Enemies/Metin2/README.md` and `Assets/Assets/Allies/Metin2/README.md`.
 
 ### New controller reaction
 

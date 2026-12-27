@@ -15,7 +15,7 @@ Allies and enemies use the same **Mecanim** contract (`Animator` + `Animator Con
 | `clips.json` | Source clip names, frame counts, and lengths (generator metadata) |
 | `job.json` | Metin2ToUnity import job record |
 
-Re-running the Metin2ToUnity generator overwrites `<Name>.controller` with idle-only states. Re-add `Attack` and `Death` (and any custom transitions) after regeneration.
+Re-running the Metin2ToUnity generator overwrites `<Name>.controller` with idle-only states. Re-add `Attack`, `Death`, and `Hit_Front` (and any custom transitions) after regeneration.
 
 ## Animator controller (layer 0)
 
@@ -26,18 +26,19 @@ State names are **case-sensitive** and must match what `CharacterController` pla
 | `Idle` | `Idle` | Default state; may loop with `Idle2` / `Idle3` |
 | `Attack` | `Attack1` (or `Attack2`) | One shot; no outgoing transitions required; code crossfades back to `Idle` after presentation |
 | `Death` | `Death_Front` | One shot; **no** outgoing transitions so the last frame holds |
+| `Hit_Front` | `Hit_Front` | One shot; exit-time transition to `Idle`; not on the fight wait |
 | `Move` | `Walk` or `Run` (optional) | Authored for consistency; fight move travel still lerps the prefab root |
 
 Do not add Any State transitions into `Attack` or `Death` that would interrupt fight playback. Keep **Apply Root Motion** off on the `Animator`; grid move travel sets world position on the prefab root.
 
-`EnemyController` must reference the **same** `AnimationClip` assets as the `Attack` and `Death` state motions so presentation timing matches playback.
+`EnemyController` must reference the **same** `AnimationClip` assets as the `Attack`, `Death`, and `Hit_Front` state motions so presentation timing matches playback.
 
 ## Prefab root requirements
 
 On the rig root (same object as the `Animator`):
 
 1. **Animator** — controller assigned, avatar from the FBX, Apply Root Motion disabled.
-2. `EnemyController` — `body` left empty for skinned meshes; assign `attackClip`, `deathClip`, and optionally `moveClip` from FBX sub-assets.
+2. `EnemyController` — `body` left empty for skinned meshes; assign `attackClip`, `deathClip`, `hitClip`, and optionally `moveClip` from FBX sub-assets.
 3. `CapsuleCollider` — sized for hover, selection, and character clicks on the root.
 4. **No** legacy `Animation` component on battle prefabs.
 
@@ -72,8 +73,8 @@ In `Assets/Scenes/Battle.unity`, on `BattleInstantiator`, add an entry to `chara
 
 ## Checklist
 
-- [ ] Controller has `Idle`, `Attack`, and `Death` states with correct motions.
-- [ ] Prefab has `EnemyController` clips wired to those motions.
+- [ ] Controller has `Idle`, `Attack`, `Death`, and `Hit_Front` states with correct motions.
+- [ ] Prefab has `EnemyController` clips wired to those motions, including `hitClip`.
 - [ ] Root `CapsuleCollider` fits the mesh.
 - [ ] `Enemy` SO created with unique `id`.
 - [ ] Battalion member row/column set.
