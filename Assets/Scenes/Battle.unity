@@ -2871,6 +2871,8 @@ MonoBehaviour:
   characterPrefabs:
   - character: {fileID: 11400000, guid: 7c4e1a9b2d8f4e6a9c0b1d3e5f708192, type: 2}
     prefab: {fileID: 5785150796420727361, guid: e589abea7c2f64d89b7909ef2284a0e0, type: 3}
+  - character: {fileID: 11400000, guid: a7c8d9e0f1b24c3d8e9f0a1b2c3d4e5f, type: 2}
+    prefab: {fileID: 5785150796420727361, guid: b8d9e0f1a2c34d4e9f0a1b2c3d4e5f60, type: 3}
   - character: {fileID: 11400000, guid: 8d5f2b0c3e9a4f7b0d1c2e4f608193a4, type: 2}
     prefab: {fileID: 4183728508645775325, guid: 19ab2b26dfa4f464cab5404d064088d9, type: 3}
   - character: {fileID: 11400000, guid: 9e603c1d4f0b4a8c1e2d3f506192a4b5, type: 2}

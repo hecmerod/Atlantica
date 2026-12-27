@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 public abstract class Character {
@@ -13,7 +14,14 @@ public abstract class Character {
     public void ReceiveDamage(int damage) {
         Life.Current -= damage;
         if (damage > 0) {
-            DamageReceived.Raise(this, damage);
+            LifeChanged.Raise(this, damage, false);
+        }
+    }
+
+    public void ReceiveHeal(int amount) {
+        Life.Current = Math.Min(Life.MaxValue, Life.Current + amount);
+        if (amount > 0) {
+            LifeChanged.Raise(this, amount, true);
         }
     }
 

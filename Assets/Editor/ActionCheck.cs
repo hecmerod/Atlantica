@@ -18,6 +18,7 @@ public static class ActionCheck {
             CheckCellAttack();
             CheckColumnAttack();
             CheckBurnAttack();
+            CheckHeal();
             CheckSortOrder();
             CheckCharacterAssets();
             Debug.Log("Atlantica/Check Actions finished.");
@@ -25,6 +26,7 @@ public static class ActionCheck {
             BattleSession.AllyOccupants = previousAllies;
             BattleSession.EnemyOccupants = previousEnemies;
             BattleSession.ClearIntents();
+            ActionTargets.Clear();
         }
     }
 
@@ -187,6 +189,81 @@ public static class ActionCheck {
         BattleSession.RegisterDeathsFromOccupancy();
     }
 
+    static void CheckHeal() {
+        Ally actor = MakeAlly("healer");
+        Ally ally = MakeAlly("ally");
+        Enemy enemy = MakeEnemy("enemy");
+        Heal heal = MakeHeal(5);
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
+        BattleSession.AllyOccupants.All[0, 1] = ally;
+        BattleSession.EnemyOccupants.All[0, 0] = enemy;
+
+        Intent allyIntent = heal.Plan(actor, new GridCell(0, 0), BattleSide.Ally);
+        FailIf(allyIntent.Target != actor, "Heal should pick the ally occupant at (0,0).");
+        Intent enemyIntent = heal.Plan(actor, new GridCell(0, 0), BattleSide.Enemy);
+        FailIf(enemyIntent.Target != enemy, "Heal should pick the enemy occupant at (0,0).");
+
+        Intent self = heal.Plan(actor, new GridCell(0, 0), BattleSide.Ally);
+        FailIf(self.Target != actor, "Heal should target the actor.");
+        actor.Life.Current = 6;
+        bool healedSelf = heal.Execute(self);
+        FailIf(!healedSelf || actor.Life.Current != 10, "Heal should restore the actor.");
+        actor.Life.Current = 10;
+
+        Intent follow = heal.Plan(actor, new GridCell(0, 1), BattleSide.Ally);
+        BattleSession.AllyOccupants.All[0, 1] = null;
+        BattleSession.AllyOccupants.All[1, 1] = ally;
+        FailIf(
+            follow.Target != ally || !follow.Cell.Equals(new GridCell(1, 1)),
+            "Heal should follow the planned target after a move."
+        );
+        BattleSession.AllyOccupants.All[1, 1] = null;
+        BattleSession.AllyOccupants.All[0, 1] = ally;
+
+        Intent deadIntent = heal.Plan(actor, new GridCell(0, 1), BattleSide.Ally);
+        ally.Life.Current = 0;
+        FailIf(heal.CanExecute(deadIntent) || deadIntent.Target != null, "Heal should miss a dead target.");
+        FailIf(deadIntent.Cell != null, "Heal dead target should have a null Cell.");
+        bool missedDead = heal.Execute(deadIntent);
+        FailIf(missedDead, "Heal should not execute on a dead target.");
+        ally.Life.Current = 10;
+
+        Intent empty = heal.Plan(actor, new GridCell(2, 2), BattleSide.Ally);
+        FailIf(empty.Target != null, "Heal should miss an empty cell.");
+        FailIf(heal.Execute(empty), "Heal should not execute on an empty cell.");
+
+        actor.Life.Current = 12;
+        actor.Life.MaxValue = 14;
+        Heal clamp = MakeHeal(5);
+        clamp.Execute(clamp.Plan(actor, new GridCell(0, 0), BattleSide.Ally));
+        FailIf(actor.Life.Current != 14, "Heal should clamp to MaxValue.");
+        actor.Life.Current = 10;
+        actor.Life.MaxValue = 10;
+
+        List<GridCell> legal = heal.LegalCells(actor);
+        FailIf(
+            legal.Count != 3
+            || !legal.Contains(new GridCell(0, 0))
+            || !legal.Contains(new GridCell(0, 1)),
+            "Heal LegalCells should include every living occupant on both grids."
+        );
+
+        ActionTargets.Show(actor, heal, legal);
+        FailIf(
+            !ActionTargets.Contains(new GridCell(0, 0), BattleSide.Ally)
+            || !ActionTargets.Contains(new GridCell(0, 0), BattleSide.Enemy),
+            "Heal Contains should accept a living occupant on either side."
+        );
+        FailIf(
+            ActionTargets.Contains(new GridCell(2, 2), BattleSide.Ally),
+            "Heal Contains should reject a cell with no living occupant."
+        );
+        FailIf(heal.TargetsEnemyGrid(actor), "Ally Heal should not target the enemy grid.");
+        ActionTargets.Clear();
+    }
+
     static void CheckSortOrder() {
         Ally first = MakeAlly("first", 5);
         Enemy enemy = MakeEnemy("enemy", 5);
@@ -256,6 +333,12 @@ public static class ActionCheck {
             attack
         );
         return attack;
+    }
+
+    static Heal MakeHeal(int amount) {
+        Heal heal = new Heal();
+        JsonUtility.FromJsonOverwrite($"{{\"amount\":{amount}}}", heal);
+        return heal;
     }
 
     static BurnAttack MakeBurnAttack(int damage, int turns) {

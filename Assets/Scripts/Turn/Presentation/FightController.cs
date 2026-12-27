@@ -139,7 +139,7 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        SetIntent(ActionTargets.Action.Plan(ActionTargets.Actor, cell));
+        SetIntent(ActionTargets.Action.Plan(ActionTargets.Actor, cell, side));
         ActionTargets.Clear();
     }
 

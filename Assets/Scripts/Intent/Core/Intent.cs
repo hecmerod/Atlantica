@@ -12,7 +12,7 @@ public abstract class Intent {
     public BattleSide Side => Actor.Side();
     public bool IsPending => Action == null && Side == BattleSide.Ally;
     public bool TargetsEnemyGrid => Action != null && Action.TargetsEnemyGrid(Actor);
-    public BattleSide TargetGrid =>
+    public virtual BattleSide TargetGrid =>
         TargetsEnemyGrid ? BattleSide.Enemy : BattleSide.Ally;
     public abstract GridCell Cell { get; }
     public abstract List<Character> Affected { get; }

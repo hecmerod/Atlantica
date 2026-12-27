@@ -30,19 +30,27 @@ public static partial class ActionTargets {
             return false;
         }
 
-        BattleSide targetGrid = Action.TargetsEnemyGrid(Actor)
-            ? BattleSide.Enemy
-            : BattleSide.Ally;
-        if (targetGrid != side) {
-            return false;
-        }
-
+        bool listed = false;
         foreach (GridCell candidate in Cells) {
             if (candidate != null && candidate.Equals(cell)) {
-                return true;
+                listed = true;
+                break;
             }
         }
 
-        return false;
+        if (!listed) {
+            return false;
+        }
+
+        if (Action is Heal) {
+            Occupancy occupancy = BattleSession.Occupants(side);
+            return occupancy != null
+                && OccupiedByHelper.Get(occupancy.Living, cell.Row, cell.Column) != null;
+        }
+
+        BattleSide targetGrid = Action.TargetsEnemyGrid(Actor)
+            ? BattleSide.Enemy
+            : BattleSide.Ally;
+        return targetGrid == side;
     }
 }

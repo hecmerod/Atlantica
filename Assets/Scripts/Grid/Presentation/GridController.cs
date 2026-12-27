@@ -238,7 +238,11 @@ public class GridCellController : MonoBehaviour {
             return false;
         }
 
-        Intent hover = ActionTargets.Action.Plan(ActionTargets.Actor, hoveredCell.Cell);
+        Intent hover = ActionTargets.Action.Plan(
+            ActionTargets.Actor,
+            hoveredCell.Cell,
+            hoveredCell.Side
+        );
         return IsAffectedCell(hover, hoveredCell.Cell);
     }
 

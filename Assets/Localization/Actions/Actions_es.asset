@@ -40,6 +40,7 @@ MonoBehaviour:
   - rid: 7219755646873239979
   - rid: 7219755646873239980
   - rid: 7219755646873239981
+  - rid: 7219755646873239982
   references:
     version: 2
     RefIds:
@@ -204,3 +205,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Quema al objetivo durante {0} turnos. El da\xF1o se aplica al inicio de cada combate, no al golpear."
+    - rid: 7219755646873239982
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000013
+        m_Metadata:
+          m_Items: []
+        m_Value: Curar

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class DamageController : MonoBehaviour {
+public class LifeChangedController : MonoBehaviour {
     const float HeightPadding = 0.15f;
     const float WorldHeight = 0.35f;
     const int FontSize = 32;
@@ -19,11 +19,11 @@ public class DamageController : MonoBehaviour {
     }
 
     void OnEnable() {
-        DamageReceived.Raised += OnDamageReceived;
+        LifeChanged.Raised += OnLifeChanged;
     }
 
     void OnDisable() {
-        DamageReceived.Raised -= OnDamageReceived;
+        LifeChanged.Raised -= OnLifeChanged;
         DestroyFloaters();
     }
 
@@ -46,8 +46,8 @@ public class DamageController : MonoBehaviour {
         }
     }
 
-    void OnDamageReceived(DamageReceived.Hit hit) {
-        if (characterView == null || hit.Character != characterView.Character || unitCollider == null) {
+    void OnLifeChanged(LifeChanged.Change change) {
+        if (characterView == null || change.Character != characterView.Character || unitCollider == null) {
             return;
         }
 
@@ -58,10 +58,10 @@ public class DamageController : MonoBehaviour {
         root.transform.position = start;
 
         TextMesh mesh = root.AddComponent<TextMesh>();
-        mesh.text = hit.Amount.ToString();
+        mesh.text = change.Amount.ToString();
         mesh.anchor = TextAnchor.MiddleCenter;
         mesh.alignment = TextAlignment.Center;
-        mesh.color = Color.red;
+        mesh.color = change.IsHeal ? Color.green : Color.red;
         mesh.fontSize = FontSize;
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (font != null) {

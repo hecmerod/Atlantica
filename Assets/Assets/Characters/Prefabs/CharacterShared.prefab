@@ -57,4 +57,4 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d4a8c1e2f3b0497a8c6d5e4f3a2b1c0d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DamageController
+  m_EditorClassIdentifier: Assembly-CSharp::LifeChangedController

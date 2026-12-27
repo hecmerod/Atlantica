@@ -19,7 +19,11 @@ public static class StartIntentPresentation {
     ) {
         IntentPresentation presentation = new IntentPresentation { Duration = interval };
 
-        if (intent.Action is Attack && view != null && view.HasAttackAnimation) {
+        if (
+            (intent.Action is Attack || intent.Action is Heal)
+            && view != null
+            && view.HasAttackAnimation
+        ) {
             presentation.Duration = view.PlayAttack();
             presentation.ClipPlayed = true;
             return presentation;
