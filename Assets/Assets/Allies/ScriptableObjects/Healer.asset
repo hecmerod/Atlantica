@@ -24,7 +24,9 @@ MonoBehaviour:
     - rid: 7219755510302245601
       type: {class: Heal, ns: , asm: Assembly-CSharp}
       data:
-        amount: 5
+        nameKey: 
+        amount: 10
     - rid: 7219755510302245602
       type: {class: Move, ns: , asm: Assembly-CSharp}
-      data: 
+      data:
+        nameKey: 

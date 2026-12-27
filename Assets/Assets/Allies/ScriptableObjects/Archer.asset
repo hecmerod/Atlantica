@@ -23,9 +23,11 @@ MonoBehaviour:
     RefIds:
     - rid: 7219755510302245455
       type: {class: Move, ns: , asm: Assembly-CSharp}
-      data: 
+      data:
+        nameKey: 
     - rid: 7219755510302245504
       type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
       data:
+        nameKey: 
         mode: 1
-        damage: 3
+        damage: 6
