@@ -265,6 +265,7 @@ Only controllers subscribe.
 - the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies
 - `CellHover`: white hover circle; yellow (same as actor preview) when the hovered cell is a legal action target; an aura of particles in the circle’s current colour rises from the cell while it is hovered
 - `CellSelection.Changed`: persistent blue selected circle
+- `CharacterSelection.Changed`: when the selected living character occupies this cell, the ritual rotates slowly on Y with a SmoothStep ease-in; when that character is unselected (or the selection leaves this cell), the ritual returns to its rest yaw along the shortest path, faster, with a SmoothStep ease-in-out
 - `ActionTargets.Changed`: red when the active action targets opponents, green when it targets the actor’s own side; when targeting is active and the hovered cell is legal, other cells in `Action.Plan(...).Affected` turn purple; a hovered `ColumnAttackIntent` tints the rest of that opposing column a softer red and the front living cell (`Affected[0]`) attack-red
 - `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple; a `ColumnAttackIntent` tints every opposing cell in `intent.Cell.Column` a softer red and the front living cell (`Affected[0]`) attack-red
 

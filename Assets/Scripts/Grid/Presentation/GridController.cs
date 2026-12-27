@@ -13,6 +13,9 @@ public class GridCellController : MonoBehaviour {
     static readonly int ColorId = Shader.PropertyToID("_Color");
 
     const float FadeSpeed = 6f;
+    const float SpinSpeed = 24f;
+    const float SpinEaseInDuration = 0.55f;
+    const float ReturnDuration = 0.28f;
 
     [SerializeField]
     ParticleSystem aura;
@@ -22,6 +25,13 @@ public class GridCellController : MonoBehaviour {
     MaterialPropertyBlock properties;
     Color color;
     Color targetColor;
+    Quaternion restRotation;
+    float yaw;
+    float spinTime;
+    float returnElapsed;
+    float returnFrom;
+    bool spinning;
+    bool returning;
     bool hovered = false;
     bool selected = false;
     bool targetable = false;
@@ -41,30 +51,34 @@ public class GridCellController : MonoBehaviour {
         properties = new MaterialPropertyBlock();
         color = IdleColor;
         targetColor = IdleColor;
+        restRotation = transform.localRotation;
         ApplyColor();
     }
 
     void OnEnable() {
         CellHover.Changed += OnCellHoverChanged;
         CellSelection.Changed += OnCellSelectionChanged;
+        CharacterSelection.Changed += OnCharacterSelectionChanged;
         ActionTargets.Changed += OnActionTargetsChanged;
         IntentPreview.Changed += OnIntentPreviewChanged;
+        RefreshSpin();
     }
 
     void OnDisable() {
         CellHover.Changed -= OnCellHoverChanged;
         CellSelection.Changed -= OnCellSelectionChanged;
+        CharacterSelection.Changed -= OnCharacterSelectionChanged;
         ActionTargets.Changed -= OnActionTargetsChanged;
         IntentPreview.Changed -= OnIntentPreviewChanged;
     }
 
     void Update() {
-        if (color == targetColor) {
-            return;
+        if (color != targetColor) {
+            color = Vector4.MoveTowards(color, targetColor, FadeSpeed * Time.deltaTime);
+            ApplyColor();
         }
 
-        color = Vector4.MoveTowards(color, targetColor, FadeSpeed * Time.deltaTime);
-        ApplyColor();
+        UpdateSpin();
     }
 
     public void Setup(GridCell cell, BattleSide side) {
@@ -88,6 +102,11 @@ public class GridCellController : MonoBehaviour {
     void OnCellSelectionChanged(GridCellController cell) {
         selected = cell == this;
         RefreshColor();
+        RefreshSpin();
+    }
+
+    void OnCharacterSelectionChanged(Character _) {
+        RefreshSpin();
     }
 
     void OnActionTargetsChanged(IReadOnlyList<GridCell> _) {
@@ -273,5 +292,83 @@ public class GridCellController : MonoBehaviour {
         foreach (Renderer auraRenderer in auraRenderers) {
             auraRenderer.SetPropertyBlock(properties);
         }
+    }
+
+    void RefreshSpin() {
+        bool shouldSpin = ShouldSpin();
+        if (shouldSpin) {
+            if (!spinning) {
+                spinning = true;
+                spinTime = 0f;
+                returning = false;
+            }
+
+            return;
+        }
+
+        spinning = false;
+    }
+
+    bool ShouldSpin() {
+        Character character = CharacterSelection.Current;
+        if (character == null || !character.IsAlive || Cell == null) {
+            return false;
+        }
+
+        BattleSide side = character.Side();
+        if (side != Side) {
+            return false;
+        }
+
+        GridCell occupied = OccupiedByHelper.FindCell(
+            BattleSession.Occupants(side).All,
+            character
+        );
+        return occupied != null && occupied.Equals(Cell);
+    }
+
+    void UpdateSpin() {
+        float dt = Time.deltaTime;
+        if (spinning) {
+            returning = false;
+            spinTime += dt;
+            float t = SpinEaseInDuration <= 0f ? 1f : Mathf.Clamp01(spinTime / SpinEaseInDuration);
+            float eased = t * t * (3f - 2f * t);
+            yaw += SpinSpeed * eased * dt;
+            ApplySpin();
+            return;
+        }
+
+        float shortest = Mathf.DeltaAngle(0f, yaw);
+        if (!returning && Mathf.Abs(shortest) <= 0.01f) {
+            if (yaw != 0f) {
+                yaw = 0f;
+                ApplySpin();
+            }
+
+            return;
+        }
+
+        if (!returning) {
+            returning = true;
+            returnElapsed = 0f;
+            returnFrom = shortest;
+            yaw = returnFrom;
+        }
+
+        returnElapsed += dt;
+        float returnT = ReturnDuration <= 0f ? 1f : Mathf.Clamp01(returnElapsed / ReturnDuration);
+        float returnEased = returnT * returnT * (3f - 2f * returnT);
+        yaw = Mathf.Lerp(returnFrom, 0f, returnEased);
+        if (returnT >= 1f) {
+            yaw = 0f;
+            returning = false;
+        }
+
+        ApplySpin();
+    }
+
+    void ApplySpin() {
+        transform.localRotation = restRotation * Quaternion.Euler(0f, yaw, 0f);
     }
 }
