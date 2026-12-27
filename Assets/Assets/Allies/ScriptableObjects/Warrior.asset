@@ -18,6 +18,7 @@ MonoBehaviour:
   actions:
   - rid: 7219755510302245502
   - rid: 7219755510302245451
+  - rid: 7219755510302245503
   references:
     version: 2
     RefIds:
@@ -29,3 +30,9 @@ MonoBehaviour:
       data:
         mode: 0
         damage: 3
+    - rid: 7219755510302245503
+      type: {class: BurnAttack, ns: , asm: Assembly-CSharp}
+      data:
+        mode: 0
+        damage: 2
+        turns: 2

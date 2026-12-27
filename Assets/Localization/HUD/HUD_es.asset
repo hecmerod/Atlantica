@@ -29,6 +29,7 @@ MonoBehaviour:
   - rid: 7219755646873240044
   - rid: 7219755646873240045
   - rid: 7219755646873240046
+  - rid: 7219755646873240047
   references:
     version: 2
     RefIds:
@@ -116,3 +117,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Continuar
+    - rid: 7219755646873240047
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000013
+        m_Metadata:
+          m_Items: []
+        m_Value: Quemadura

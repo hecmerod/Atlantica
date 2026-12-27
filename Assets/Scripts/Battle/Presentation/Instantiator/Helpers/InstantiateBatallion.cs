@@ -6,14 +6,15 @@ public static class InstantiateBatallion {
         List<CharacterPrefab> characterPrefabs,
         Grid grid,
         string rootName,
-        BattleSide side
+        BattleSide side,
+        AfflictionController characterShared
     ) {
         Occupancy occupancy = BattleSession.Occupants(side);
         if (grid == null || occupancy == null) {
             return;
         }
 
-        Spawn(characterPrefabs, grid, occupancy.All, rootName, side);
+        Spawn(characterPrefabs, grid, occupancy.All, rootName, side, characterShared);
     }
 
     public static void Instantiate(
@@ -21,7 +22,8 @@ public static class InstantiateBatallion {
         Grid grid,
         BatallionSO batallion,
         string rootName,
-        BattleSide side
+        BattleSide side,
+        AfflictionController characterShared
     ) {
         if (batallion == null || grid == null) {
             return;
@@ -36,7 +38,7 @@ public static class InstantiateBatallion {
             }
         }
 
-        Spawn(characterPrefabs, grid, occupants, rootName, side);
+        Spawn(characterPrefabs, grid, occupants, rootName, side, characterShared);
     }
 
     static void Spawn(
@@ -44,7 +46,8 @@ public static class InstantiateBatallion {
         Grid grid,
         Character[,] occupants,
         string rootName,
-        BattleSide side
+        BattleSide side,
+        AfflictionController characterShared
     ) {
         Transform root = new GameObject(rootName).transform;
         for (int row = 0; row < occupants.GetLength(0); row++) {
@@ -63,9 +66,27 @@ public static class InstantiateBatallion {
                 Vector3 position = GridHelper.GetStandPosition(grid, row, column, side);
                 Quaternion rotation = Quaternion.Euler(0f, side == BattleSide.Enemy ? 180f : 0f, 0f);
                 CharacterController instance = Object.Instantiate(prefab, position, rotation, root);
+                AttachCharacterShared(instance, characterShared);
                 instance.Setup(character, row, column, side);
                 instance.name = $"{character.Id}_{row}_{column}";
             }
         }
+    }
+
+    static void AttachCharacterShared(CharacterController instance, AfflictionController characterShared) {
+        if (instance == null) {
+            return;
+        }
+
+        if (instance.GetComponentInChildren<AfflictionController>() != null) {
+            return;
+        }
+
+        if (characterShared == null) {
+            Debug.LogError("No CharacterShared prefab assigned.");
+            return;
+        }
+
+        Object.Instantiate(characterShared, instance.transform, false);
     }
 }

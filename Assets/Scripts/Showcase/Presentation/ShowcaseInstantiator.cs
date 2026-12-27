@@ -8,6 +8,9 @@ public class ShowcaseInstantiator : MonoBehaviour {
     [SerializeField]
     List<CharacterPrefab> characterPrefabs;
 
+    [SerializeField]
+    AfflictionController characterShared;
+
     Grid allyGrid;
     Grid enemyGrid;
 
@@ -41,7 +44,7 @@ public class ShowcaseInstantiator : MonoBehaviour {
         }
 
         InstantiateGrid.Instantiate(gridCellPrefab, allyGrid, "AlliesGrid", BattleSide.Ally);
-        InstantiateBatallion.Instantiate(characterPrefabs, allyGrid, batallion, "Allies", BattleSide.Ally);
+        InstantiateBatallion.Instantiate(characterPrefabs, allyGrid, batallion, "Allies", BattleSide.Ally, characterShared);
     }
 
     void OnEnemyChanged(BatallionSO batallion) {
@@ -52,7 +55,7 @@ public class ShowcaseInstantiator : MonoBehaviour {
         }
 
         InstantiateGrid.Instantiate(gridCellPrefab, enemyGrid, "EnemiesGrid", BattleSide.Enemy);
-        InstantiateBatallion.Instantiate(characterPrefabs, enemyGrid, batallion, "Enemies", BattleSide.Enemy);
+        InstantiateBatallion.Instantiate(characterPrefabs, enemyGrid, batallion, "Enemies", BattleSide.Enemy, characterShared);
     }
 
     static void DestroyNamed(string objectName) {

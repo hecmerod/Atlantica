@@ -38,6 +38,8 @@ MonoBehaviour:
   - rid: 7219755646873239977
   - rid: 7219755646873239978
   - rid: 7219755646873239979
+  - rid: 7219755646873239980
+  - rid: 7219755646873239981
   references:
     version: 2
     RefIds:
@@ -188,3 +190,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Golpea al enemigo vivo m\xE1s adelantado de la columna elegida."
+    - rid: 7219755646873239980
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000011
+        m_Metadata:
+          m_Items: []
+        m_Value: Quemadura
+    - rid: 7219755646873239981
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000012
+        m_Metadata:
+          m_Items: []
+        m_Value: "Quema al objetivo durante {0} turnos. El da\xF1o se aplica al inicio de cada combate, no al golpear."

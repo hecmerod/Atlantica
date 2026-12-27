@@ -189,6 +189,10 @@ public class CharacterController : MonoBehaviour {
 
     void ApplyDeadAppearance() {
         foreach (Renderer renderer in GetComponentsInChildren<Renderer>()) {
+            if (renderer is SpriteRenderer) {
+                continue;
+            }
+
             Material[] materials = renderer.materials;
             for (int i = 0; i < materials.Length; i++) {
                 FadeMaterial(materials[i]);

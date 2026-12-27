@@ -122,6 +122,16 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 12500000011
+    m_Key: BurnAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000012
+    m_Key: Attack.Logic.Burn
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

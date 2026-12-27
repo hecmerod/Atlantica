@@ -1916,6 +1916,7 @@ MonoBehaviour:
     prefab: {fileID: -1211039126066742216, guid: e90fe40906f741c195e02b22beedcace, type: 3}
   - character: {fileID: 11400000, guid: 013aaed8db0d45ba9c6f0abd93a4844d, type: 2}
     prefab: {fileID: 1492816404117954850, guid: 839cba92c30a422bae6c5801f7d30bae, type: 3}
+  characterShared: {fileID: 1847291056382710403, guid: a4c8e2d17b5f4a90b3c6d8e1f0a2b4c5, type: 3}
 --- !u!1 &961780643
 GameObject:
   m_ObjectHideFlags: 0

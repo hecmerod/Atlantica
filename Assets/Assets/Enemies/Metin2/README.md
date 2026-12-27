@@ -41,6 +41,8 @@ On the rig root (same object as the `Animator`):
 3. `CapsuleCollider` — sized for hover, selection, and character clicks on the root.
 4. **No** legacy `Animation` component on battle prefabs.
 
+Do not add `AfflictionController` on the prefab root. `InstantiateBatallion` attaches `CharacterShared` at spawn.
+
 Enemies spawn at **180° Y** rotation. Check scale and facing in a grid cell after first import.
 
 See `bear/Bear.prefab` as the reference layout.

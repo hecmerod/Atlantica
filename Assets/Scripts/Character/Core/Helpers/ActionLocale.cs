@@ -69,7 +69,9 @@ public static class ActionLocale {
             Vertical3Attack => Lookup("Attack.Logic.Vertical3", attack.Damage, half),
             TelegraphedAttack => Lookup("Attack.Logic.Telegraphed"),
             ColumnAttack => Lookup("Attack.Logic.Column"),
+            BurnAttack burn => Lookup("Attack.Logic.Burn", burn.Turns),
             _ => Lookup("Attack.Logic.Simple"),
+
         };
     }
 

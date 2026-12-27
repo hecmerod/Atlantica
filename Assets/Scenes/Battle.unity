@@ -2883,6 +2883,7 @@ MonoBehaviour:
     prefab: {fileID: -1211039126066742216, guid: e90fe40906f741c195e02b22beedcace, type: 3}
   - character: {fileID: 11400000, guid: 013aaed8db0d45ba9c6f0abd93a4844d, type: 2}
     prefab: {fileID: 1492816404117954850, guid: 839cba92c30a422bae6c5801f7d30bae, type: 3}
+  characterShared: {fileID: 1847291056382710403, guid: a4c8e2d17b5f4a90b3c6d8e1f0a2b4c5, type: 3}
 --- !u!1 &900000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -4941,6 +4942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LifeBarController
   fill: {fileID: 1553538815}
   label: {fileID: 1553538807}
+  burnSprite: {fileID: 21300000, guid: e1a7c4b89f2d4a6c9b3e5d8f0a1c2e4b, type: 3}
 --- !u!222 &1553538808
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -35,13 +35,13 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Affliction`, `AfflictionType`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, and `BurnAttack` are the concrete attacks. `Character` owns `Afflictions`. `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan` returns the matching `Intent` subclass. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
-**Presentation** holds Unity objects: controllers, views, input, instantiation, and events.
+**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
 
-`CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy` and copies the asset action list onto the runtime character. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
+`CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy` and copies the asset action list onto the runtime character. It does not copy afflictions. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
 
 ## Session ownership
 
@@ -90,7 +90,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `AttackResolver.CollateralHits(range, cell, characters)` returns occupants behind `cell` in the same column. It does not include the main target. `AttackRange` values are the depth behind the target: `Single` `0`, `Vertical2` `1`, `Vertical3` `2`. `AttackResolver.FirstLivingInColumn` / `FirstLivingCellInColumn` read the frontmost living occupant in a column.
 
-`Action.Execute(intent)` is the perform entry. `FightController` calls it on resolve. `Action.CanExecute(intent)` uses the same miss rules as `Execute` and does not write damage or occupancy. `Attack.Execute` damages only the main target: the living occupant of `Intent.Cell` on the opposing occupancy array. It misses when that cell is empty. `Attack.CanExecute` is true when `Intent.Target` is non-null. `SimpleAttack` damages only the main target. `Vertical2Attack` and `Vertical3Attack` call base then `CollateralHits`. `Vertical2Attack` damages `D` then `D/2`. `Vertical3Attack` damages `D`, `D`, then `D/2`. Vertical miss is still the base main-target miss. `TelegraphedAttack` stores the occupant and misses if the target is dead, gone, or illegal. `TelegraphedAttack.CanExecute` requires a legal target cell and a living tracked target. `ColumnAttack` still stores a cell to choose a column; preview and perform still damage the frontmost living occupant in that column on the opposing occupancy array. `ColumnAttack.CanExecute` is true when that front living occupant exists. `Affected` is no longer an `Action` API.
+`Action.Execute(intent)` is the perform entry. `FightController` calls it on resolve. `Action.CanExecute(intent)` uses the same miss rules as `Execute` and does not write damage or occupancy. `Attack.Execute` damages only the main target: the living occupant of `Intent.Cell` on the opposing occupancy array. It misses when that cell is empty. `Attack.CanExecute` is true when `Intent.Target` is non-null. `SimpleAttack` damages only the main target. `Vertical2Attack` and `Vertical3Attack` call base then `CollateralHits`. `Vertical2Attack` damages `D` then `D/2`. `Vertical3Attack` damages `D`, `D`, then `D/2`. Vertical miss is still the base main-target miss. `TelegraphedAttack` stores the occupant and misses if the target is dead, gone, or illegal. `TelegraphedAttack.CanExecute` requires a legal target cell and a living tracked target. `ColumnAttack` still stores a cell to choose a column; preview and perform still damage the frontmost living occupant in that column on the opposing occupancy array. `ColumnAttack.CanExecute` is true when that front living occupant exists. `BurnAttack` applies `Burn` (`Turns`, `Value` = damage) and does not call `ReceiveDamage` on execute. Burn damage applies in `Character.TickAfflictions`. `Affected` is no longer an `Action` API.
 
 `Move.CanExecute` uses the same false cases as `Move.Execute` without writing occupancy. `Move.Execute` writes the actor’s occupancy array and returns whether occupancy changed.
 
@@ -98,7 +98,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, including occupied cells (pass `Occupancy.All`). Empty cells clear the origin. Occupied cells swap: living partner or dead occupant moves to the origin.
 
-`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Continue`, `Pending`, `Wait`, `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight or Continue label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
+`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Continue`, `Pending`, `Wait`, `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, and `BurnAttack`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight or Continue label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
 
 `MenuLocale` looks up menu text from the Unity Localization table collection `Menu` in `Assets/Localization/Menu`. Keys are `Title`, `Language`, `Close`, `Locale.en`, and `Locale.es`.
 
@@ -106,7 +106,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `ActionLocale` looks up action details text from the Unity Localization table collection `Actions`. English is the project locale. Spanish exists. Locale comes from `LocalizationSettings.SelectedLocale`; there is no `Language` enum.
 
-- `Text(action)` returns the localized details string. An `Attack` starts with the localized `NameKey` (`SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`), then interpolates damage, melee vs ranged targeting, and a type-specific logic line (`Attack.Logic.*`). Other actions look up `NameKey`. `Title(action)` is the first non-empty line of `Text`. `Body(action)` is the remaining lines after that title, skipping one leading blank. Same Actions keys; no extra locale keys.
+- `Text(action)` returns the localized details string. An `Attack` starts with the localized `NameKey` (`SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, `BurnAttack`), then interpolates damage, melee vs ranged targeting, and a type-specific logic line (`Attack.Logic.*`, including `Attack.Logic.Burn`). Other actions look up `NameKey`. `Title(action)` is the first non-empty line of `Text`. `Body(action)` is the remaining lines after that title, skipping one leading blank. Same Actions keys; no extra locale keys.
 
 `Intent` is abstract and holds runtime `Action`, `Actor`, `Side`, and `TargetGrid`. `IdleIntent` is Pending and Wait: `Target` and `Cell` are null and `Affected` is empty. `MoveIntent` stores the destination cell; `Target` is the occupant of that cell on `TargetsEnemyGrid`, and `Affected` is the occupant of that cell on the actor's own grid. `CellAttackIntent` stores the planned cell; `Target` is the occupant of that cell on the opposing grid, and `Affected` is that target plus collateral hits behind it. `TelegraphedAttackIntent` stores the occupant of the clicked cell and `Cell` follows that character; `Affected` is empty unless the target is still legal. `ColumnAttackIntent.Cell` is the clicked cell and `Affected` is the frontmost living occupant in that column. `IsPending` is true when an ally has no action. A null action on an enemy is Wait. `TargetsEnemyGrid` asks the action which grid the cell is on.
 
@@ -124,7 +124,7 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `ActionDetailsPanel.Show(details, action, icons, host, below)` fills the panel `Icon` (`Image`), `Title` (`Text`), and body `details` from `ActionLocale` and `FindActionIcon` using the caller-passed icon list, then reparents below `host` when asked. `Hide` deactivates and can reparent home.
 
-`InstantiateBatallion` spawns unit views. The four-arg method reads `BattleSession` occupants for Battle. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
+`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
 
 `LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
 
@@ -217,7 +217,7 @@ Only controllers subscribe.
 - `WorldClick`: only in `Planification`. Hide and clear `CellSelection`
 - `ActionClick`: only in `Planification`. If the selected ally owns the action, call `ActionTargets.Show(selected, action, action.LegalCells(selected))`
 - `FightBegin`: hide and clear `CellSelection`
-- `IntentResolve`: refresh life on the presented character
+- `IntentResolve`: refresh life and Burn overlay via existing Refresh
 - `TimelineClick`: only in `Planification`. If the intent is an ally, `Show(intent.Actor)`
 - `Phase.Changed` and locale changes: apply `Fight` in `Planification` and `Continue` in `Review`
 
@@ -236,7 +236,7 @@ Only controllers subscribe.
 
 `PreBattleController`
 
-- `Enter`: set `PreBattle` through `FightController.SetPhase`, then call `FightController.StartBattle`
+- `Enter`: set `PreBattle` through `FightController.SetPhase`, tick afflictions on both living rosters (`BattleSession.Allies` / `Enemies` `Characters`), call `BattleSession.RegisterDeathsFromOccupancy`, then call `FightController.StartBattle`
 
 `PostBattleController`
 
@@ -304,7 +304,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` enters `Planification`, builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
 4. In `Planification` the player selects an ally, chooses an action, and clicks a legal cell or character for that action. The Fight button starts the sequence when every intent has an action.
-5. `PreBattleController` sets `PreBattle` and immediately calls `StartBattle`. `Battle` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent only after the previous intent has resolved or been skipped, and 0.6s after the previous start, so the miss check matches later `Execute`. An intent waits if a still-executing intent’s `Affected` contains its actor. Each start previews the intent and raises `IntentPlay`. A missed intent shows a cross on its timeline slot when presentation starts. A miss skips the attack clip and move travel and still waits 0.6s. A hit plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`.
+5. `PreBattleController` sets `PreBattle`, ticks Burn on both living rosters, registers deaths from occupancy, then calls `StartBattle`. `Battle` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent only after the previous intent has resolved or been skipped, and 0.6s after the previous start, so the miss check matches later `Execute`. An intent waits if a still-executing intent’s `Affected` contains its actor. Each start previews the intent and raises `IntentPlay`. A missed intent shows a cross on its timeline slot when presentation starts. A miss skips the attack clip and move travel and still waits 0.6s. A hit plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a `BurnAttack` resolve, `AfflictionController` shows the Burn icon above the target; PreBattle tick or death hides it. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`.
 6. `PostBattleController` sets `PostBattle`. If a side is wiped, the fight button hides and the turn stops. If both sides still have living units, it enters `Review`, keeps the resolved intents on the timeline so the player can hover them, and shows `Continue` on the Fight button. Continue raises `TurnBegin`, which rebuilds pending and enemy intents and returns to `Planification`.
 
 Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.
@@ -335,7 +335,7 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(side).Living, row, colum
 2. Add it to the character’s action list.
 3. Optionally set `nameKey`.
 4. Add any new `nameKey` to the HUD and Actions tables in English and Spanish.
-5. `Plan` must return the matching `Intent` subclass.
+5. `Plan` must return the matching `Intent` subclass. `BurnAttack` uses `CellAttackIntent`.
 6. A new visualization or targeting rule gets a new `Intent` child only when `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, or `ColumnAttackIntent` cannot express it.
 
 ### New character
@@ -345,8 +345,8 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(side).Living, row, colum
 3. Map the same `CharacterSO` to a prefab on `BattleInstantiator`.
 4. Keep runtime identity on `Character.Id`.
 5. Wire prefab presentation:
-   - **Allies**: legacy `Animation` on the root with a `Body` child; assign attack, move, and death clips on `CharacterController`. Move clip stays unused by fight presentation; move travel lerps the root.
-   - **Metin2 enemies**: `Animator` with `Idle`, `Attack`, and `Death` states; assign the matching FBX clips on `EnemyController` for duration; root `CapsuleCollider`. See `Assets/Assets/Enemies/Metin2/README.md`. Death plays after `IntentResolve` and holds the laying pose.
+   - **Allies**: legacy `Animation` on the root with a `Body` child; assign attack, move, and death clips on `CharacterController`. Move clip stays unused by fight presentation; move travel lerps the root. Do not add `AfflictionController`; spawn attaches `CharacterShared`.
+   - **Metin2 enemies**: `Animator` with `Idle`, `Attack`, and `Death` states; assign the matching FBX clips on `EnemyController` for duration; root `CapsuleCollider`. See `Assets/Assets/Enemies/Metin2/README.md`. Death plays after `IntentResolve` and holds the laying pose. Do not add `AfflictionController`; spawn attaches `CharacterShared`.
 
 ### New controller reaction
 
@@ -356,7 +356,7 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`
+- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`
 - Events: noun for the input or state, `Changed` or `Raised`
 - Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
 

@@ -1,0 +1,3 @@
+public enum AfflictionType {
+    Burn,
+}

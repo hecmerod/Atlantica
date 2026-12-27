@@ -17,6 +17,7 @@ public static class ActionCheck {
             CheckTelegraphedAttack();
             CheckCellAttack();
             CheckColumnAttack();
+            CheckBurnAttack();
             CheckSortOrder();
             CheckCharacterAssets();
             Debug.Log("Atlantica/Check Actions finished.");
@@ -127,6 +128,65 @@ public static class ActionCheck {
         FailIf(!hitMid || mid.Life.Current != 3, "ColumnAttack should hit the next occupant in the column.");
     }
 
+    static void CheckBurnAttack() {
+        Ally actor = MakeAlly("ally");
+        Enemy target = MakeEnemy("target");
+        BurnAttack attack = MakeBurnAttack(4, 2);
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = target;
+        Intent intent = attack.Plan(actor, new GridCell(0, 0));
+        BattleSession.EnemyOccupants.All[0, 0] = null;
+        bool missed = attack.Execute(intent);
+        FailIf(missed, "BurnAttack should miss an empty cell.");
+        FailIf(target.Afflictions.Count != 0, "BurnAttack miss should apply no affliction.");
+
+        BattleSession.EnemyOccupants.All[0, 0] = target;
+        intent = attack.Plan(actor, new GridCell(0, 0));
+        bool hit = attack.Execute(intent);
+        FailIf(!hit || target.Life.Current != 10, "BurnAttack should not deal damage on hit.");
+        FailIf(
+            target.Afflictions.Count != 1
+            || target.Afflictions[0].Type != AfflictionType.Burn
+            || target.Afflictions[0].Turns != 2
+            || target.Afflictions[0].Value != 4,
+            "BurnAttack should apply Burn with Turns 2 and Value 4."
+        );
+
+        target.TickAfflictions();
+        FailIf(target.Life.Current != 6, "First Burn tick should deal Value damage.");
+        FailIf(
+            target.Afflictions.Count != 1 || target.Afflictions[0].Turns != 1,
+            "First Burn tick should leave Turns 1."
+        );
+
+        target.TickAfflictions();
+        FailIf(target.Life.Current != 2, "Second Burn tick should deal Value damage.");
+        FailIf(target.Afflictions.Count != 0, "Burn should expire after its last tick.");
+
+        Enemy refresh = MakeEnemy("refresh");
+        BattleSession.EnemyOccupants.All[0, 0] = refresh;
+        MakeBurnAttack(2, 4).Execute(MakeBurnAttack(2, 4).Plan(actor, new GridCell(0, 0)));
+        MakeBurnAttack(5, 7).Execute(MakeBurnAttack(5, 7).Plan(actor, new GridCell(0, 0)));
+        FailIf(refresh.Life.Current != 10, "Refreshing Burn should not deal damage.");
+        FailIf(
+            refresh.Afflictions.Count != 1
+            || refresh.Afflictions[0].Type != AfflictionType.Burn
+            || refresh.Afflictions[0].Turns != 5
+            || refresh.Afflictions[0].Value != 7,
+            "Same-type Burn should refresh Turns and Value."
+        );
+
+        Enemy kill = MakeEnemy("kill");
+        kill.Life.Current = 3;
+        kill.ApplyAffliction(AfflictionType.Burn, 1, 5);
+        BattleSession.EnemyOccupants.All[0, 0] = kill;
+        kill.TickAfflictions();
+        FailIf(kill.IsAlive, "Burn tick should kill when Value exceeds remaining life.");
+        BattleSession.RegisterDeathsFromOccupancy();
+    }
+
     static void CheckSortOrder() {
         Ally first = MakeAlly("first", 5);
         Enemy enemy = MakeEnemy("enemy", 5);
@@ -193,6 +253,15 @@ public static class ActionCheck {
         T attack = new T();
         JsonUtility.FromJsonOverwrite(
             $"{{\"mode\":0,\"damage\":{damage}}}",
+            attack
+        );
+        return attack;
+    }
+
+    static BurnAttack MakeBurnAttack(int damage, int turns) {
+        BurnAttack attack = new BurnAttack();
+        JsonUtility.FromJsonOverwrite(
+            $"{{\"mode\":0,\"damage\":{damage},\"turns\":{turns}}}",
             attack
         );
         return attack;

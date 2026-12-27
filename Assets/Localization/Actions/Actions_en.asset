@@ -38,6 +38,8 @@ MonoBehaviour:
   - rid: 7219755646873239967
   - rid: 7219755646873239968
   - rid: 7219755646873239969
+  - rid: 7219755646873239970
+  - rid: 7219755646873239971
   references:
     version: 2
     RefIds:
@@ -192,3 +194,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Hits the frontmost living enemy in the chosen column.
+    - rid: 7219755646873239970
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000011
+        m_Metadata:
+          m_Items: []
+        m_Value: Burn
+    - rid: 7219755646873239971
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000012
+        m_Metadata:
+          m_Items: []
+        m_Value: Burns the target for {0} turns. Damage applies at the start of each fight, not on hit.
