@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
 
 public static class Brain {
     public static List<Intent> Decide() {
@@ -15,9 +15,18 @@ public static class Brain {
 
     static Intent DecideEnemy(Character enemy) {
         if (enemy.Actions != null) {
-            foreach (Attack attack in enemy.Actions.OfType<Attack>()) {
-                GridCell cell = attack.LegalCells(enemy).FirstOrDefault();
-                if (cell != null) return attack.Plan(enemy, cell);
+            foreach (Action action in enemy.Actions) {
+                if (action is not Attack attack) {
+                    continue;
+                }
+
+                List<GridCell> cells = attack.LegalCells(enemy);
+                if (cells == null || cells.Count == 0) {
+                    continue;
+                }
+
+                GridCell cell = cells[Random.Range(0, cells.Count)];
+                return attack.Plan(enemy, cell);
             }
         }
 

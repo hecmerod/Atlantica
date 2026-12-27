@@ -112,7 +112,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 Cell-based attack targets are the living occupant of `Cell` on the opposing occupancy array, read at preview, block, and perform time. `TelegraphedAttack` misses if the target is dead, gone, or illegal.
 
-`Brain.Decide` builds enemy intents from each enemy’s action list. It uses the first `Attack` that has a legal cell and stores `attack.Plan(enemy, cell)`. Enemies never move and do not choose `Heal`. An enemy with no legal attack waits.
+`Brain.Decide` builds enemy intents from each enemy’s action list. It uses the first `Attack` that has a legal cell, picks one of those cells at random, and stores `attack.Plan(enemy, cell)`. Enemies never move and do not choose `Heal`. An enemy with no legal attack waits.
 
 `GridHelper` converts row/column to world position. `GetStandPosition` is the stand height used by spawn, Place, and move travel.
 
