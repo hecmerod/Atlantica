@@ -12,6 +12,7 @@ public class GridCellController : MonoBehaviour {
     static readonly Color IdleColor = new(1f, 1f, 1f, 0.5f);
     static readonly int ColorId = Shader.PropertyToID("_Color");
 
+    const float EmptyAlpha = 0.18f;
     const float FadeSpeed = 6f;
     const float SpinSpeed = 24f;
     const float SpinEaseInDuration = 0.55f;
@@ -61,7 +62,10 @@ public class GridCellController : MonoBehaviour {
         CharacterSelection.Changed += OnCharacterSelectionChanged;
         ActionTargets.Changed += OnActionTargetsChanged;
         IntentPreview.Changed += OnIntentPreviewChanged;
+        BattleStart.Raised += OnBattleStart;
+        IntentResolve.Raised += OnIntentResolve;
         RefreshSpin();
+        RefreshColor();
     }
 
     void OnDisable() {
@@ -70,6 +74,8 @@ public class GridCellController : MonoBehaviour {
         CharacterSelection.Changed -= OnCharacterSelectionChanged;
         ActionTargets.Changed -= OnActionTargetsChanged;
         IntentPreview.Changed -= OnIntentPreviewChanged;
+        BattleStart.Raised -= OnBattleStart;
+        IntentResolve.Raised -= OnIntentResolve;
     }
 
     void Update() {
@@ -111,6 +117,14 @@ public class GridCellController : MonoBehaviour {
 
     void OnActionTargetsChanged(IReadOnlyList<GridCell> _) {
         targetable = ActionTargets.Contains(Cell, Side);
+        RefreshColor();
+    }
+
+    void OnBattleStart() {
+        RefreshColor();
+    }
+
+    void OnIntentResolve(Intent _) {
         RefreshColor();
     }
 
@@ -191,6 +205,22 @@ public class GridCellController : MonoBehaviour {
         }
 
         targetColor = hovered ? HoverColor : IdleColor;
+        if (!IsOccupied()) {
+            targetColor.a = EmptyAlpha;
+        }
+    }
+
+    bool IsOccupied() {
+        if (Cell == null) {
+            return false;
+        }
+
+        Occupancy occupancy = BattleSession.Occupants(Side);
+        if (occupancy?.All == null) {
+            return false;
+        }
+
+        return OccupiedByHelper.IsOccupied(occupancy.All, Cell.Row, Cell.Column);
     }
 
     Color TargetColor() {

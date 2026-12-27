@@ -262,7 +262,7 @@ Only controllers subscribe.
 
 `GridCellController`
 
-- the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies
+- the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies. An unoccupied cell that is not selected uses a lower idle/hover alpha; selected, target, and preview colours stay opaque. Occupancy is read from `BattleSession.Occupants(side).All` on `BattleStart` and `IntentResolve`
 - `CellHover`: white hover circle; yellow (same as actor preview) when the hovered cell is a legal action target; an aura of particles in the circle’s current colour rises from the cell while it is hovered
 - `CellSelection.Changed`: persistent blue selected circle
 - `CharacterSelection.Changed`: when the selected living character occupies this cell, the ritual rotates slowly on Y with a SmoothStep ease-in; when that character is unselected (or the selection leaves this cell), the ritual returns to its rest yaw along the shortest path, faster, with a SmoothStep ease-in-out
