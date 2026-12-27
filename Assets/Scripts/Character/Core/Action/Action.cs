@@ -12,6 +12,7 @@ public abstract class Action {
 
     public abstract List<GridCell> LegalCells(Character actor);
     public abstract Intent Plan(Character actor, GridCell cell);
+    public abstract bool CanExecute(Intent intent);
     public abstract bool Execute(Intent intent);
 
     public bool TargetsEnemyGrid(Character actor) => (this is Attack) != (actor is Enemy);

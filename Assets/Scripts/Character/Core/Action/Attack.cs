@@ -21,11 +21,12 @@ public abstract class Attack : Action {
 
     public override Intent Plan(Character actor, GridCell cell) => new CellAttackIntent(actor, this, cell);
 
+    public override bool CanExecute(Intent intent) => intent?.Target != null;
+
     public override bool Execute(Intent intent) {
+        if (!CanExecute(intent)) return false;
+
         Character main = intent.Target;
-
-        if (main == null) return false;
-
         main.ReceiveDamage(Damage);
 
         return true;

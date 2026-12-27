@@ -10,7 +10,7 @@ public class Move : Action {
 
     public override Intent Plan(Character actor, GridCell cell) => new MoveIntent(actor, this, cell);
 
-    public override bool Execute(Intent intent) {
+    public override bool CanExecute(Intent intent) {
         if (intent?.Actor == null || intent.Cell == null || !intent.Actor.IsAlive) {
             return false;
         }
@@ -22,10 +22,17 @@ public class Move : Action {
         }
 
         GridCell origin = OccupiedByHelper.FindCell(ownOccupants, actor);
-        if (origin == null) {
+        return origin != null;
+    }
+
+    public override bool Execute(Intent intent) {
+        if (!CanExecute(intent)) {
             return false;
         }
 
+        Character actor = intent.Actor;
+        Character[,] ownOccupants = Occupancy(actor).All;
+        GridCell origin = OccupiedByHelper.FindCell(ownOccupants, actor);
         GridCell destination = intent.Cell;
         Character other = OccupiedByHelper.Get(ownOccupants, destination.Row, destination.Column);
         ownOccupants[destination.Row, destination.Column] = actor;

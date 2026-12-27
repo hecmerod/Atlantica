@@ -31,18 +31,20 @@ public class ColumnAttack : Attack {
 
     public override Intent Plan(Character actor, GridCell cell) => new ColumnAttackIntent(actor, this, cell);
 
+    public override bool CanExecute(Intent intent) => MainTarget(intent) != null;
+
     public override bool Execute(Intent intent) {
-        Character main = MainTarget(intent);
-        if (main == null) {
+        if (!CanExecute(intent)) {
             return false;
         }
 
+        Character main = MainTarget(intent);
         main.ReceiveDamage(Damage);
         return true;
     }
 
     Character MainTarget(Intent intent) {
-        if (intent.Cell == null) return null;
+        if (intent?.Cell == null) return null;
 
         return AttackResolver.FirstLivingInColumn(
             TargetOccupants(intent.Actor),

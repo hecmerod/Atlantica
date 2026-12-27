@@ -97,13 +97,27 @@ public class AnimationController : MonoBehaviour {
         bool waitingInterval =
             state.HasLastStartTime && Time.time < state.LastStartTime + PlayInterval;
         bool waitingDeath = Time.time < state.DeathWaitUntil;
+        bool waitingPrevious = state.ResolveIndex < state.NextIndex;
 
-        if (blocked || waitingInterval || waitingDeath)
+        if (blocked || waitingInterval || waitingDeath || waitingPrevious)
             return;
 
         CharacterController view = FindCharacterView.Find(views, intent.Actor, intent.Side);
         IntentPreview.Show(intent);
         IntentPlay.Raise(intent);
+
+        if (intent.Action != null && !intent.Action.CanExecute(intent)) {
+            playback.View = view;
+            playback.EndTime = Time.time + PlayInterval;
+            playback.ClipPlayed = false;
+            playback.MoveTraveled = false;
+            playback.Started = true;
+            state.Executing.Add(intent);
+            state.LastStartTime = Time.time;
+            state.HasLastStartTime = true;
+            state.NextIndex++;
+            return;
+        }
 
         IntentPresentation presentation = StartIntentPresentation.Start(
             intent,

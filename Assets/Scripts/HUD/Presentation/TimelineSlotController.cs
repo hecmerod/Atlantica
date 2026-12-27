@@ -23,10 +23,14 @@ public class TimelineSlotController
     [SerializeField]
     Text action;
 
+    [SerializeField]
+    Text miss;
+
     Intent intent;
     bool hovered;
     bool createdClicked;
     bool played;
+    bool missed;
 
     void Awake() {
         Bind();
@@ -49,8 +53,10 @@ public class TimelineSlotController
 
         this.intent = intent;
         played = false;
+        missed = false;
         gameObject.SetActive(true);
         RefreshColor();
+        RefreshMiss();
 
         if (slotName != null) {
             slotName.text = SlotName(intent);
@@ -62,7 +68,9 @@ public class TimelineSlotController
     public void Hide() {
         intent = null;
         played = false;
+        missed = false;
         createdClicked = false;
+        RefreshMiss();
         HideDetails();
         if (hovered) {
             hovered = false;
@@ -172,7 +180,23 @@ public class TimelineSlotController
         if (intent != null && playedIntent == intent) {
             played = true;
             RefreshColor();
+            missed = intent.Action != null && !intent.Action.CanExecute(intent);
+            RefreshMiss();
         }
+    }
+
+    void RefreshMiss() {
+        if (miss == null) {
+            return;
+        }
+
+        if (missed) {
+            Color color = miss.color;
+            color.a = 1f;
+            miss.color = color;
+        }
+
+        miss.gameObject.SetActive(missed);
     }
 
     void RefreshColor() {
@@ -236,6 +260,11 @@ public class TimelineSlotController
         if (action == null) {
             Transform child = transform.Find("Action");
             action = child != null ? child.GetComponent<Text>() : null;
+        }
+
+        if (miss == null) {
+            Transform child = transform.Find("Miss");
+            miss = child != null ? child.GetComponent<Text>() : null;
         }
     }
 

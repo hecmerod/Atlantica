@@ -16,12 +16,13 @@ public class TelegraphedAttack : Attack {
         return new TelegraphedAttackIntent(actor, this, tracked);
     }
 
+    public override bool CanExecute(Intent intent) =>
+        TargetStillLegal(intent) && intent.Target != null;
+
     public override bool Execute(Intent intent) {
-        if (!TargetStillLegal(intent)) return false;
+        if (!CanExecute(intent)) return false;
 
         Character main = intent.Target;
-        if (main == null) return false;
-
         main.ReceiveDamage(Damage);
         return true;
     }
