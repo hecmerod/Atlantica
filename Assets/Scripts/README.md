@@ -128,7 +128,7 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
 
-`CharacterAnimationHelper` plays an `Animator` state or a legacy `Animation` clip and returns the clip length used for presentation timing.
+`CharacterAnimationHelper` plays `Animator` states on layer 0 and returns the clip length used for presentation timing. There is no legacy `Animation` path.
 
 Helpers:
 
@@ -244,13 +244,13 @@ Only controllers subscribe.
 
 - `Enter`: set `PostBattle` through `FightController.SetPhase`. If both sides still have living units, set `Review`, call `FightController.NotifyChanged`, and `FightController.Refresh`. If a side is wiped, `Refresh` only so the fight button hides and the turn stops
 
-`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays attack and death through the prefab `Animator` (`Attack` / `Death` / `Idle` on layer 0) when one is present, otherwise through legacy `Animation` clips on `Body`. It interpolates the prefab root for move travel.
+`AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays `Attack`, `Death`, and `Idle` on the prefab `Animator` (layer 0). Move travel interpolates the prefab root. `ResetBodyPose` only crossfades `Idle`.
 
 - `FightPresent`: copy `BattleSession.Intents` and schedule presentation
 - start each living intent only after the previous intent has resolved or been skipped, and 0.6s after the previous start. An intent starts only when no still-executing intent’s `Affected` contains that actor
 - skip a dead or null actor with no `IntentPlay` or `IntentResolve`
 - on start: show `IntentPreview`, raise `IntentPlay`. If the action cannot execute, skip the attack clip and move travel and wait 0.6s. Otherwise play the actor prefab attack clip when the action is `Attack` or `Heal` and a clip exists, otherwise wait 0.6s. A Move interpolates the actor root from the origin cell to the destination cell over 0.6s. A swap starts the living partner traveling destination to origin in the same window. If the destination has no living partner, every laying corpse view on that cell also travels destination to origin in the same window and stays in the death pose
-- when presentation ends: `ResetBodyPose` if an attack clip played (legacy: restore `Body` local pose; Animator: crossfade to `Idle`); finish actor, partner, and corpse move travel when those views exist
+- when presentation ends: `ResetBodyPose` if an attack clip played (crossfade to `Idle`); finish actor, partner, and corpse move travel when those views exist
 - raise `IntentResolve` after that presentation and after every earlier intent has resolved or been skipped
 - after `IntentResolve`, play death on newly dead views, hold the laying pose, and wait for the clip before the next intent start and before `PresentationEnd`
 - after every intent has resolved or been skipped: raise `PresentationEnd`
@@ -350,9 +350,7 @@ Read with `OccupiedByHelper.Get(BattleSession.Occupants(side).Living, row, colum
 2. Add it to a `BatallionSO` with row and column.
 3. Map the same `CharacterSO` to a prefab on `BattleInstantiator`.
 4. Keep runtime identity on `Character.Id`.
-5. Wire prefab presentation:
-   - **Allies**: legacy `Animation` on the root with a `Body` child; assign attack, move, and death clips on `CharacterController`. Move clip stays unused by fight presentation; move travel lerps the root. Do not add `AfflictionController`; spawn attaches `CharacterShared`.
-   - **Metin2 enemies**: `Animator` with `Idle`, `Attack`, and `Death` states; assign the matching FBX clips on `EnemyController` for duration; root `CapsuleCollider`. See `Assets/Assets/Enemies/Metin2/README.md`. Death plays after `IntentResolve` and holds the laying pose. Do not add `AfflictionController`; spawn attaches `CharacterShared`.
+5. Wire prefab presentation (allies and enemies use the same contract): `Animator` with `Idle`, `Attack`, and `Death` on layer 0; assign matching FBX clips on `AllyController` or `EnemyController` for duration; root `CapsuleCollider`. Move clip stays unused by fight presentation; move travel lerps the root. Death plays after `IntentResolve` and holds the laying pose. Do not add `AfflictionController`; spawn attaches `CharacterShared`. See `Assets/Assets/Enemies/Metin2/README.md` and `Assets/Assets/Allies/Metin2/README.md`.
 
 ### New controller reaction
 

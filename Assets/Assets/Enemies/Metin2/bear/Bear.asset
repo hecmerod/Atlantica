@@ -16,16 +16,18 @@ MonoBehaviour:
   life: 8
   speed: 8
   actions:
-  - rid: 7922508977454210356
+  - rid: 7219755673965822135
   - rid: 6839421771746792003
   references:
     version: 2
     RefIds:
     - rid: 6839421771746792003
       type: {class: Move, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 7922508977454210356
-      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
       data:
+        nameKey: 
+    - rid: 7219755673965822135
+      type: {class: ColumnAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
         mode: 0
-        damage: 2
+        damage: 5

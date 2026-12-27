@@ -25,29 +25,4 @@ public static class CharacterAnimationHelper {
         animator.CrossFadeInFixedTime(state, fade, 0, 0f);
         return clip.length;
     }
-
-    public static float PlayLegacy(Animation animation, AnimationClip clip, bool hold) {
-        if (clip == null || animation == null) {
-            return 0f;
-        }
-
-        animation.Stop();
-        if (hold) {
-            clip.wrapMode = WrapMode.ClampForever;
-        }
-
-        if (animation.GetClip(clip.name) == null) {
-            animation.AddClip(clip, clip.name);
-        }
-
-        animation.Play(clip.name);
-        if (hold) {
-            AnimationState state = animation[clip.name];
-            if (state != null) {
-                state.wrapMode = WrapMode.ClampForever;
-            }
-        }
-
-        return clip.length;
-    }
 }

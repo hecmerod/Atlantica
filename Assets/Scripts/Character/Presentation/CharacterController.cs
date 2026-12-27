@@ -14,9 +14,6 @@ public class CharacterController : MonoBehaviour {
     public BattleSide Side { get; private set; }
 
     [SerializeField]
-    Transform body;
-
-    [SerializeField]
     AnimationClip attackClip;
 
     [SerializeField]
@@ -24,11 +21,6 @@ public class CharacterController : MonoBehaviour {
 
     [SerializeField]
     AnimationClip deathClip;
-
-    Vector3 restLocalPosition;
-    Quaternion restLocalRotation;
-    Vector3 restLocalScale;
-    bool restPoseCaptured;
 
     Vector3 travelFrom;
     Vector3 travelTo;
@@ -38,7 +30,6 @@ public class CharacterController : MonoBehaviour {
     bool hasTravel;
 
     Animator animator;
-    Animation legacyAnimation;
 
     public bool HasAttackAnimation => HasClipForState(attackClip, AttackState);
     public bool HasMoveAnimation => HasClipForState(moveClip, MoveState);
@@ -47,8 +38,6 @@ public class CharacterController : MonoBehaviour {
 
     void Awake() {
         animator = GetComponentInChildren<Animator>();
-        legacyAnimation = GetComponent<Animation>();
-        CaptureRestPose();
     }
 
     public void Setup(Character character, int row, int column, BattleSide side) {
@@ -125,8 +114,7 @@ public class CharacterController : MonoBehaviour {
             return 0f;
         }
 
-        CaptureRestPose();
-        float duration = PlayPresentationClip(deathClip, DeathState, hold: true);
+        float duration = PlayPresentationClip(deathClip, DeathState);
         ApplyDeadAppearance();
         DisableCollider();
         DeathPresented = true;
@@ -138,27 +126,11 @@ public class CharacterController : MonoBehaviour {
             return;
         }
 
-        if (CharacterAnimationHelper.UsesAnimator(animator)) {
-            if (CharacterAnimationHelper.HasState(animator, IdleState)) {
-                animator.CrossFadeInFixedTime(IdleState, StateFade, 0, 0f);
-            }
-
+        if (!CharacterAnimationHelper.HasState(animator, IdleState)) {
             return;
         }
 
-        if (legacyAnimation != null) {
-            legacyAnimation.Stop();
-        }
-
-        Transform target = ResolveBody();
-        if (target == null) {
-            return;
-        }
-
-        CaptureRestPose();
-        target.localPosition = restLocalPosition;
-        target.localRotation = restLocalRotation;
-        target.localScale = restLocalScale;
+        animator.CrossFadeInFixedTime(IdleState, StateFade, 0, 0f);
     }
 
     bool HasClipForState(AnimationClip clip, string state) {
@@ -166,25 +138,11 @@ public class CharacterController : MonoBehaviour {
             return false;
         }
 
-        if (CharacterAnimationHelper.UsesAnimator(animator)) {
-            return CharacterAnimationHelper.HasState(animator, state);
-        }
-
-        return legacyAnimation != null;
+        return CharacterAnimationHelper.HasState(animator, state);
     }
 
-    float PlayPresentationClip(AnimationClip clip, string state, bool hold = false) {
-        if (clip == null) {
-            return 0f;
-        }
-
-        CaptureRestPose();
-
-        if (CharacterAnimationHelper.UsesAnimator(animator)) {
-            return CharacterAnimationHelper.PlayState(animator, state, clip, StateFade);
-        }
-
-        return CharacterAnimationHelper.PlayLegacy(legacyAnimation, clip, hold);
+    float PlayPresentationClip(AnimationClip clip, string state) {
+        return CharacterAnimationHelper.PlayState(animator, state, clip, StateFade);
     }
 
     void ApplyDeadAppearance() {
@@ -235,21 +193,5 @@ public class CharacterController : MonoBehaviour {
         if (collider != null) {
             collider.enabled = false;
         }
-    }
-
-    Transform ResolveBody() => body == null ? transform.Find("Body") : body;
-
-    void CaptureRestPose() {
-        if (restPoseCaptured)
-            return;
-
-        Transform target = ResolveBody();
-        if (target == null)
-            return;
-
-        restLocalPosition = target.localPosition;
-        restLocalRotation = target.localRotation;
-        restLocalScale = target.localScale;
-        restPoseCaptured = true;
     }
 }

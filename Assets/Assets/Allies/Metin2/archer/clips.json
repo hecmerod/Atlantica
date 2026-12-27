@@ -1,0 +1,82 @@
+{
+ "Idle": {
+  "src": "wait.gr2",
+  "frames": 40,
+  "sec": 1.3333333730697632
+ },
+ "Idle2": {
+  "src": "wait_1.gr2",
+  "frames": 60,
+  "sec": 2.0
+ },
+ "Walk": {
+  "src": "walk.gr2",
+  "frames": 24,
+  "sec": 0.8000000715255737
+ },
+ "Run": {
+  "src": "run.gr2",
+  "frames": 16,
+  "sec": 0.5333333611488342
+ },
+ "Attack1": {
+  "src": "attack.gr2",
+  "frames": 45,
+  "sec": 1.5000001192092896
+ },
+ "Attack2": {
+  "src": "attack_1.gr2",
+  "frames": 45,
+  "sec": 1.5000001192092896
+ },
+ "Hit_Front": {
+  "src": "damage.gr2",
+  "frames": 16,
+  "sec": 0.5333333611488342
+ },
+ "Hit_Front2": {
+  "src": "damage_1.gr2",
+  "frames": 16,
+  "sec": 0.5333333611488342
+ },
+ "Death_Front": {
+  "src": "dead.gr2",
+  "frames": 55,
+  "sec": 1.8333333730697632
+ },
+ "Knockdown_Front": {
+  "src": "damage_flying.gr2",
+  "frames": 30,
+  "sec": 1.0
+ },
+ "StandUp": {
+  "src": "falling_stand.gr2",
+  "frames": 35,
+  "sec": 1.1666667461395264
+ },
+ "Knockdown_Back": {
+  "src": "back_damage_flying.gr2",
+  "frames": 40,
+  "sec": 1.3333333730697632
+ },
+ "StandUp_Back": {
+  "src": "back_falling_stand.gr2",
+  "frames": 35,
+  "sec": 1.1666667461395264
+ },
+ "Skill_Gungsin": {
+  "src": "gungsin.gr2",
+  "frames": 45,
+  "sec": 1.5000001192092896
+ },
+ "Skill_Gwangyeok": {
+  "src": "gwangyeok.gr2",
+  "frames": 60,
+  "sec": 2.0
+ },
+ "Skill_Seomgwang": {
+  "src": "seomgwang.gr2",
+  "frames": 30,
+  "sec": 1.0
+ }
+}

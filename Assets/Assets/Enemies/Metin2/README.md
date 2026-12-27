@@ -2,7 +2,7 @@
 
 Folders under this path hold monsters imported from Metin2 (FBX rig, diffuse, `clips.json`, optional `job.json`). To use one in the enemy grid you need a battle-ready prefab, an `Enemy` ScriptableObject, battalion slots, and a mapping on `BattleInstantiator`.
 
-Allies use the legacy `Animation` component on a `Body` child. Metin2 enemies use **Mecanim** (`Animator` + `Animator Controller`). Fight presentation plays fixed state names on layer 0; clip references on `EnemyController` supply duration and “has animation” checks.
+Allies and enemies use the same **Mecanim** contract (`Animator` + `Animator Controller`). Fight presentation plays fixed state names on layer 0; clip references on `AllyController` or `EnemyController` supply duration and “has animation” checks. Ally battle prefabs live under `Assets/Assets/Allies/Metin2/`; keep existing `AllySO` assets under `Assets/Assets/Allies/ScriptableObjects/`.
 
 ## Folder contents
 

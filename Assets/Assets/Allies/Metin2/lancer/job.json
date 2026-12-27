@@ -1,0 +1,133 @@
+{
+  "query": "warrior_red_iron_lv61",
+  "source_dir": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior",
+  "model_gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/warrior_yongsin.GR2",
+  "unity_name": "WarriorRedIronLv61",
+  "unity_folder": "warriorRedIronLv61",
+  "out_dir": "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61",
+  "addon_dir": "/Users/hecmerod/Projects/Metin2ToUnity/wild-dog-unity-work/addon",
+  "textures": [
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/warrior_yongsin.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Diffuse.png",
+      "material_name": "warrior_yongsin"
+    },
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/warrior_face.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Face.png",
+      "material_name": "face"
+    },
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/client/item/weapon/weapon_junggeup_03.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Weapon.png",
+      "material_name": "weapon"
+    },
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/hair/hair_4_1.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Hair.png",
+      "material_name": "hair"
+    }
+  ],
+  "materials": [
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Diffuse.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Face.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Diffuse.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Diffuse.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Diffuse.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Weapon.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/allies/warriorRedIronLv61/WarriorRedIronLv61_Hair.png"
+  ],
+  "clips": [
+    {
+      "src": "wait",
+      "name": "Idle",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/wait.gr2"
+    },
+    {
+      "src": "wait_1",
+      "name": "Idle2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/wait_1.gr2"
+    },
+    {
+      "src": "walk",
+      "name": "Walk",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/walk.gr2"
+    },
+    {
+      "src": "run",
+      "name": "Run",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/run.gr2"
+    },
+    {
+      "src": "combo_01",
+      "name": "Attack1",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/combo_01.gr2"
+    },
+    {
+      "src": "combo_02",
+      "name": "Attack2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/combo_02.gr2"
+    },
+    {
+      "src": "damage",
+      "name": "Hit_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/damage.gr2"
+    },
+    {
+      "src": "damage_1",
+      "name": "Hit_Front2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/twohand_sword/damage_1.gr2"
+    },
+    {
+      "src": "dead",
+      "name": "Death_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/general/dead.gr2"
+    },
+    {
+      "src": "damage_flying",
+      "name": "Knockdown_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/general/damage_flying.gr2"
+    },
+    {
+      "src": "falling_stand",
+      "name": "StandUp",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/general/falling_stand.gr2"
+    },
+    {
+      "src": "back_damage_flying",
+      "name": "Knockdown_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/general/back_damage_flying.gr2"
+    },
+    {
+      "src": "back_falling_stand",
+      "name": "StandUp_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/general/back_falling_stand.gr2"
+    },
+    {
+      "src": "samyeon",
+      "name": "Skill_Samyeon",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/skill/samyeon.gr2"
+    },
+    {
+      "src": "palbang",
+      "name": "Skill_Palbang",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/skill/palbang.gr2"
+    },
+    {
+      "src": "geomgyeong",
+      "name": "Skill_Geomgyeong",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/skill/geomgyeong.gr2"
+    }
+  ],
+  "weapon": {
+    "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/item/weapon/03210.gr2",
+    "bone": "equip_right_hand"
+  },
+  "scale": 0.01,
+  "fps": 30,
+  "verify": false,
+  "keep_work": false,
+  "hair": {
+    "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/client/pc/warrior/hair/hair_4_1.gr2"
+  }
+}
