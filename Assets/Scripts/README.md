@@ -35,11 +35,11 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Affliction`, `AfflictionType`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, and `BurnAttack` are the concrete attacks. `Character` owns `Afflictions`. `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Affliction`, `AfflictionType`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, and `BurnAttack` are the concrete attacks. `Character` owns `Afflictions`. `Character.ReceiveDamage` subtracts `Life.Current` then raises `DamageReceived` when the amount is greater than 0. `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan` returns the matching `Intent` subclass. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
-**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
+**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `DamageController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `DamageReceived`. It filters to the parent character and spawns unparented world-space damage floaters. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
 
 `CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy` and copies the asset action list onto the runtime character. It does not copy afflictions. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
 
@@ -124,7 +124,7 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `ActionDetailsPanel.Show(details, action, icons, host, below)` fills the panel `Icon` (`Image`), `Title` (`Text`), and body `details` from `ActionLocale` and `FindActionIcon` using the caller-passed icon list, then reparents below `host` when asked. `Hide` deactivates and can reparent home.
 
-`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
+`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`, `DamageController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
 
 `LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
 
@@ -175,6 +175,7 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `FightPresent` | `FightController` | presentation scheduling started |
 | `IntentPlay` | `AnimationController` | intent being presented |
 | `IntentResolve` | `AnimationController` | intent about to execute |
+| `DamageReceived` | `Character.ReceiveDamage` | `Hit` (`Character`, `Amount`) when amount > 0 |
 | `PresentationEnd` | `AnimationController` | presentation scheduling finished |
 | `FightEnd` | `FightController` | resolution finished |
 
@@ -202,6 +203,7 @@ Input sources only raise events.
 - Action buttons raise `ActionClick`
 - Fight button raises `FightClick`
 - Timeline slots raise `TimelineHover` and `TimelineClick`
+- `Character.ReceiveDamage` raises `DamageReceived` when the amount is greater than 0
 - `BattleInstantiator` raises `BattleStart`
 - Showcase slots raise `AllyBatallionClick` / `EnemyBatallionClick`
 - Showcase Fight button raises `ShowcaseFightClick` (not `FightClick`)
@@ -252,6 +254,10 @@ Only controllers subscribe.
 - raise `IntentResolve` after that presentation and after every earlier intent has resolved or been skipped
 - after `IntentResolve`, play death on newly dead views, hold the laying pose, and wait for the clip before the next intent start and before `PresentationEnd`
 - after every intent has resolved or been skipped: raise `PresentationEnd`
+
+`DamageController`
+
+- `DamageReceived`: if the hit character is the parent `CharacterController.Character` and the unit collider exists, spawn an unparented red world `TextMesh` floater at collider top plus padding, float it up, fade alpha, then destroy it. Overlapping hits spawn overlapping floaters. `OnDisable` destroys leftovers
 
 `GridCellController`
 
@@ -356,7 +362,7 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`
+- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`, `DamageController`
 - Events: noun for the input or state, `Changed` or `Raised`
 - Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
 

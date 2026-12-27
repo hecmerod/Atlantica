@@ -10,7 +10,12 @@ public abstract class Character {
     public IReadOnlyList<Affliction> Afflictions => afflictions;
     public bool IsAlive => Life.IsAlive;
 
-    public void ReceiveDamage(int damage) => Life.Current -= damage;
+    public void ReceiveDamage(int damage) {
+        Life.Current -= damage;
+        if (damage > 0) {
+            DamageReceived.Raise(this, damage);
+        }
+    }
 
     public void ApplyAffliction(AfflictionType type, int turns, int value) {
         for (int i = 0; i < afflictions.Count; i++) {
