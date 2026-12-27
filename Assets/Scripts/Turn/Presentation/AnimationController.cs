@@ -28,14 +28,18 @@ public class AnimationController : MonoBehaviour {
     IEnumerator Present() {
         PresentationState state = new PresentationState(BattleSession.Intents);
 
-        while (state.HasPendingResolves || Time.time < state.DeathWaitUntil) {
+        while (
+            state.HasPendingResolves
+            || Time.time < state.DeathWaitUntil
+            || state.HasUnfinishedPresentations
+        ) {
             CharacterController[] views = FindObjectsByType<CharacterController>();
 
             FinishCompletedPresentations(state);
             ResolveReadyIntents(state, views);
 
             if (!state.HasPendingResolves) {
-                if (Time.time < state.DeathWaitUntil) {
+                if (Time.time < state.DeathWaitUntil || state.HasUnfinishedPresentations) {
                     yield return null;
                     continue;
                 }
@@ -69,7 +73,7 @@ public class AnimationController : MonoBehaviour {
                 continue;
             }
 
-            if (!playback.Started || !playback.PresentationFinished) {
+            if (!playback.Started || Time.time < playback.ResolveTime) {
                 break;
             }
 
@@ -97,7 +101,14 @@ public class AnimationController : MonoBehaviour {
         bool waitingInterval =
             state.HasLastStartTime && Time.time < state.LastStartTime + PlayInterval;
         bool waitingDeath = Time.time < state.DeathWaitUntil;
-        bool waitingPrevious = state.ResolveIndex < state.NextIndex;
+        bool waitingPrevious = false;
+        for (int i = 0; i < state.NextIndex; i++) {
+            IntentPlayback previous = state.Playbacks[i];
+            if (previous.Started && !previous.Skipped && !previous.PresentationFinished) {
+                waitingPrevious = true;
+                break;
+            }
+        }
 
         if (blocked || waitingInterval || waitingDeath || waitingPrevious)
             return;
@@ -109,6 +120,7 @@ public class AnimationController : MonoBehaviour {
         if (intent.Action != null && !intent.Action.CanExecute(intent)) {
             playback.View = view;
             playback.EndTime = Time.time + PlayInterval;
+            playback.ResolveTime = Time.time + PlayInterval;
             playback.ClipPlayed = false;
             playback.MoveTraveled = false;
             playback.Started = true;
@@ -132,6 +144,7 @@ public class AnimationController : MonoBehaviour {
         playback.PartnerView = presentation.PartnerView;
         playback.CorpseViews = presentation.CorpseViews;
         playback.EndTime = Time.time + presentation.Duration;
+        playback.ResolveTime = Time.time + presentation.ResolveDelay;
         playback.ClipPlayed = presentation.ClipPlayed;
         playback.MoveTraveled = presentation.MoveTraveled;
         playback.Started = true;

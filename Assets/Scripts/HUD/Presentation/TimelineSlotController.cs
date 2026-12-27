@@ -38,7 +38,7 @@ public class TimelineSlotController
 
     void OnEnable() {
         CharacterSelection.Changed += OnSelectionChanged;
-        IntentPlay.Raised += OnIntentPlay;
+        IntentResolve.Raised += OnIntentResolve;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         RefreshColor();
     }
@@ -119,7 +119,7 @@ public class TimelineSlotController
 
     void OnDisable() {
         CharacterSelection.Changed -= OnSelectionChanged;
-        IntentPlay.Raised -= OnIntentPlay;
+        IntentResolve.Raised -= OnIntentResolve;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
 
         if (!hovered) {
@@ -180,8 +180,8 @@ public class TimelineSlotController
         RefreshColor();
     }
 
-    void OnIntentPlay(Intent playedIntent) {
-        if (intent != null && playedIntent == intent) {
+    void OnIntentResolve(Intent resolvedIntent) {
+        if (intent != null && resolvedIntent == intent) {
             played = true;
             RefreshColor();
             missed = intent.Action != null && !intent.Action.CanExecute(intent);

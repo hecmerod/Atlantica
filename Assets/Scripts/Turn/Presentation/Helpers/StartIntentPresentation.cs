@@ -2,6 +2,7 @@ using UnityEngine;
 
 public struct IntentPresentation {
     public float Duration;
+    public float ResolveDelay;
     public bool ClipPlayed;
     public bool MoveTraveled;
     public CharacterController PartnerView;
@@ -17,15 +18,30 @@ public static class StartIntentPresentation {
         CharacterController[] views,
         float interval
     ) {
-        IntentPresentation presentation = new IntentPresentation { Duration = interval };
+        IntentPresentation presentation = new IntentPresentation {
+            Duration = interval,
+            ResolveDelay = interval
+        };
 
         if (
             (intent.Action is Attack || intent.Action is Heal)
             && view != null
             && view.HasAttackAnimation
         ) {
-            presentation.Duration = view.PlayAttack();
-            presentation.ClipPlayed = true;
+            float clipLength = view.PlayAttack();
+            if (clipLength > 0f) {
+                presentation.Duration = clipLength;
+                presentation.ClipPlayed = true;
+                presentation.ResolveDelay = Mathf.Min(
+                    clipLength * CharacterController.AttackImpactNormalizedTime,
+                    clipLength
+                );
+            } else {
+                presentation.Duration = interval;
+                presentation.ResolveDelay = interval;
+                presentation.ClipPlayed = false;
+            }
+
             return presentation;
         }
 
@@ -71,6 +87,7 @@ public static class StartIntentPresentation {
             }
 
             presentation.Duration = interval;
+            presentation.ResolveDelay = interval;
             presentation.MoveTraveled = true;
         }
 

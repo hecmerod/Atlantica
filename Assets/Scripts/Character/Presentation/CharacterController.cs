@@ -8,6 +8,7 @@ public class CharacterController : MonoBehaviour {
     public const string DeathState = "Death";
     public const string HitState = "Hit_Front";
     public const float StateFade = 0.1f;
+    public const float AttackImpactNormalizedTime = 0.4f;
 
     public Character Character { get; private set; }
     public int Row { get; private set; }

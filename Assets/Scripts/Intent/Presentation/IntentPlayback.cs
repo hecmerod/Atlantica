@@ -4,6 +4,7 @@ public sealed class IntentPlayback {
     public CharacterController PartnerView;
     public CharacterController[] CorpseViews;
     public float EndTime;
+    public float ResolveTime;
     public bool ClipPlayed;
     public bool MoveTraveled;
     public bool PresentationFinished;
