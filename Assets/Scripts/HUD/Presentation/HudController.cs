@@ -28,7 +28,8 @@ public class HudController : MonoBehaviour {
 
     void ApplyFightLabel() {
         if (fightLabel != null) {
-            string text = HudLocale.Text("Fight");
+            string key = BattleSession.Phase == BattlePhase.Review ? "Continue" : "Fight";
+            string text = HudLocale.Text(key);
             if (!string.IsNullOrEmpty(text)) {
                 fightLabel.text = text;
             }
@@ -44,7 +45,9 @@ public class HudController : MonoBehaviour {
         FightBegin.Raised += OnFightBegin;
         IntentResolve.Raised += OnIntentResolve;
         TimelineClick.Raised += OnTimelineClick;
+        Phase.Changed += OnPhaseChanged;
         LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        ApplyFightLabel();
     }
 
     void OnDisable() {
@@ -56,11 +59,17 @@ public class HudController : MonoBehaviour {
         FightBegin.Raised -= OnFightBegin;
         IntentResolve.Raised -= OnIntentResolve;
         TimelineClick.Raised -= OnTimelineClick;
+        Phase.Changed -= OnPhaseChanged;
         LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
     }
 
     void OnLocaleChanged(Locale _) {
         ApplyFightLabel();
+    }
+
+    void OnPhaseChanged(BattlePhase _) {
+        ApplyFightLabel();
+        RefreshPresented();
     }
 
     public void RefreshLife() {
@@ -72,7 +81,7 @@ public class HudController : MonoBehaviour {
     }
 
     public void Show(Character character) {
-        if (FightController.IsFighting) {
+        if (BattleSession.Phase != BattlePhase.Planification) {
             return;
         }
 
@@ -101,10 +110,6 @@ public class HudController : MonoBehaviour {
     }
 
     void RefreshPresented() {
-        if (FightController.IsFighting) {
-            return;
-        }
-
         Character occupant = OccupantOf(CellHover.Current);
         if (occupant != null && occupant.IsAlive) {
             Present(occupant);
@@ -128,6 +133,11 @@ public class HudController : MonoBehaviour {
         }
 
         lifeBar?.Show(character);
+        if (BattleSession.Phase != BattlePhase.Planification) {
+            HideActions();
+            return;
+        }
+
         Character source = selected is Ally && selected.IsAlive ? selected : character;
         if (source is Ally) {
             ShowActions(source.Actions);
@@ -149,7 +159,7 @@ public class HudController : MonoBehaviour {
     }
 
     void OnCellClick(GridCellController cell) {
-        if (FightController.IsFighting || cell?.Cell == null) {
+        if (BattleSession.Phase != BattlePhase.Planification || cell?.Cell == null) {
             return;
         }
 
@@ -175,7 +185,11 @@ public class HudController : MonoBehaviour {
     }
 
     void OnCharacterClick(CharacterController view) {
-        if (FightController.IsFighting || view?.Character == null || !view.Character.IsAlive) {
+        if (
+            BattleSession.Phase != BattlePhase.Planification
+            || view?.Character == null
+            || !view.Character.IsAlive
+        ) {
             return;
         }
 
@@ -196,6 +210,10 @@ public class HudController : MonoBehaviour {
     }
 
     void OnWorldClick() {
+        if (BattleSession.Phase != BattlePhase.Planification) {
+            return;
+        }
+
         Hide();
         CellSelection.Clear();
         RefreshPresented();
@@ -203,7 +221,7 @@ public class HudController : MonoBehaviour {
 
     void OnTimelineClick(Intent intent) {
         if (
-            FightController.IsFighting
+            BattleSession.Phase != BattlePhase.Planification
             || intent == null
             || intent.Actor == null
             || intent.Side == BattleSide.Enemy
@@ -242,7 +260,7 @@ public class HudController : MonoBehaviour {
 
     void OnActionClick(Action action) {
         if (
-            FightController.IsFighting
+            BattleSession.Phase != BattlePhase.Planification
             || selected is not Ally
             || !selected.IsAlive
             || action == null

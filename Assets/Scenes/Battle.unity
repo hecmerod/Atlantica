@@ -3239,6 +3239,8 @@ GameObject:
   - component: {fileID: 982897217}
   - component: {fileID: 982897218}
   - component: {fileID: 982897219}
+  - component: {fileID: 982897220}
+  - component: {fileID: 982897221}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -3407,6 +3409,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FightController
   fightButton: {fileID: 304297686}
+  preBattle: {fileID: 982897220}
+  postBattle: {fileID: 982897221}
 --- !u!114 &982897219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3419,6 +3423,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3087a2cc0b1c4324a362ce3f0559f4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimationController
+--- !u!114 &982897220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982897211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb33ec3ac7374b74b1b9e4f1cceae698, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PreBattleController
+  fight: {fileID: 982897218}
+--- !u!114 &982897221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982897211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f894409c492c41b8b84bb8fd38da2b99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PostBattleController
+  fight: {fileID: 982897218}
 --- !u!1 &991734751
 GameObject:
   m_ObjectHideFlags: 0

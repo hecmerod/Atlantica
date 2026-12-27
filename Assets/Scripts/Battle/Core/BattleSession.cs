@@ -17,6 +17,12 @@ public static partial class BattleSession {
 
     public static IReadOnlyList<Intent> Intents => intents;
 
+    public static BattlePhase Phase { get; private set; }
+
+    public static void SetPhase(BattlePhase phase) {
+        Phase = phase;
+    }
+
     public static void Set(
         BatallionSO allies,
         BatallionSO enemies,
@@ -35,6 +41,7 @@ public static partial class BattleSession {
         FillOccupiedBy(allies, BattleSide.Ally);
         FillOccupiedBy(enemies, BattleSide.Enemy);
         ClearIntents();
+        Phase = BattlePhase.Planification;
     }
 
     public static void ClearIntents() {

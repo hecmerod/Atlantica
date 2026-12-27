@@ -51,9 +51,13 @@ public class TimelineSlotController
             createdClicked = false;
         }
 
+        bool sameIntent = this.intent == intent;
         this.intent = intent;
-        played = false;
-        missed = false;
+        if (!sameIntent) {
+            played = false;
+            missed = false;
+        }
+
         gameObject.SetActive(true);
         RefreshColor();
         RefreshMiss();

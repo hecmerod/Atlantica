@@ -35,7 +35,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 **ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Action`, `Attack`, `Move`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack` are the concrete attacks. `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan` returns the matching `Intent` subclass. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
@@ -51,14 +51,15 @@ Actions own legality, planning, and execution. Intents own `Affected`. `Action.P
 - `AllyGrid` / `EnemyGrid`
 - `AllyOccupants` / `EnemyOccupants` (`Occupancy` with living and dead on the grid)
 - current-turn `Intents`
+- `Phase` (`BattlePhase`: `Planification`, `PreBattle`, `Battle`, `PostBattle`, `Review`)
 
-`BattleSession.Set` creates the grids, builds runtime battalions, allocates occupancy, fills each cell from the ScriptableObject members, and clears intents.
+`BattleSession.Set` creates the grids, builds runtime battalions, allocates occupancy, fills each cell from the ScriptableObject members, clears intents, and resets `Phase` to `Planification`. `FightController.SetPhase` is the only write path for battle presentation phase: it updates `BattleSession` and `Phase`. `PreBattleController` and `PostBattleController` call `FightController.SetPhase` only; they do not call `BattleSession.SetPhase` or `Phase.Set` directly.
 
 `Batallion.RegisterDeath(character)` removes a dead unit from `Characters`, appends it to `Dead` (idempotent), and returns if the character is null or still alive.
 
 `Batallion.HasLiving` is true when `Characters` still has members.
 
-`BattleSide` is `Ally` or `Enemy`. `Character.Side()` returns the actor’s side. `BattleSession.Occupants(side)`, `BattleSession.Grid(side)`, and `BattleSession.Batallion(side)` return the matching session objects.
+`BattleSide` is `Ally` or `Enemy`. `BattlePhase` is the turn sequence `Planification`, `PreBattle`, `Battle`, `PostBattle`, `Review`. `Character.Side()` returns the actor’s side. `BattleSession.Occupants(side)`, `BattleSession.Grid(side)`, and `BattleSession.Batallion(side)` return the matching session objects.
 
 `BattleSession.RegisterDeath(character, side)` calls the matching battalion’s `RegisterDeath`. Dead units stay on the grid in `Occupancy.All` until moved or overwritten.
 
@@ -97,7 +98,7 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 - `CellsToMove(actor, occupants)` returns every in-bounds cell except the actor’s current cell, including occupied cells (pass `Occupancy.All`). Empty cells clear the origin. Occupied cells swap: living partner or dead occupant moves to the origin.
 
-`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Pending`, `Wait`, `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
+`HudLocale` looks up HUD label text from the Unity Localization table collection `HUD` in `Assets/Localization/HUD`. Keys are `Attack`, `Move`, `Skill`, `Fight`, `Continue`, `Pending`, `Wait`, `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, and `ColumnAttack`. `Text(string)` takes a key directly. Action buttons use the action `NameKey`. `TimelineSlotController` uses `Pending`, the planned action `NameKey`, or `Wait`. `HudController` applies the Fight or Continue label, and `ShowcaseHudController` applies the Showcase Fight label. Those controllers listen to `LocalizationSettings.SelectedLocaleChanged` and reapply their labels live so changing the language from the overlay updates the current scene without reloading.
 
 `MenuLocale` looks up menu text from the Unity Localization table collection `Menu` in `Assets/Localization/Menu`. Keys are `Title`, `Language`, `Close`, `Locale.en`, and `Locale.es`.
 
@@ -162,14 +163,14 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `CharacterClick` | `ClickController` | clicked `CharacterController` |
 | `WorldClick` | `ClickController` | click that hit neither character nor cell |
 | `ActionClick` | Action button | clicked `Action` |
-| `FightClick` | Fight button | none |
+| `FightClick` | Fight button | none. `Planification` starts the sequence; `Review` continues |
 | `AllyBatallionClick` | `ShowcaseBatallionSlotController` | clicked ally `BatallionSO` |
 | `EnemyBatallionClick` | `ShowcaseBatallionSlotController` | clicked enemy `BatallionSO` |
 | `ShowcaseFightClick` | Showcase Fight button | none |
 | `TimelineHover` | `TimelineSlotController` | hovered `Intent` |
 | `TimelineClick` | `TimelineSlotController` | clicked `Intent` |
 | `BattleStart` | `BattleInstantiator` | battle finished spawning |
-| `TurnBegin` | `FightController` | next planning turn |
+| `TurnBegin` | `FightController` | next Planification turn |
 | `FightBegin` | `FightController` | resolution started |
 | `FightPresent` | `FightController` | presentation scheduling started |
 | `IntentPlay` | `AnimationController` | intent being presented |
@@ -185,7 +186,8 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `CellSelection` | `HudController` | `GridCellController` |
 | `ActionTargets` | `HudController` | grid cells, `FightController`, action buttons |
 | `IntentPreview` | `TimelineController`, `FightController`, `AnimationController` | grid cells |
-| `FightController.Changed` | `FightController` after intent writes, and when `IsFighting` flips | timeline, fight button. The list itself is read from `BattleSession.Intents` |
+| `Phase` | `FightController` | `HudController` Fight/Continue label, `FightController.Refresh` |
+| `FightController.Changed` | `FightController` after intent writes, when `IsFighting` flips, and after phase writes | timeline, fight button. The list itself is read from `BattleSession.Intents` |
 | `AllyBatallionSelection` | `ShowcaseHudController` | showcase slots, `ShowcaseInstantiator`, fight button |
 | `EnemyBatallionSelection` | `ShowcaseHudController` | showcase slots, `ShowcaseInstantiator`, fight button |
 
@@ -208,24 +210,37 @@ Only controllers subscribe.
 
 `HudController`
 
-- `CellHover`: if the hovered cell has a living occupant (`OccupiedByHelper.Get` on `BattleSession.Occupants(cell.Side).Living`), present that character’s HUD (life bar; buttons if Ally) without writing `CharacterSelection`, `CellSelection`, or targets. When hover is empty or cleared, present `CharacterSelection.Current` if set, else hide HUD visuals
-- Action buttons show the selected ally’s actions when one is selected, and the hovered ally’s actions only when none is selected
-- `CellClick`: on a completed action-target click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
-- `CharacterClick`: on a completed action-target click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
-- `WorldClick`: hide and clear `CellSelection`
-- `ActionClick`: if the selected ally owns the action, call `ActionTargets.Show(selected, action, action.LegalCells(selected))`
+- `CellHover`: if the hovered cell has a living occupant (`OccupiedByHelper.Get` on `BattleSession.Occupants(cell.Side).Living`), present that character’s HUD (life bar; buttons if Ally and `BattleSession.Phase` is `Planification`) without writing `CharacterSelection`, `CellSelection`, or targets. When hover is empty or cleared, present `CharacterSelection.Current` if set, else hide HUD visuals. Hover life-bar presentation stays available outside `Planification`
+- Action buttons show the selected ally’s actions when one is selected, and the hovered ally’s actions only when none is selected. Action buttons stay hidden unless `BattleSession.Phase` is `Planification`, including `Review`
+- `CellClick`: only in `Planification`. On a completed action-target click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
+- `CharacterClick`: only in `Planification`. On a completed action-target click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
+- `WorldClick`: only in `Planification`. Hide and clear `CellSelection`
+- `ActionClick`: only in `Planification`. If the selected ally owns the action, call `ActionTargets.Show(selected, action, action.LegalCells(selected))`
 - `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life on the presented character
-- `TimelineClick`: if the intent is an ally, `Show(intent.Actor)`
+- `TimelineClick`: only in `Planification`. If the intent is an ally, `Show(intent.Actor)`
+- `Phase.Changed` and locale changes: apply `Fight` in `Planification` and `Continue` in `Review`
 
 `FightController`
 
-- `BattleStart` / `TurnBegin`: build intents onto `BattleSession`, then raise `Changed`
-- `CellClick`: if action targeting is active and the cell is legal for that action, store the planned intent on `BattleSession` and raise `Changed`
-- `CharacterClick`: if action targeting is active and the character’s cell is legal for that action, store the planned intent on `BattleSession` and raise `Changed`
-- `FightClick`: start resolution when every intent is ready. Set resolving/`IsFighting`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
+- owns the turn sequence `Planification` → `PreBattle` → `Battle` → `PostBattle` → `Review` and exposes `SetPhase`, `NotifyChanged`, `StartBattle`, and `Refresh` for phase controllers
+- `IsFighting` stays true only during `Battle` resolution (`FightBegin` through `PresentationEnd`)
+- `BattleStart` / `TurnBegin`: enter `Planification`, build intents onto `BattleSession`, then raise `Changed`
+- `CellClick`: only in `Planification`. If action targeting is active and the cell is legal for that action, store the planned intent on `BattleSession` and raise `Changed`
+- `CharacterClick`: only in `Planification`. If action targeting is active and the character’s cell is legal for that action, store the planned intent on `BattleSession` and raise `Changed`
+- `FightClick`: in `Planification` when every intent is ready, delegate to `PreBattleController.Enter`. In `Review`, raise `TurnBegin`. Ignore other phases
+- `StartBattle`: set resolving/`IsFighting`, enter `Battle`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
 - `IntentResolve`: execute `Action`. A miss still applies no damage. Refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active. After a successful move it refreshes views and Places displaced corpses. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active.
-- `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, then `TurnBegin` if both sides still have living units
+- `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, raise `Changed`, then delegate to `PostBattleController.Enter`
+- Fight button: show in `Planification` when ready and both sides live; show in `Review` when both sides live; hide in `PreBattle`, `Battle`, `PostBattle`, and when a side has no living units
+
+`PreBattleController`
+
+- `Enter`: set `PreBattle` through `FightController.SetPhase`, then call `FightController.StartBattle`
+
+`PostBattleController`
+
+- `Enter`: set `PostBattle` through `FightController.SetPhase`. If both sides still have living units, set `Review`, call `FightController.NotifyChanged`, and `FightController.Refresh`. If a side is wiped, `Refresh` only so the fight button hides and the turn stops
 
 `AnimationController` lives in `Turn/Presentation` because it owns fight presentation scheduling. `CharacterController` plays attack and death through the prefab `Animator` (`Attack` / `Death` / `Idle` on layer 0) when one is present, otherwise through legacy `Animation` clips on `Body`. It interpolates the prefab root for move travel.
 
@@ -250,7 +265,7 @@ Only controllers subscribe.
 
 - on enable, show `BattleSession.Intents`
 - `FightController.Changed`: refresh slots
-- `TimelineHover`: show or clear `IntentPreview`; on `IntentPreviewArrows` in `Battle.unity`, `TelegraphedPreviewArrowController` draws a tapered parabolic purple arrow from actor chest to target only for `TelegraphedAttackIntent`. `MovePreviewArrowController` draws a wide grey floor ribbon from the actor stand position to the destination cell stand position only for `MoveIntent`; when `MoveIntent.Affected` has the destination occupant, a second ribbon on the other side of the path returns that occupant to the origin. A Move does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow
+- `TimelineHover`: show or clear `IntentPreview`; on `IntentPreviewArrows` in `Battle.unity`, `TelegraphedPreviewArrowController` draws a tapered parabolic purple arrow from actor chest to target only for `TelegraphedAttackIntent`. `MovePreviewArrowController` draws a wide grey floor ribbon from the actor stand position to the destination cell stand position only for `MoveIntent`; when `MoveIntent.Affected` has the destination occupant, a second ribbon on the other side of the path returns that occupant to the origin. A Move does not use a target view, so the arrow tip does not shift. A null `Cell` draws no arrow. `Review` uses this same hover path to inspect resolved intents
 - owns the shared action `Details` panel and icon list used when a timeline slot is hovered
 
 `TimelineSlotController`
@@ -258,7 +273,7 @@ Only controllers subscribe.
 - pointer enter/exit raises `TimelineHover` and shows the shared `Details` panel (`ActionDetailsPanel` + `ActionLocale` from the planned action, icon from `TimelineController.Icons`) below the slot when the intent has an action. Pending and Wait show no panel
 - pointer click raises `TimelineClick`
 - `CharacterSelection.Changed`: slot color; selected ally blue, created ally intent green, created ally intent blue after that slot is clicked, enemy intents red
-- `IntentPlay`: fade the matching slot after that intent’s presentation starts; if the intent has an action and `CanExecute` is false, show the slot’s Miss child. `Show` restores full opacity and hides the cross
+- `IntentPlay`: fade the matching slot after that intent’s presentation starts; if the intent has an action and `CanExecute` is false, show the slot’s Miss child. `Show` keeps played fade and the Miss cross when the same `Intent` instance is shown again, so `Review` refresh does not wipe the battle record. A different intent restores full opacity and hides the cross
 
 `ActionButtonController`
 
@@ -287,10 +302,10 @@ Only controllers subscribe.
 
 1. Showcase picker selects battalions; Fight calls `BattleSession.Set` then loads `Battle`. Alternate: Overworld `BattleStarter` still does the same with its serialized pair.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
-3. `FightController` builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
-4. The player selects an ally, chooses an action, and clicks a legal cell or character for that action.
-5. Fight starts when every intent has an action. `FightController` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent only after the previous intent has resolved or been skipped, and 0.6s after the previous start, so the miss check matches later `Execute`. An intent waits if a still-executing intent’s `Affected` contains its actor. Each start previews the intent and raises `IntentPlay`. A missed intent shows a cross on its timeline slot when presentation starts. A miss skips the attack clip and move travel and still waits 0.6s. A hit plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`. Attack intents resolve through `Attack.Execute` against `Intent.Cell` occupancy on the opposing grid; vertical attacks also damage living occupants behind that cell in the same column.
-6. If both sides still have living units, `TurnBegin` starts the next planning turn.
+3. `FightController` enters `Planification`, builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
+4. In `Planification` the player selects an ally, chooses an action, and clicks a legal cell or character for that action. The Fight button starts the sequence when every intent has an action.
+5. `PreBattleController` sets `PreBattle` and immediately calls `StartBattle`. `Battle` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent only after the previous intent has resolved or been skipped, and 0.6s after the previous start, so the miss check matches later `Execute`. An intent waits if a still-executing intent’s `Affected` contains its actor. Each start previews the intent and raises `IntentPlay`. A missed intent shows a cross on its timeline slot when presentation starts. A miss skips the attack clip and move travel and still waits 0.6s. A hit plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs after that presentation and in speed order. Damage applies on resolve. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` and `FightEnd`.
+6. `PostBattleController` sets `PostBattle`. If a side is wiped, the fight button hides and the turn stops. If both sides still have living units, it enters `Review`, keeps the resolved intents on the timeline so the player can hover them, and shows `Continue` on the Fight button. Continue raises `TurnBegin`, which rebuilds pending and enemy intents and returns to `Planification`.
 
 Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.
 
@@ -341,7 +356,7 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `AnimationController`
+- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`
 - Events: noun for the input or state, `Changed` or `Raised`
 - Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
 

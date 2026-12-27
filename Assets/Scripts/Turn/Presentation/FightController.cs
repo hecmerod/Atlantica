@@ -9,6 +9,12 @@ public partial class FightController : MonoBehaviour {
     [SerializeField]
     Button fightButton;
 
+    [SerializeField]
+    PreBattleController preBattle;
+
+    [SerializeField]
+    PostBattleController postBattle;
+
     bool resolving;
 
     public static bool IsFighting { get; private set; }
@@ -16,7 +22,11 @@ public partial class FightController : MonoBehaviour {
 
     public static bool IsReady {
         get {
-            if (IsFighting || BattleSession.Intents.Count == 0) {
+            if (
+                IsFighting
+                || BattleSession.Phase != BattlePhase.Planification
+                || BattleSession.Intents.Count == 0
+            ) {
                 return false;
             }
 
@@ -31,6 +41,14 @@ public partial class FightController : MonoBehaviour {
     }
 
     void Awake() {
+        if (preBattle == null) {
+            preBattle = GetComponent<PreBattleController>();
+        }
+
+        if (postBattle == null) {
+            postBattle = GetComponent<PostBattleController>();
+        }
+
         if (fightButton != null) {
             fightButton.onClick.AddListener(FightClick.Raise);
             fightButton.gameObject.SetActive(false);
@@ -39,6 +57,7 @@ public partial class FightController : MonoBehaviour {
 
     void OnEnable() {
         Changed += OnTurnChanged;
+        Phase.Changed += OnPhaseChanged;
         BattleStart.Raised += Begin;
         TurnBegin.Raised += Begin;
         CellClick.Raised += OnCellClick;
@@ -51,6 +70,7 @@ public partial class FightController : MonoBehaviour {
 
     void OnDisable() {
         Changed -= OnTurnChanged;
+        Phase.Changed -= OnPhaseChanged;
         BattleStart.Raised -= Begin;
         TurnBegin.Raised -= Begin;
         CellClick.Raised -= OnCellClick;
@@ -61,8 +81,9 @@ public partial class FightController : MonoBehaviour {
     }
 
     public static void Begin() {
-        BattleSession.ClearIntents();
         IsFighting = false;
+        BattleSession.ClearIntents();
+        SetPhase(BattlePhase.Planification);
 
         if (BattleSession.Allies?.Characters == null || BattleSession.Enemies?.Characters == null) {
             Changed?.Invoke(BattleSession.Intents);
@@ -84,7 +105,12 @@ public partial class FightController : MonoBehaviour {
     }
 
     static void SetIntent(Intent intent) {
-        if (IsFighting || intent?.Actor == null || !intent.Actor.IsAlive) {
+        if (
+            IsFighting
+            || BattleSession.Phase != BattlePhase.Planification
+            || intent?.Actor == null
+            || !intent.Actor.IsAlive
+        ) {
             return;
         }
 
@@ -96,6 +122,7 @@ public partial class FightController : MonoBehaviour {
     static void TryAssign(GridCell cell, BattleSide side) {
         if (
             IsFighting
+            || BattleSession.Phase != BattlePhase.Planification
             || !ActionTargets.IsActive
             || cell == null
             || ActionTargets.Actor == null
@@ -154,13 +181,31 @@ public partial class FightController : MonoBehaviour {
         Refresh();
     }
 
+    void OnPhaseChanged(BattlePhase _) {
+        Refresh();
+    }
+
     void OnFight() {
-        if (resolving || !IsReady) {
+        if (BattleSession.Phase == BattlePhase.Review) {
+            Continue();
             return;
         }
 
+        if (
+            BattleSession.Phase != BattlePhase.Planification
+            || resolving
+            || !IsReady
+        ) {
+            return;
+        }
+
+        preBattle.Enter();
+    }
+
+    public void StartBattle() {
         resolving = true;
         IsFighting = true;
+        SetPhase(BattlePhase.Battle);
         Changed?.Invoke(BattleSession.Intents);
         Refresh();
         FightBegin.Raise();
@@ -177,12 +222,25 @@ public partial class FightController : MonoBehaviour {
         IsFighting = false;
         resolving = false;
         FightEnd.Raise();
+        Changed?.Invoke(BattleSession.Intents);
+        postBattle.Enter();
+    }
 
-        if (BattleSession.Allies.HasLiving && BattleSession.Enemies.HasLiving) {
-            TurnBegin.Raise();
-        } else {
-            Refresh();
+    void Continue() {
+        if (BattleSession.Phase != BattlePhase.Review) {
+            return;
         }
+
+        TurnBegin.Raise();
+    }
+
+    public static void SetPhase(BattlePhase phase) {
+        BattleSession.SetPhase(phase);
+        Phase.Set(phase);
+    }
+
+    public static void NotifyChanged() {
+        Changed?.Invoke(BattleSession.Intents);
     }
 
     void OnIntentResolve(Intent intent) {
@@ -271,14 +329,25 @@ public partial class FightController : MonoBehaviour {
         }
     }
 
-    void Refresh() {
-        if (fightButton != null) {
-            fightButton.gameObject.SetActive(
-                IsReady
-                    && BattleSession.Allies.HasLiving
-                    && BattleSession.Enemies.HasLiving
-            );
+    public void Refresh() {
+        if (fightButton == null) {
+            return;
         }
+
+        bool bothLiving =
+            BattleSession.Allies != null
+            && BattleSession.Enemies != null
+            && BattleSession.Allies.HasLiving
+            && BattleSession.Enemies.HasLiving;
+
+        bool show = false;
+        if (bothLiving && BattleSession.Phase == BattlePhase.Planification) {
+            show = IsReady;
+        } else if (bothLiving && BattleSession.Phase == BattlePhase.Review) {
+            show = true;
+        }
+
+        fightButton.gameObject.SetActive(show);
     }
 
 }

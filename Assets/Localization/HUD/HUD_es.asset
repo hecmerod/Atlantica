@@ -28,6 +28,7 @@ MonoBehaviour:
   - rid: 7219755646873240043
   - rid: 7219755646873240044
   - rid: 7219755646873240045
+  - rid: 7219755646873240046
   references:
     version: 2
     RefIds:
@@ -108,3 +109,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Columna
+    - rid: 7219755646873240046
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000012
+        m_Metadata:
+          m_Items: []
+        m_Value: Continuar

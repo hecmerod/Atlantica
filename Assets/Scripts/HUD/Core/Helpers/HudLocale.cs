@@ -10,8 +10,7 @@ public static class HudLocale {
             LocalizedString s = new LocalizedString();
             s.SetReference("HUD", key);
             return s.GetLocalizedString();
-        }
-        catch {
+        } catch {
             return "";
         }
     }
