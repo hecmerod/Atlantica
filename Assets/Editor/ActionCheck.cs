@@ -19,6 +19,7 @@ public static class ActionCheck {
             CheckColumnAttack();
             CheckBurnAttack();
             CheckHeal();
+            CheckGuard();
             CheckSortOrder();
             CheckCharacterAssets();
             Debug.Log("Atlantica/Check Actions finished.");
@@ -262,6 +263,144 @@ public static class ActionCheck {
         );
         FailIf(heal.TargetsEnemyGrid(actor), "Ally Heal should not target the enemy grid.");
         ActionTargets.Clear();
+    }
+
+    static void CheckGuard() {
+        Ally actor = MakeAlly("ally");
+        Enemy tank = MakeEnemy("tank");
+        Enemy archer = MakeEnemy("archer");
+        Enemy back = MakeEnemy("back");
+        Guard guard = new Guard();
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = tank;
+        BattleSession.EnemyOccupants.All[1, 0] = archer;
+        BattleSession.EnemyOccupants.All[2, 0] = back;
+
+        Intent guardIntent = guard.Plan(tank, new GridCell(0, 0));
+        FailIf(guardIntent is not GuardIntent, "Guard should plan GuardIntent.");
+        FailIf(guardIntent.Target != tank, "GuardIntent should target the tank.");
+        List<GridCell> legal = guard.LegalCells(tank);
+        FailIf(
+            legal.Count != 1 || !legal[0].Equals(new GridCell(0, 0)),
+            "Guard LegalCells should be the actor's own cell."
+        );
+        BattleSession.SetIntents(new Intent[] { guardIntent });
+        FailIf(!guard.CanExecute(guardIntent), "Living tank Guard should be executable.");
+
+        SimpleAttack attack = MakeAttack<SimpleAttack>(7);
+        Intent strikeBefore = attack.Plan(actor, new GridCell(1, 0));
+        FailIf(strikeBefore.Target != archer, "SimpleAttack on (1,0) before Guard.Execute should target the archer.");
+        bool hitBefore = attack.Execute(strikeBefore);
+        FailIf(
+            !hitBefore || archer.Life.Current != 3 || tank.Life.Current != 10,
+            "SimpleAttack on (1,0) before Guard.Execute should damage the archer not the tank."
+        );
+        ResetLife(tank, archer, back);
+
+        FailIf(!guard.Execute(guardIntent), "Living tank Guard.Execute should succeed.");
+
+        Intent strike = attack.Plan(actor, new GridCell(1, 0));
+        FailIf(strike.Target != tank, "SimpleAttack on the archer behind the tank should target the tank.");
+        bool hit = attack.Execute(strike);
+        FailIf(
+            !hit || tank.Life.Current != 3 || archer.Life.Current != 10,
+            "SimpleAttack on the archer behind the tank should damage the tank."
+        );
+        ResetLife(tank, archer, back);
+
+        tank.Life.Current = 0;
+        Intent deadStrike = attack.Plan(actor, new GridCell(1, 0));
+        bool hitDeadTank = attack.Execute(deadStrike);
+        FailIf(
+            !hitDeadTank || archer.Life.Current != 3 || tank.Life.Current != 0,
+            "Dead tank Guard should not intercept."
+        );
+        tank.Life.Current = 10;
+        ResetLife(archer, back);
+
+        Enemy other = MakeEnemy("other");
+        BattleSession.EnemyOccupants.All[1, 1] = other;
+        Intent otherColumn = attack.Plan(actor, new GridCell(1, 1));
+        bool hitOther = attack.Execute(otherColumn);
+        FailIf(
+            !hitOther || other.Life.Current != 3 || tank.Life.Current != 10,
+            "Guard should not intercept another column."
+        );
+        BattleSession.EnemyOccupants.All[1, 1] = null;
+        ResetLife(tank, archer, back, other);
+
+        Intent empty = attack.Plan(actor, new GridCell(2, 1));
+        bool hitEmpty = attack.Execute(empty);
+        FailIf(hitEmpty || tank.Life.Current != 10, "Empty cell should miss and not hit the tank.");
+
+        Vertical3Attack vertical = MakeAttack<Vertical3Attack>(7);
+        Intent pierce = vertical.Plan(actor, new GridCell(1, 0));
+        FailIf(
+            pierce.Affected.Count != 1 || pierce.Affected[0] != tank,
+            "Vertical3 Affected should uniquely redirect to the tank."
+        );
+        bool hitPierce = vertical.Execute(pierce);
+        FailIf(
+            !hitPierce
+            || tank.Life.Current != 3
+            || archer.Life.Current != 10
+            || back.Life.Current != 10,
+            "Vertical3 should apply main damage once on the tank and skip redirected collateral."
+        );
+        ResetLife(tank, archer, back);
+
+        ColumnAttack column = MakeAttack<ColumnAttack>(7);
+        Intent columnIntent = column.Plan(actor, new GridCell(2, 0));
+        FailIf(columnIntent.Affected.Count != 1 || columnIntent.Affected[0] != tank,
+            "ColumnAttack Affected should stay the frontmost living occupant.");
+        bool hitFront = column.Execute(columnIntent);
+        FailIf(
+            !hitFront || tank.Life.Current != 3 || archer.Life.Current != 10,
+            "ColumnAttack should still hit the frontmost living occupant."
+        );
+        ResetLife(tank, archer, back);
+
+        TelegraphedAttack telegraphed = MakeAttack<TelegraphedAttack>(7);
+        Intent tracked = telegraphed.Plan(actor, new GridCell(1, 0));
+        FailIf(tracked.Affected.Count != 0, "TelegraphedAttack behind a blocker should stay illegal.");
+        bool hitTracked = telegraphed.Execute(tracked);
+        FailIf(
+            hitTracked || tank.Life.Current != 10 || archer.Life.Current != 10,
+            "TelegraphedAttack miss should not redirect onto the tank."
+        );
+
+        BurnAttack burn = MakeBurnAttack(4, 2);
+        Intent burnIntent = burn.Plan(actor, new GridCell(1, 0));
+        bool burned = burn.Execute(burnIntent);
+        FailIf(!burned || tank.Life.Current != 10, "BurnAttack should apply no execute damage.");
+        FailIf(
+            tank.Afflictions.Count != 1
+            || tank.Afflictions[0].Type != AfflictionType.Burn
+            || archer.Afflictions.Count != 0,
+            "BurnAttack should apply Burn on the guardian only."
+        );
+
+        BatallionSO allies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
+            "Assets/Assets/Batallions/Allies/AllyBatallion.asset"
+        );
+        BatallionSO enemies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
+            "Assets/Assets/Batallions/Enemies/EnemyBatallion.asset"
+        );
+        FailIf(allies == null || enemies == null, "Guard Brain needs battalion assets.");
+        BattleSession.Set(allies, enemies);
+        FailIf(
+            BattleSession.Enemies == null || BattleSession.Enemies.Characters.Count == 0,
+            "Guard Brain needs living enemies."
+        );
+        foreach (Character enemy in BattleSession.Enemies.Characters) {
+            enemy.Actions = new Action[] { new Guard() };
+        }
+
+        foreach (Intent intent in Brain.Decide()) {
+            FailIf(intent is GuardIntent, "Brain should never plan GuardIntent.");
+        }
     }
 
     static void CheckSortOrder() {

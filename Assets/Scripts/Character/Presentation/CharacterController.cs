@@ -4,6 +4,7 @@ using UnityEngine.Rendering;
 public class CharacterController : MonoBehaviour {
     public const string IdleState = "Idle";
     public const string AttackState = "Attack";
+    public const string GuardState = "Guard";
     public const string MoveState = "Move";
     public const string DeathState = "Death";
     public const string HitState = "Hit_Front";
@@ -27,6 +28,9 @@ public class CharacterController : MonoBehaviour {
     [SerializeField]
     AnimationClip hitClip;
 
+    [SerializeField]
+    AnimationClip guardClip;
+
     Vector3 travelFrom;
     Vector3 travelTo;
     float travelDuration;
@@ -37,6 +41,7 @@ public class CharacterController : MonoBehaviour {
     Animator animator;
 
     public bool HasAttackAnimation => HasClipForState(attackClip, AttackState);
+    public bool HasGuardAnimation => HasClipForState(guardClip, GuardState);
     public bool HasMoveAnimation => HasClipForState(moveClip, MoveState);
     public bool HasDeathAnimation => HasClipForState(deathClip, DeathState);
     public bool HasHitAnimation => HasClipForState(hitClip, HitState);
@@ -109,6 +114,10 @@ public class CharacterController : MonoBehaviour {
 
     public float PlayAttack() {
         return PlayPresentationClip(attackClip, AttackState);
+    }
+
+    public float PlayGuard() {
+        return PlayPresentationClip(guardClip, GuardState);
     }
 
     public float PlayHit() {

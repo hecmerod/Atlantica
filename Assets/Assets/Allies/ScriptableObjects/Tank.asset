@@ -21,6 +21,7 @@ MonoBehaviour:
   - rid: 7219755510302245702
   - rid: 7219755510302245701
   - rid: 7219755510302245703
+  - rid: 7219755510302245704
   references:
     version: 2
     RefIds:
@@ -41,3 +42,7 @@ MonoBehaviour:
         mode: 0
         damage: 2
         turns: 2
+    - rid: 7219755510302245704
+      type: {class: Guard, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 

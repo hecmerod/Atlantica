@@ -9,20 +9,25 @@ public class TelegraphedAttackIntent : Intent {
 
     public override Character Target {
         get {
+            Character intended;
             if (target != null) {
-                return target.IsAlive ? target : null;
+                intended = target.IsAlive ? target : null;
+            } else if (cell == null || Action == null) {
+                intended = null;
+            } else {
+                intended = OccupiedByHelper.Get(
+                    BattleSession.Occupants(TargetGrid).Living,
+                    cell.Row,
+                    cell.Column
+                );
             }
 
-            if (cell == null || Action == null) {
+            if (intended == null) {
                 return null;
             }
 
-            Character main = OccupiedByHelper.Get(
-                BattleSession.Occupants(TargetGrid).Living,
-                cell.Row,
-                cell.Column
-            );
-            return main;
+            Character[,] living = BattleSession.Occupants(intended.Side()).Living;
+            return GuardHelper.Redirect(intended, living, BattleSession.Intents);
         }
     }
 
@@ -47,7 +52,15 @@ public class TelegraphedAttackIntent : Intent {
             List<Character> affected = new() { main };
             foreach ((Character character, int _) in AttackResolver.CollateralHits(
                 attack.Range, Cell, occupants))
-                affected.Add(character);
+            {
+                Character hit = GuardHelper.Redirect(character, occupants, BattleSession.Intents);
+                if (hit == null || affected.Contains(hit)) {
+                    continue;
+                }
+
+                affected.Add(hit);
+            }
+
             return affected;
         }
     }

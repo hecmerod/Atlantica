@@ -41,6 +41,7 @@ MonoBehaviour:
   - rid: 7219755646873239980
   - rid: 7219755646873239981
   - rid: 7219755646873239982
+  - rid: 7219755646873239983
   references:
     version: 2
     RefIds:
@@ -212,3 +213,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Curar
+    - rid: 7219755646873239983
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000014
+        m_Metadata:
+          m_Items: []
+        m_Value: "Guardia\n\nRecibe los golpes dirigidos a aliados detr\xE1s de esta unidad en la misma columna."

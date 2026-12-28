@@ -41,6 +41,7 @@ MonoBehaviour:
   - rid: 7219755646873239970
   - rid: 7219755646873239971
   - rid: 7219755646873239972
+  - rid: 7219755646873239973
   references:
     version: 2
     RefIds:
@@ -216,3 +217,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Heal
+    - rid: 7219755646873239973
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000014
+        m_Metadata:
+          m_Items: []
+        m_Value: "Guard\n\nTakes hits aimed at allies behind this unit in the same column."

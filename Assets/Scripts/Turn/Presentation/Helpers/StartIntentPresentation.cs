@@ -24,6 +24,28 @@ public static class StartIntentPresentation {
         };
 
         if (
+            intent.Action is Guard
+            && view != null
+            && view.HasGuardAnimation
+        ) {
+            float clipLength = view.PlayGuard();
+            if (clipLength > 0f) {
+                presentation.Duration = clipLength;
+                presentation.ClipPlayed = true;
+                presentation.ResolveDelay = Mathf.Min(
+                    clipLength * CharacterController.AttackImpactNormalizedTime,
+                    clipLength
+                );
+            } else {
+                presentation.Duration = interval;
+                presentation.ResolveDelay = interval;
+                presentation.ClipPlayed = false;
+            }
+
+            return presentation;
+        }
+
+        if (
             (intent.Action is Attack || intent.Action is Heal)
             && view != null
             && view.HasAttackAnimation

@@ -15,7 +15,21 @@ public class Vertical2Attack : Attack {
         List<(Character Character, int Distance)> collateral = AttackResolver.CollateralHits(
             Range, intent.Cell, occupants);
 
-        if (collateral.Count > 0) collateral[0].Character.ReceiveDamage(Damage / 2);
+        List<Character> damaged = new List<Character>();
+        if (intent.Target != null) {
+            damaged.Add(intent.Target);
+        }
+
+        if (collateral.Count > 0) {
+            Character hit = GuardHelper.Redirect(
+                collateral[0].Character,
+                occupants,
+                BattleSession.Intents
+            );
+            if (hit != null && !damaged.Contains(hit)) {
+                hit.ReceiveDamage(Damage / 2);
+            }
+        }
 
         return true;
     }

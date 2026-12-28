@@ -15,8 +15,20 @@ public class Vertical3Attack : Attack {
         List<(Character Character, int Distance)> collateral = AttackResolver.CollateralHits(
             Range, intent.Cell, occupants);
 
-        foreach ((Character character, int distance) in collateral)
-            character.ReceiveDamage(Damage / Math.Max(1, distance));
+        List<Character> damaged = new List<Character>();
+        if (intent.Target != null) {
+            damaged.Add(intent.Target);
+        }
+
+        foreach ((Character character, int distance) in collateral) {
+            Character hit = GuardHelper.Redirect(character, occupants, BattleSession.Intents);
+            if (hit == null || damaged.Contains(hit)) {
+                continue;
+            }
+
+            hit.ReceiveDamage(Damage / Math.Max(1, distance));
+            damaged.Add(hit);
+        }
 
         return true;
     }
