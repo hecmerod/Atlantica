@@ -13,11 +13,21 @@ public class TelegraphedAttack : Attack {
             cell.Column
         );
 
-        return new TelegraphedAttackIntent(actor, this, tracked);
+        return new TelegraphedAttackIntent(actor, this, tracked, cell);
     }
 
-    public override bool CanExecute(Intent intent) =>
-        TargetStillLegal(intent) && intent.Target != null;
+    public override bool CanExecute(Intent intent) {
+        if (intent?.Target == null) {
+            return false;
+        }
+
+        if (TargetStillLegal(intent)) {
+            return true;
+        }
+
+        return intent is TelegraphedAttackIntent telegraphed
+            && intent.Target != telegraphed.Tracked;
+    }
 
     public override bool Execute(Intent intent) {
         if (!CanExecute(intent)) return false;

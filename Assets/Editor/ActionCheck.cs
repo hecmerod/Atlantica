@@ -137,6 +137,33 @@ public static class ActionCheck {
         );
         BattleSession.EnemyOccupants.Place(0, 1, mid);
 
+        Enemy emptyMainGuard = MakeEnemy("emptyMainGuard");
+        Guard emptyMainGuardAction = new Guard();
+        BattleSession.EnemyOccupants.Place(0, 1, emptyMainGuard);
+        BattleSession.EnemyOccupants.Place(1, 1, null);
+        Intent emptyMainGuardIntent = emptyMainGuardAction.Plan(emptyMainGuard, new GridCell(0, 1));
+        BattleSession.SetIntents(new Intent[] { emptyMainGuardIntent });
+        FailIf(!emptyMainGuardAction.Execute(emptyMainGuardIntent), "SidesAttack empty-main Guard should execute.");
+        Intent emptyMainBehindGuard = attack.Plan(actor, new GridCell(1, 1));
+        FailIf(
+            emptyMainBehindGuard.Target != emptyMainGuard,
+            "SidesAttack on empty main behind a guardian should target the guardian."
+        );
+        bool hitEmptyMainGuard = attack.Execute(emptyMainBehindGuard);
+        FailIf(
+            !hitEmptyMainGuard
+            || emptyMainGuard.Life.Current != 3
+            || left.Life.Current != 10
+            || right.Life.Current != 10
+            || behindLeft.Life.Current != 10
+            || behindRight.Life.Current != 10,
+            "SidesAttack on empty main behind a guardian should damage the guardian and leave sides unharmed."
+        );
+        BattleSession.EnemyOccupants.Place(0, 1, mid);
+        BattleSession.EnemyOccupants.Place(1, 1, behindMid);
+        ResetLife(left, mid, right, behindLeft, behindMid, behindRight);
+        BattleSession.ClearIntents();
+
         left.Life.Current = 0;
         Intent deadLeft = attack.Plan(actor, new GridCell(0, 1));
         bool hitDeadLeft = attack.Execute(deadLeft);
@@ -250,6 +277,26 @@ public static class ActionCheck {
         BattleSession.EnemyOccupants.Place(0, 0, null);
         bool hitGone = attack.Execute(intent);
         FailIf(hitGone, "TelegraphedAttack should miss a target removed from occupancy.");
+
+        Enemy tank = MakeEnemy("tank");
+        Guard guard = new Guard();
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.Place(0, 0, tank);
+        BattleSession.EnemyOccupants.Place(1, 0, target);
+        Intent tankGuard = guard.Plan(tank, new GridCell(0, 0));
+        BattleSession.SetIntents(new Intent[] { tankGuard });
+        FailIf(!guard.Execute(tankGuard), "TelegraphedAttack Guard in front of the stored target should execute.");
+        intent = attack.Plan(actor, new GridCell(1, 0));
+        target.Life.Current = 0;
+        FailIf(intent.Cell != null, "TelegraphedAttack dead target should have a null Cell.");
+        FailIf(intent.Target != tank, "TelegraphedAttack dead target behind a guarding tank should target the tank.");
+        bool hitDeadBehindGuard = attack.Execute(intent);
+        FailIf(
+            !hitDeadBehindGuard || tank.Life.Current != 3 || target.Life.Current != 0,
+            "TelegraphedAttack should hit the guarding tank when the stored target dies."
+        );
+        FailIf(intent.Cell != null, "TelegraphedAttack dead target Cell should stay null after intercept.");
+        BattleSession.ClearIntents();
     }
 
     static void CheckCellAttack() {
@@ -290,6 +337,12 @@ public static class ActionCheck {
         front.Life.Current = 0;
         bool hitMid = attack.Execute(intent);
         FailIf(!hitMid || mid.Life.Current != 3, "ColumnAttack should hit the next occupant in the column.");
+
+        BattleSession.EnemyOccupants = Grid3();
+        intent = attack.Plan(actor, new GridCell(0, 1));
+        FailIf(attack.CanExecute(intent) || intent.Affected.Count != 0, "ColumnAttack empty column should stay a miss.");
+        bool hitEmptyColumn = attack.Execute(intent);
+        FailIf(hitEmptyColumn, "ColumnAttack should miss an empty column.");
     }
 
     static void CheckBurnAttack() {
@@ -451,6 +504,15 @@ public static class ActionCheck {
         FailIf(!guard.CanExecute(guardIntent), "Living tank Guard should be executable.");
 
         SimpleAttack attack = MakeAttack<SimpleAttack>(7);
+        BattleSession.EnemyOccupants.Place(1, 0, null);
+        Intent emptyBefore = attack.Plan(actor, new GridCell(1, 0));
+        bool hitEmptyBefore = attack.Execute(emptyBefore);
+        FailIf(
+            hitEmptyBefore || tank.Life.Current != 10,
+            "Planned Guard that has not executed should not intercept an empty same-column cell."
+        );
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
+
         Intent strikeBefore = attack.Plan(actor, new GridCell(1, 0));
         FailIf(strikeBefore.Target != archer, "SimpleAttack on (1,0) before Guard.Execute should target the archer.");
         bool hitBefore = attack.Execute(strikeBefore);
@@ -478,8 +540,18 @@ public static class ActionCheck {
             !hitDeadTank || archer.Life.Current != 3 || tank.Life.Current != 0,
             "Dead tank Guard should not intercept."
         );
-        tank.Life.Current = 10;
         ResetLife(archer, back);
+
+        BattleSession.EnemyOccupants.Place(1, 0, null);
+        Intent emptyDeadGuard = attack.Plan(actor, new GridCell(1, 0));
+        bool hitEmptyDeadGuard = attack.Execute(emptyDeadGuard);
+        FailIf(
+            hitEmptyDeadGuard || tank.Life.Current != 0,
+            "Dead guardian should not intercept an empty same-column cell."
+        );
+        tank.Life.Current = 10;
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
+        ResetLife(tank, archer, back);
 
         Enemy other = MakeEnemy("other");
         BattleSession.EnemyOccupants.Place(1, 1, other);
@@ -495,6 +567,43 @@ public static class ActionCheck {
         Intent empty = attack.Plan(actor, new GridCell(2, 1));
         bool hitEmpty = attack.Execute(empty);
         FailIf(hitEmpty || tank.Life.Current != 10, "Empty cell should miss and not hit the tank.");
+
+        Intent frontEmpty = attack.Plan(actor, new GridCell(0, 1));
+        bool hitFrontEmpty = attack.Execute(frontEmpty);
+        FailIf(hitFrontEmpty || tank.Life.Current != 10, "Front-row empty cell with no one in front should miss.");
+
+        BattleSession.EnemyOccupants.Place(1, 0, null);
+        Intent emptyBehind = attack.Plan(actor, new GridCell(1, 0));
+        FailIf(emptyBehind.Target != tank, "SimpleAttack on empty (1,0) behind a guarding tank should target the tank.");
+        bool hitEmptyBehind = attack.Execute(emptyBehind);
+        FailIf(
+            !hitEmptyBehind || tank.Life.Current != 3 || archer.Life.Current != 10,
+            "SimpleAttack on empty (1,0) behind a guarding tank should damage the tank."
+        );
+        ResetLife(tank, archer, back);
+
+        archer.Life.Current = 0;
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
+        Intent deadBehind = attack.Plan(actor, new GridCell(1, 0));
+        bool hitDeadBehind = attack.Execute(deadBehind);
+        FailIf(
+            !hitDeadBehind || tank.Life.Current != 3 || archer.Life.Current != 0,
+            "SimpleAttack should hit the guarding tank when the occupant of (1,0) dies."
+        );
+        archer.Life.Current = 10;
+        ResetLife(tank, back);
+
+        BattleSession.EnemyOccupants.Place(1, 0, null);
+        BattleSession.EnemyOccupants.Place(1, 1, archer);
+        Intent leftBehind = attack.Plan(actor, new GridCell(1, 0));
+        bool hitLeftBehind = attack.Execute(leftBehind);
+        FailIf(
+            !hitLeftBehind || tank.Life.Current != 3 || archer.Life.Current != 10,
+            "SimpleAttack should hit the guarding tank when the occupant leaves (1,0)."
+        );
+        BattleSession.EnemyOccupants.Place(1, 1, null);
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
+        ResetLife(tank, archer, back);
 
         Vertical3Attack vertical = MakeAttack<Vertical3Attack>(7);
         Intent pierce = vertical.Plan(actor, new GridCell(1, 0));
@@ -512,6 +621,25 @@ public static class ActionCheck {
         );
         ResetLife(tank, archer, back);
 
+        BattleSession.EnemyOccupants.Place(1, 0, null);
+        Intent emptyPierce = vertical.Plan(actor, new GridCell(1, 0));
+        FailIf(
+            emptyPierce.Target != tank
+            || emptyPierce.Affected.Count != 1
+            || emptyPierce.Affected[0] != tank,
+            "Vertical3 on empty main behind a guardian should target only the guardian."
+        );
+        bool hitEmptyPierce = vertical.Execute(emptyPierce);
+        FailIf(
+            !hitEmptyPierce
+            || tank.Life.Current != 3
+            || archer.Life.Current != 10
+            || back.Life.Current != 10,
+            "Vertical3 on empty main behind a guardian should damage the guardian and leave units behind unharmed."
+        );
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
+        ResetLife(tank, archer, back);
+
         ColumnAttack column = MakeAttack<ColumnAttack>(7);
         Intent columnIntent = column.Plan(actor, new GridCell(2, 0));
         FailIf(columnIntent.Affected.Count != 1 || columnIntent.Affected[0] != tank,
@@ -525,12 +653,35 @@ public static class ActionCheck {
 
         TelegraphedAttack telegraphed = MakeAttack<TelegraphedAttack>(7);
         Intent tracked = telegraphed.Plan(actor, new GridCell(1, 0));
-        FailIf(tracked.Affected.Count != 0, "TelegraphedAttack behind a blocker should stay illegal.");
+        FailIf(
+            !telegraphed.CanExecute(tracked)
+            || tracked.Target != tank
+            || tracked.Affected.Count != 1
+            || tracked.Affected[0] != tank,
+            "TelegraphedAttack behind a guarding tank should target the tank."
+        );
         bool hitTracked = telegraphed.Execute(tracked);
         FailIf(
-            hitTracked || tank.Life.Current != 10 || archer.Life.Current != 10,
-            "TelegraphedAttack miss should not redirect onto the tank."
+            !hitTracked || tank.Life.Current != 3 || archer.Life.Current != 10,
+            "TelegraphedAttack behind a guarding tank should damage the tank and leave the archer unharmed."
         );
+        ResetLife(tank, archer, back);
+
+        Enemy blocker = MakeEnemy("blocker");
+        tank.Guarding = false;
+        BattleSession.EnemyOccupants.Place(0, 0, blocker);
+        BattleSession.EnemyOccupants.Place(1, 0, tank);
+        Intent blocked = telegraphed.Plan(actor, new GridCell(1, 0));
+        FailIf(blocked.Affected.Count != 0, "TelegraphedAttack behind a non-guarding blocker should stay illegal.");
+        bool hitBlocked = telegraphed.Execute(blocked);
+        FailIf(
+            hitBlocked || tank.Life.Current != 10 || blocker.Life.Current != 10,
+            "TelegraphedAttack should miss behind a non-guarding blocker."
+        );
+        tank.Guarding = true;
+        BattleSession.EnemyOccupants.Place(0, 0, tank);
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
+        ResetLife(tank, archer, back);
 
         BurnAttack burn = MakeBurnAttack(4, 2);
         Intent burnIntent = burn.Plan(actor, new GridCell(1, 0));
@@ -542,6 +693,18 @@ public static class ActionCheck {
             || archer.Afflictions.Count != 0,
             "BurnAttack should apply Burn on the guardian only."
         );
+
+        BattleSession.EnemyOccupants.Place(1, 0, null);
+        Intent emptyBurn = burn.Plan(actor, new GridCell(1, 0));
+        bool burnedEmpty = burn.Execute(emptyBurn);
+        FailIf(!burnedEmpty || tank.Life.Current != 10, "BurnAttack on empty (1,0) behind a guarding tank should apply no execute damage.");
+        FailIf(
+            tank.Afflictions.Count != 1
+            || tank.Afflictions[0].Type != AfflictionType.Burn
+            || archer.Afflictions.Count != 0,
+            "BurnAttack on empty (1,0) behind a guarding tank should apply Burn to the tank only."
+        );
+        BattleSession.EnemyOccupants.Place(1, 0, archer);
 
         BatallionSO allies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
             "Assets/Assets/Batallions/Allies/AllyBatallion.asset"

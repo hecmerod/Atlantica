@@ -15,7 +15,11 @@ public class CellAttackIntent : Intent {
 
             Occupancy occupancy = BattleSession.Occupants(TargetGrid);
             Character intended = OccupiedByHelper.Get(occupancy.Living, Cell.Row, Cell.Column);
-            return GuardHelper.Intercept(intended, occupancy);
+            if (intended != null) {
+                return GuardHelper.Intercept(intended, occupancy);
+            }
+
+            return GuardHelper.Intercept(Cell, occupancy);
         }
     }
 

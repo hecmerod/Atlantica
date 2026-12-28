@@ -13,6 +13,18 @@ public static class GuardHelper {
             return character;
         }
 
+        return ClosestGuardian(intendedCell, occupancy) ?? character;
+    }
+
+    public static Character Intercept(GridCell cell, Occupancy occupancy) {
+        if (cell == null || occupancy == null) {
+            return null;
+        }
+
+        return ClosestGuardian(cell, occupancy);
+    }
+
+    static Character ClosestGuardian(GridCell intendedCell, Occupancy occupancy) {
         Character[,] all = occupancy.All;
         Character chosen = null;
         int chosenRow = int.MinValue;
@@ -45,6 +57,6 @@ public static class GuardHelper {
             }
         }
 
-        return chosen ?? character;
+        return chosen;
     }
 }
