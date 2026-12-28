@@ -14,6 +14,7 @@ public static class ActionCheck {
         Occupancy previousEnemies = BattleSession.EnemyOccupants;
         try {
             CheckDamage();
+            CheckSidesAttack();
             CheckTelegraphedAttack();
             CheckCellAttack();
             CheckColumnAttack();
@@ -45,6 +46,166 @@ public static class ActionCheck {
         AssertDamage(MakeAttack<Vertical2Attack>(7), actor, front, mid, back, 7, 3, 0, "Vertical2");
         ResetLife(front, mid, back);
         AssertDamage(MakeAttack<Vertical3Attack>(7), actor, front, mid, back, 7, 7, 3, "Vertical3");
+        ResetLife(front, mid, back);
+        AssertDamage(MakeAttack<SidesAttack>(7), actor, front, mid, back, 7, 0, 0, "SidesAttack column");
+    }
+
+    static void CheckSidesAttack() {
+        Ally actor = MakeAlly("ally");
+        Enemy left = MakeEnemy("left");
+        Enemy mid = MakeEnemy("mid");
+        Enemy right = MakeEnemy("right");
+        Enemy behindLeft = MakeEnemy("behindLeft");
+        Enemy behindMid = MakeEnemy("behindMid");
+        Enemy behindRight = MakeEnemy("behindRight");
+        SidesAttack attack = MakeAttack<SidesAttack>(7);
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.AllyOccupants.All[0, 0] = actor;
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 0] = left;
+        BattleSession.EnemyOccupants.All[0, 1] = mid;
+        BattleSession.EnemyOccupants.All[0, 2] = right;
+        BattleSession.EnemyOccupants.All[1, 0] = behindLeft;
+        BattleSession.EnemyOccupants.All[1, 1] = behindMid;
+        BattleSession.EnemyOccupants.All[1, 2] = behindRight;
+
+        Intent middle = attack.Plan(actor, new GridCell(0, 1));
+        FailIf(
+            middle.Affected.Count != 3
+            || middle.Affected[0] != mid
+            || middle.Affected[1] != left
+            || middle.Affected[2] != right,
+            "SidesAttack Affected should list redirected unique main, left, then right."
+        );
+        bool hitMiddle = attack.Execute(middle);
+        FailIf(
+            !hitMiddle
+            || mid.Life.Current != 3
+            || left.Life.Current != 3
+            || right.Life.Current != 3
+            || behindLeft.Life.Current != 10
+            || behindMid.Life.Current != 10
+            || behindRight.Life.Current != 10,
+            "SidesAttack on a full row middle should deal full Damage to main, left, and right."
+        );
+        ResetLife(left, mid, right, behindLeft, behindMid, behindRight);
+
+        Intent firstColumn = attack.Plan(actor, new GridCell(0, 0));
+        bool hitFirst = attack.Execute(firstColumn);
+        FailIf(
+            !hitFirst
+            || left.Life.Current != 3
+            || mid.Life.Current != 3
+            || right.Life.Current != 10,
+            "SidesAttack on column 0 should hit main and right only."
+        );
+        ResetLife(left, mid, right);
+
+        Intent lastColumn = attack.Plan(actor, new GridCell(0, 2));
+        bool hitLast = attack.Execute(lastColumn);
+        FailIf(
+            !hitLast
+            || right.Life.Current != 3
+            || mid.Life.Current != 3
+            || left.Life.Current != 10,
+            "SidesAttack on the last column should hit main and left only."
+        );
+        ResetLife(left, mid, right);
+
+        BattleSession.EnemyOccupants.All[0, 0] = null;
+        Intent emptyLeft = attack.Plan(actor, new GridCell(0, 1));
+        bool hitEmptyLeft = attack.Execute(emptyLeft);
+        FailIf(
+            !hitEmptyLeft
+            || mid.Life.Current != 3
+            || right.Life.Current != 3
+            || left.Life.Current != 10,
+            "SidesAttack should skip an empty left side."
+        );
+        BattleSession.EnemyOccupants.All[0, 0] = left;
+        ResetLife(left, mid, right);
+
+        BattleSession.EnemyOccupants.All[0, 1] = null;
+        Intent emptyMain = attack.Plan(actor, new GridCell(0, 1));
+        bool missedEmpty = attack.Execute(emptyMain);
+        FailIf(
+            missedEmpty
+            || left.Life.Current != 10
+            || right.Life.Current != 10
+            || mid.Life.Current != 10,
+            "SidesAttack should miss an empty planned cell and leave occupied sides unharmed."
+        );
+        BattleSession.EnemyOccupants.All[0, 1] = mid;
+
+        left.Life.Current = 0;
+        Intent deadLeft = attack.Plan(actor, new GridCell(0, 1));
+        bool hitDeadLeft = attack.Execute(deadLeft);
+        FailIf(
+            !hitDeadLeft
+            || mid.Life.Current != 3
+            || right.Life.Current != 3
+            || left.Life.Current != 0,
+            "SidesAttack should skip a dead side occupant."
+        );
+        left.Life.Current = 10;
+        ResetLife(mid, right);
+
+        Enemy tank = MakeEnemy("tank");
+        Enemy sideGuard = MakeEnemy("sideGuard");
+        Guard guard = new Guard();
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.EnemyOccupants.All[0, 1] = tank;
+        BattleSession.EnemyOccupants.All[1, 0] = left;
+        BattleSession.EnemyOccupants.All[1, 1] = mid;
+        BattleSession.EnemyOccupants.All[1, 2] = right;
+        Intent tankGuard = guard.Plan(tank, new GridCell(0, 1));
+        BattleSession.SetIntents(new Intent[] { tankGuard });
+        FailIf(!guard.Execute(tankGuard), "SidesAttack Guard in the target column should execute.");
+        Intent guardedMiddle = attack.Plan(actor, new GridCell(1, 1));
+        FailIf(
+            guardedMiddle.Target != tank
+            || guardedMiddle.Affected.Count != 3
+            || guardedMiddle.Affected[0] != tank
+            || guardedMiddle.Affected[1] != left
+            || guardedMiddle.Affected[2] != right,
+            "SidesAttack Affected should redirect the main hit to the target-column guardian."
+        );
+        bool hitGuardedMiddle = attack.Execute(guardedMiddle);
+        FailIf(
+            !hitGuardedMiddle
+            || tank.Life.Current != 3
+            || mid.Life.Current != 10
+            || left.Life.Current != 3
+            || right.Life.Current != 3,
+            "SidesAttack Guard in the target column should damage the guardian once and still hit side columns."
+        );
+        ResetLife(tank, left, mid, right);
+
+        BattleSession.EnemyOccupants.All[0, 0] = sideGuard;
+        Intent sideGuardIntent = guard.Plan(sideGuard, new GridCell(0, 0));
+        BattleSession.SetIntents(new Intent[] { tankGuard, sideGuardIntent });
+        FailIf(!guard.Execute(sideGuardIntent), "SidesAttack Guard in a side column should execute.");
+        Intent guardedSide = attack.Plan(actor, new GridCell(1, 1));
+        FailIf(
+            guardedSide.Affected.Count != 3
+            || guardedSide.Affected[0] != tank
+            || guardedSide.Affected[1] != sideGuard
+            || guardedSide.Affected[2] != right,
+            "SidesAttack Affected should redirect a side hit to that side column's guardian."
+        );
+        bool hitGuardedSide = attack.Execute(guardedSide);
+        FailIf(
+            !hitGuardedSide
+            || tank.Life.Current != 3
+            || sideGuard.Life.Current != 3
+            || left.Life.Current != 10
+            || mid.Life.Current != 10
+            || right.Life.Current != 3,
+            "SidesAttack side Guard should take that side's damage; skip if the guardian was already damaged."
+        );
+        ResetLife(tank, sideGuard, left, mid, right);
+
+        BattleSession.ClearIntents();
     }
 
     static void CheckTelegraphedAttack() {

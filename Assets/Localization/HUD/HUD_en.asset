@@ -32,6 +32,7 @@ MonoBehaviour:
   - rid: 7219755646873240037
   - rid: 7219755646873240038
   - rid: 7219755646873240039
+  - rid: 7219755646873240040
   references:
     version: 2
     RefIds:
@@ -140,3 +141,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Guard
+    - rid: 7219755646873240040
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000016
+        m_Metadata:
+          m_Items: []
+        m_Value: Sides Attack

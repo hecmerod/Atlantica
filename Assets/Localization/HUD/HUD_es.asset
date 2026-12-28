@@ -32,6 +32,7 @@ MonoBehaviour:
   - rid: 7219755646873240047
   - rid: 7219755646873240048
   - rid: 7219755646873240049
+  - rid: 7219755646873240050
   references:
     version: 2
     RefIds:
@@ -140,3 +141,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Guardia
+    - rid: 7219755646873240050
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000016
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque lateral

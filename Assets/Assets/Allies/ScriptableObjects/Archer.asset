@@ -20,6 +20,7 @@ MonoBehaviour:
   actions:
   - rid: 7219755510302245504
   - rid: 7219755510302245455
+  - rid: 7219755510302245505
   references:
     version: 2
     RefIds:
@@ -29,6 +30,12 @@ MonoBehaviour:
         nameKey: 
     - rid: 7219755510302245504
       type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+        mode: 1
+        damage: 6
+    - rid: 7219755510302245505
+      type: {class: SidesAttack, ns: , asm: Assembly-CSharp}
       data:
         nameKey: 
         mode: 1

@@ -42,6 +42,8 @@ MonoBehaviour:
   - rid: 7219755646873239981
   - rid: 7219755646873239982
   - rid: 7219755646873239983
+  - rid: 7219755646873239984
+  - rid: 7219755646873239985
   references:
     version: 2
     RefIds:
@@ -220,3 +222,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Guardia\n\nRecibe los golpes dirigidos a aliados detr\xE1s de esta unidad en la misma columna."
+    - rid: 7219755646873239984
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000015
+        m_Metadata:
+          m_Items: []
+        m_Value: Ataque lateral
+    - rid: 7219755646873239985
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000016
+        m_Metadata:
+          m_Items: []
+        m_Value: "Golpea al objetivo y a los enemigos vivos a cada lado por {0}."

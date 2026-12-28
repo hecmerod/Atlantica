@@ -47,16 +47,51 @@ public static class AttackResolver {
             return hits;
         }
 
-        int depth = (int)range;
+        switch (range) {
+            case AttackRange.Vertical2:
+                AddVerticalCollateral(hits, characters, cell, 1);
+                break;
+            case AttackRange.Vertical3:
+                AddVerticalCollateral(hits, characters, cell, 2);
+                break;
+            case AttackRange.Sides:
+                AddSideCollateral(hits, characters, cell);
+                break;
+        }
+
+        return hits;
+    }
+
+    static void AddVerticalCollateral(
+        List<(Character Character, int Distance)> hits,
+        Character[,] characters,
+        GridCell cell,
+        int depth
+    ) {
         for (int distance = 1; distance <= depth; distance++) {
             Character occupant = OccupiedByHelper.Get(characters, cell.Row + distance, cell.Column);
             if (occupant != null) {
                 hits.Add((occupant, distance));
             }
         }
-
-        return hits;
     }
+
+    static void AddSideCollateral(
+        List<(Character Character, int Distance)> hits,
+        Character[,] characters,
+        GridCell cell
+    ) {
+        Character left = OccupiedByHelper.Get(characters, cell.Row, cell.Column - 1);
+        if (left != null) {
+            hits.Add((left, 1));
+        }
+
+        Character right = OccupiedByHelper.Get(characters, cell.Row, cell.Column + 1);
+        if (right != null) {
+            hits.Add((right, 1));
+        }
+    }
+
     public static List<GridCell> CellsToAttack(AttackMode mode, Character[,] characters) {
         switch (mode) {
             case AttackMode.Ranged:

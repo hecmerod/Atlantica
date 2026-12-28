@@ -42,6 +42,8 @@ MonoBehaviour:
   - rid: 7219755646873239971
   - rid: 7219755646873239972
   - rid: 7219755646873239973
+  - rid: 7219755646873239974
+  - rid: 7219755646873239975
   references:
     version: 2
     RefIds:
@@ -224,3 +226,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Guard\n\nTakes hits aimed at allies behind this unit in the same column."
+    - rid: 7219755646873239974
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000015
+        m_Metadata:
+          m_Items: []
+        m_Value: Sides Attack
+    - rid: 7219755646873239975
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000016
+        m_Metadata:
+          m_Items: []
+        m_Value: Hits the target and the living enemies on each side for {0}.

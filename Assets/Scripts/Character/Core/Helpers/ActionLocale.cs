@@ -67,6 +67,7 @@ public static class ActionLocale {
         return attack switch {
             Vertical2Attack => Lookup("Attack.Logic.Vertical2", attack.Damage, half),
             Vertical3Attack => Lookup("Attack.Logic.Vertical3", attack.Damage, half),
+            SidesAttack => Lookup("Attack.Logic.Side", attack.Damage),
             TelegraphedAttack => Lookup("Attack.Logic.Telegraphed"),
             ColumnAttack => Lookup("Attack.Logic.Column"),
             BurnAttack burn => Lookup("Attack.Logic.Burn", burn.Turns),
@@ -97,8 +98,7 @@ public static class ActionLocale {
             LocalizedString s = new LocalizedString();
             s.SetReference("Actions", key);
             return s.GetLocalizedString(args);
-        }
-        catch {
+        } catch {
             return "";
         }
     }

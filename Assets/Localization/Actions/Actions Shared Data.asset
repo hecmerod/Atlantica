@@ -142,6 +142,16 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 12500000015
+    m_Key: SidesAttack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12500000016
+    m_Key: Attack.Logic.Side
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:
