@@ -149,7 +149,7 @@ public static partial class BattleSession {
 
     static void FillOccupiedBy(BatallionSO batallion, BattleSide side) {
         Batallion runtime = Batallion(side);
-        Character[,] occupants = Occupants(side).All;
+        Occupancy occupancy = Occupants(side);
 
         int count = batallion.Members.Count;
 
@@ -157,7 +157,7 @@ public static partial class BattleSession {
             BatallionMemberSO member = batallion.Members[i];
             Character character = runtime.Characters[i];
 
-            occupants[member.Row, member.Column] = character;
+            occupancy.Place(member.Row, member.Column, character);
         }
     }
 }

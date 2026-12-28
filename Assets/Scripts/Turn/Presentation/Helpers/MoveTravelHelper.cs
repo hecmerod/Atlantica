@@ -3,7 +3,7 @@ using UnityEngine;
 public static class MoveTravelHelper {
     public static bool TryGetTravel(
         Intent intent,
-        Character[,] occupants,
+        Occupancy occupancy,
         Grid grid,
         out Vector3 from,
         out Vector3 to,
@@ -18,13 +18,13 @@ public static class MoveTravelHelper {
             || intent.Actor == null
             || intent.Cell == null
             || grid == null
-            || occupants == null
+            || occupancy == null
             || !intent.Actor.IsAlive
         ) {
             return false;
         }
 
-        GridCell origin = OccupiedByHelper.FindCell(occupants, intent.Actor);
+        GridCell origin = occupancy.FindCell(intent.Actor, livingOnly: false);
         if (origin == null) {
             return false;
         }
@@ -38,7 +38,7 @@ public static class MoveTravelHelper {
         );
 
         Character occupant = OccupiedByHelper.Get(
-            occupants,
+            occupancy.All,
             intent.Cell.Row,
             intent.Cell.Column
         );

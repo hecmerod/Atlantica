@@ -10,7 +10,8 @@ public class Vertical2Attack : Attack {
     public override bool Execute(Intent intent) {
         if (!base.Execute(intent)) return false;
 
-        Character[,] occupants = TargetOccupants(intent.Actor);
+        Occupancy occupancy = BattleSession.Occupants(intent.Actor.Side().Opposite());
+        Character[,] occupants = occupancy.Living;
 
         List<(Character Character, int Distance)> collateral = AttackResolver.CollateralHits(
             Range, intent.Cell, occupants);
@@ -23,7 +24,7 @@ public class Vertical2Attack : Attack {
         if (collateral.Count > 0) {
             Character hit = GuardHelper.Redirect(
                 collateral[0].Character,
-                occupants,
+                occupancy,
                 BattleSession.Intents
             );
             if (hit != null && !damaged.Contains(hit)) {

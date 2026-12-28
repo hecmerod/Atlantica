@@ -173,7 +173,7 @@ public class AnimationController : MonoBehaviour {
         IntentPresentation presentation = StartIntentPresentation.Start(
             intent,
             view,
-            BattleSession.Occupants(intent.Side).All,
+            BattleSession.Occupants(intent.Side),
             BattleSession.Grid(intent.Side),
             views,
             PlayInterval

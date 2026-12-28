@@ -13,9 +13,9 @@ public class CellAttackIntent : Intent {
                 return null;
             }
 
-            Character[,] living = BattleSession.Occupants(TargetGrid).Living;
-            Character intended = OccupiedByHelper.Get(living, Cell.Row, Cell.Column);
-            return GuardHelper.Redirect(intended, living, BattleSession.Intents);
+            Occupancy occupancy = BattleSession.Occupants(TargetGrid);
+            Character intended = OccupiedByHelper.Get(occupancy.Living, Cell.Row, Cell.Column);
+            return GuardHelper.Redirect(intended, occupancy, BattleSession.Intents);
         }
     }
 
@@ -29,12 +29,13 @@ public class CellAttackIntent : Intent {
             }
 
             Attack attack = (Attack)Action;
-            Character[,] living = BattleSession.Occupants(TargetGrid).Living;
+            Occupancy occupancy = BattleSession.Occupants(TargetGrid);
+            Character[,] living = occupancy.Living;
             List<Character> affected = new List<Character> { main };
             foreach ((Character character, int _) in AttackResolver.CollateralHits(
                 attack.Range, Cell, living))
             {
-                Character hit = GuardHelper.Redirect(character, living, BattleSession.Intents);
+                Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
                 if (hit == null || affected.Contains(hit)) {
                     continue;
                 }

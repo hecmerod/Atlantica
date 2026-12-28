@@ -46,8 +46,8 @@ public class ColumnAttack : Attack {
     Character MainTarget(Intent intent) {
         if (intent?.Cell == null) return null;
 
-        Character[,] occupants = TargetOccupants(intent.Actor);
-        Character front = AttackResolver.FirstLivingInColumn(occupants, intent.Cell.Column);
-        return GuardHelper.Redirect(front, occupants, BattleSession.Intents);
+        Occupancy occupancy = BattleSession.Occupants(intent.Actor.Side().Opposite());
+        Character front = AttackResolver.FirstLivingInColumn(occupancy.Living, intent.Cell.Column);
+        return GuardHelper.Redirect(front, occupancy, BattleSession.Intents);
     }
 }

@@ -11,7 +11,7 @@ public class HealIntent : Intent {
 
     public override GridCell Cell => Target == null
         ? null
-        : OccupiedByHelper.FindCell(BattleSession.Occupants(target.Side()).All, target);
+        : BattleSession.Occupants(target.Side()).FindCell(target, livingOnly: false);
 
     public override List<Character> Affected =>
         Target == null ? new List<Character>() : new List<Character> { Target };

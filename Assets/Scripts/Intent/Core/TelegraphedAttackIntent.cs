@@ -26,22 +26,23 @@ public class TelegraphedAttackIntent : Intent {
                 return null;
             }
 
-            Character[,] living = BattleSession.Occupants(intended.Side()).Living;
-            return GuardHelper.Redirect(intended, living, BattleSession.Intents);
+            Occupancy occupancy = BattleSession.Occupants(intended.Side());
+            return GuardHelper.Redirect(intended, occupancy, BattleSession.Intents);
         }
     }
 
     public override GridCell Cell => target == null
         ? cell
         : target.IsAlive
-            ? OccupiedByHelper.FindCell(BattleSession.Occupants(target.Side()).All, target)
+            ? BattleSession.Occupants(target.Side()).FindCell(target, livingOnly: false)
             : null;
 
     public override List<Character> Affected {
         get {
             Attack attack = Action as Attack;
 
-            Character[,] occupants = BattleSession.Occupants(TargetGrid).Living;
+            Occupancy occupancy = BattleSession.Occupants(TargetGrid);
+            Character[,] occupants = occupancy.Living;
             if (!AttackResolver.IsLegalTargetCell(attack.Mode, Cell, occupants))
                 return new List<Character>();
 
@@ -53,7 +54,7 @@ public class TelegraphedAttackIntent : Intent {
             foreach ((Character character, int _) in AttackResolver.CollateralHits(
                 attack.Range, Cell, occupants))
             {
-                Character hit = GuardHelper.Redirect(character, occupants, BattleSession.Intents);
+                Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
                 if (hit == null || affected.Contains(hit)) {
                     continue;
                 }

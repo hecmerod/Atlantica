@@ -6,7 +6,7 @@ public class Move : Action {
     protected override string DefaultNameKey => "Move";
 
     public override List<GridCell> LegalCells(Character actor) =>
-        MoveResolver.CellsToMove(actor, Occupancy(actor).All);
+        MoveResolver.CellsToMove(actor, Occupancy(actor));
 
     public override Intent Plan(Character actor, GridCell cell) => new MoveIntent(actor, this, cell);
 
@@ -16,12 +16,12 @@ public class Move : Action {
         }
 
         Character actor = intent.Actor;
-        Character[,] ownOccupants = Occupancy(actor).All;
-        if (ownOccupants == null || !LegalCells(actor).Contains(intent.Cell)) {
+        Occupancy occupancy = Occupancy(actor);
+        if (occupancy == null || !LegalCells(actor).Contains(intent.Cell)) {
             return false;
         }
 
-        GridCell origin = OccupiedByHelper.FindCell(ownOccupants, actor);
+        GridCell origin = occupancy.FindCell(actor, livingOnly: false);
         return origin != null;
     }
 
@@ -31,12 +31,12 @@ public class Move : Action {
         }
 
         Character actor = intent.Actor;
-        Character[,] ownOccupants = Occupancy(actor).All;
-        GridCell origin = OccupiedByHelper.FindCell(ownOccupants, actor);
+        Occupancy occupancy = Occupancy(actor);
+        GridCell origin = occupancy.FindCell(actor, livingOnly: false);
         GridCell destination = intent.Cell;
-        Character other = OccupiedByHelper.Get(ownOccupants, destination.Row, destination.Column);
-        ownOccupants[destination.Row, destination.Column] = actor;
-        ownOccupants[origin.Row, origin.Column] = other;
+        Character other = OccupiedByHelper.Get(occupancy.All, destination.Row, destination.Column);
+        occupancy.Place(destination.Row, destination.Column, actor);
+        occupancy.Place(origin.Row, origin.Column, other);
 
         return true;
     }

@@ -193,9 +193,9 @@ public class HudController : MonoBehaviour {
             return;
         }
 
-        GridCell targetCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(view.Side).All,
-            view.Character
+        GridCell targetCell = BattleSession.Occupants(view.Side).FindCell(
+            view.Character,
+            livingOnly: false
         );
         if (
             CharacterClick.Consumed
@@ -239,10 +239,7 @@ public class HudController : MonoBehaviour {
 
     static void SetCellSelection(Character character) {
         BattleSide side = character.Side();
-        GridCell occupied = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(side).All,
-            character
-        );
+        GridCell occupied = BattleSession.Occupants(side).FindCell(character, livingOnly: false);
         GridCellController view =
             occupied == null
                 ? null

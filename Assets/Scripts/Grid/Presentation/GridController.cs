@@ -142,10 +142,7 @@ public class GridCellController : MonoBehaviour {
         GridCell actorCell =
             intent == null
                 ? null
-                : OccupiedByHelper.FindCell(
-                    BattleSession.Occupants(intent.Side).All,
-                    intent.Actor
-                );
+                : BattleSession.Occupants(intent.Side).FindCell(intent.Actor, livingOnly: false);
         return intent != null
             && Cell != null
             && intent.Side == Side
@@ -266,9 +263,9 @@ public class GridCellController : MonoBehaviour {
             return false;
         }
 
-        GridCell frontCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(Side).Living,
-            intent.Affected[0]
+        GridCell frontCell = BattleSession.Occupants(Side).FindCell(
+            intent.Affected[0],
+            livingOnly: true
         );
         return frontCell != null && frontCell.Equals(Cell);
     }
@@ -350,10 +347,7 @@ public class GridCellController : MonoBehaviour {
             return false;
         }
 
-        GridCell occupied = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(side).All,
-            character
-        );
+        GridCell occupied = BattleSession.Occupants(side).FindCell(character, livingOnly: false);
         return occupied != null && occupied.Equals(Cell);
     }
 

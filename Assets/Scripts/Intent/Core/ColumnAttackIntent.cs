@@ -29,9 +29,10 @@ public class ColumnAttackIntent : Intent {
                 return new List<Character>();
             }
 
-            Character[,] living = BattleSession.Occupants(TargetGrid).Living;
+            Occupancy occupancy = BattleSession.Occupants(TargetGrid);
+            Character[,] living = occupancy.Living;
             Character front = AttackResolver.FirstLivingInColumn(living, Cell.Column);
-            Character redirected = GuardHelper.Redirect(front, living, BattleSession.Intents);
+            Character redirected = GuardHelper.Redirect(front, occupancy, BattleSession.Intents);
             if (redirected == null) {
                 return new List<Character>();
             }

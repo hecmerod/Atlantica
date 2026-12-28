@@ -12,7 +12,8 @@ public class SidesAttack : Attack
     {
         if (!base.Execute(intent)) return false;
 
-        Character[,] occupants = TargetOccupants(intent.Actor);
+        Occupancy occupancy = BattleSession.Occupants(intent.Actor.Side().Opposite());
+        Character[,] occupants = occupancy.Living;
 
         List<(Character Character, int Distance)> collateral = AttackResolver.CollateralHits(
             Range, intent.Cell, occupants);
@@ -25,7 +26,7 @@ public class SidesAttack : Attack
 
         foreach ((Character character, int _) in collateral)
         {
-            Character hit = GuardHelper.Redirect(character, occupants, BattleSession.Intents);
+            Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
             if (hit == null || damaged.Contains(hit))
             {
                 continue;

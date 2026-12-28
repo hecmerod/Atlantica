@@ -1,12 +1,16 @@
 using System.Collections.Generic;
 
 public static class GuardHelper {
-    public static Character Redirect(Character intended, Character[,] living, IReadOnlyList<Intent> intents) {
+    public static Character Redirect(Character intended, Occupancy occupancy, IReadOnlyList<Intent> intents) {
         if (intended == null) {
             return null;
         }
 
-        GridCell intendedCell = OccupiedByHelper.FindCell(living, intended);
+        if (occupancy == null) {
+            return intended;
+        }
+
+        GridCell intendedCell = occupancy.FindCell(intended, livingOnly: true);
         if (intendedCell == null) {
             return intended;
         }
@@ -27,7 +31,7 @@ public static class GuardHelper {
                 continue;
             }
 
-            GridCell guardianCell = OccupiedByHelper.FindCell(living, guardian);
+            GridCell guardianCell = occupancy.FindCell(guardian, livingOnly: true);
             if (guardianCell == null) {
                 continue;
             }
@@ -36,7 +40,11 @@ public static class GuardHelper {
                 continue;
             }
 
-            Character occupant = OccupiedByHelper.Get(living, guardianCell.Row, guardianCell.Column);
+            Character occupant = OccupiedByHelper.Get(
+                occupancy.All,
+                guardianCell.Row,
+                guardianCell.Column
+            );
             if (occupant != guardian) {
                 continue;
             }

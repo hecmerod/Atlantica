@@ -5,9 +5,7 @@ public static class FindCellView {
         int column,
         BattleSide side
     ) {
-        if (cells == null) {
-            return null;
-        }
+        if (cells == null) return null;
 
         foreach (GridCellController cell in cells) {
             if (

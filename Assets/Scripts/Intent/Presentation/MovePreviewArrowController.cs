@@ -50,8 +50,8 @@ public class MovePreviewArrowController : MonoBehaviour {
             return;
         }
 
-        Character[,] occupants = BattleSession.Occupants(intent.Side).All;
-        GridCell origin = OccupiedByHelper.FindCell(occupants, intent.Actor);
+        Occupancy occupancy = BattleSession.Occupants(intent.Side);
+        GridCell origin = occupancy.FindCell(intent.Actor, livingOnly: false);
         if (origin == null) {
             Hide();
             return;
@@ -65,7 +65,7 @@ public class MovePreviewArrowController : MonoBehaviour {
             return;
         }
 
-        Character partner = Partner(intent, occupants);
+        Character partner = Partner(intent, occupancy);
         if (partner == null) {
             HideArrow(inboundShaft, inboundHead);
             Draw(outboundShaft, outboundHead, from, to);
@@ -77,10 +77,10 @@ public class MovePreviewArrowController : MonoBehaviour {
         Draw(inboundShaft, inboundHead, to - side, from - side);
     }
 
-    static Character Partner(Intent intent, Character[,] occupants) {
+    static Character Partner(Intent intent, Occupancy occupancy) {
         foreach (Character character in intent.Affected) {
             if (character != null && character != intent.Actor) {
-                GridCell cell = OccupiedByHelper.FindCell(occupants, character);
+                GridCell cell = occupancy.FindCell(character, livingOnly: false);
                 if (cell != null && cell.Equals(intent.Cell)) {
                     return character;
                 }

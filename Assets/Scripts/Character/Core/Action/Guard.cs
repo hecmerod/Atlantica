@@ -12,7 +12,7 @@ public class Guard : Action {
             return cells;
         }
 
-        GridCell cell = OccupiedByHelper.FindCell(occupancy.Living, actor);
+        GridCell cell = occupancy.FindCell(actor, livingOnly: true);
         if (cell != null) {
             cells.Add(cell);
         }

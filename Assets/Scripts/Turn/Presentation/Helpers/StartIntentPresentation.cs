@@ -13,7 +13,7 @@ public static class StartIntentPresentation {
     public static IntentPresentation Start(
         Intent intent,
         CharacterController view,
-        Character[,] occupants,
+        Occupancy occupancy,
         Grid grid,
         CharacterController[] views,
         float interval
@@ -72,7 +72,7 @@ public static class StartIntentPresentation {
             && intent.Cell != null
             && MoveTravelHelper.TryGetTravel(
                 intent,
-                occupants,
+                occupancy,
                 grid,
                 out Vector3 from,
                 out Vector3 to,

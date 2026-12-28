@@ -165,9 +165,9 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        GridCell targetCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(view.Side).All,
-            view.Character
+        GridCell targetCell = BattleSession.Occupants(view.Side).FindCell(
+            view.Character,
+            livingOnly: false
         );
         if (targetCell == null || !ActionTargets.Contains(targetCell, view.Side)) {
             return;
@@ -257,11 +257,12 @@ public partial class FightController : MonoBehaviour {
             return;
         }
 
-        Character[,] own = BattleSession.Occupants(intent.Side).All;
+        Occupancy occupancy = BattleSession.Occupants(intent.Side);
+        Character[,] own = occupancy.All;
         GridCell origin = null;
         GridCell destination = intent.Cell;
         if (intent.Action is Move) {
-            origin = OccupiedByHelper.FindCell(own, intent.Actor);
+            origin = occupancy.FindCell(intent.Actor, livingOnly: false);
         }
 
         bool applied = intent.Action.Execute(intent);

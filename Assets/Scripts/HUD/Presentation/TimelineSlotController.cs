@@ -274,10 +274,7 @@ public class TimelineSlotController
 
     static string SlotName(Intent intent) {
         string name = intent.Actor.Id;
-        GridCell cell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(intent.Side).All,
-            intent.Actor
-        );
+        GridCell cell = BattleSession.Occupants(intent.Side).FindCell(intent.Actor, livingOnly: false);
         if (cell == null) {
             return name;
         }

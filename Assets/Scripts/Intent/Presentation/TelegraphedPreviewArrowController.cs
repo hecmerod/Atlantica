@@ -77,9 +77,9 @@ public class TelegraphedPreviewArrowController : MonoBehaviour {
             return false;
         }
 
-        GridCell actorCell = OccupiedByHelper.FindCell(
-            BattleSession.Occupants(intent.Side).All,
-            intent.Actor
+        GridCell actorCell = BattleSession.Occupants(intent.Side).FindCell(
+            intent.Actor,
+            livingOnly: false
         );
         if (actorCell == null) {
             return false;

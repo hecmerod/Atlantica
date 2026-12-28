@@ -10,7 +10,7 @@ public class GuardIntent : Intent {
 
     public override GridCell Cell => Target == null
         ? null
-        : OccupiedByHelper.FindCell(BattleSession.Occupants(Actor.Side()).All, Actor);
+        : BattleSession.Occupants(Actor.Side()).FindCell(Actor, livingOnly: false);
 
     public override List<Character> Affected =>
         Target == null ? new List<Character>() : new List<Character> { Target };
