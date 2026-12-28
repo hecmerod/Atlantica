@@ -3,8 +3,9 @@ using UnityEngine;
 public static class GridHighlightHelper {
     public static readonly Color HoverColor = Color.white;
     public static readonly Color AttackColor = Color.red;
+    public static readonly Color TelegraphedColor = new(0.60f, 0.25f, 0.85f, 1f);
     public static readonly Color ColumnColor = new(0.72f, 0.28f, 0.28f, 0.7f);
-    public static readonly Color CollateralColor = new(0.60f, 0.25f, 0.85f, 1f);
+    public static readonly Color CollateralColor = new(1f, 0.50f, 0.12f, 1f);
     public static readonly Color ActorColor = Color.yellow;
     public static readonly Color ActorPreviewColor = new(1f, 0.94f, 0.62f, 0.32f);
     public static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
@@ -252,9 +253,11 @@ public static class GridHighlightHelper {
     }
 
     static Color TargetColor(bool targetable, Action action, Intent preview) {
-        bool opponents = targetable && action != null
-            ? action is Attack
-            : preview?.Action is Attack;
-        return opponents ? AttackColor : MoveColor;
+        Action kind = targetable && action != null ? action : preview?.Action;
+        if (kind is TelegraphedAttack) {
+            return TelegraphedColor;
+        }
+
+        return kind is Attack ? AttackColor : MoveColor;
     }
 }
