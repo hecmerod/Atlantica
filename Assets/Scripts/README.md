@@ -39,7 +39,7 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan(actor, cell)` returns the matching `Intent` subclass. `Action.Plan(actor, cell, side)` defaults to that two-argument plan; `Heal` uses `side` to pick the living occupant. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
-**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeChangedController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `LifeChanged`. It filters to the parent character and spawns unparented world-space damage/heal floaters. After the floater, it also plays Guard or hit on a living view that is not yet presenting death: `!IsHeal`, `change.Character.IsAlive`, and `!DeathPresented`. It plays Guard when `change.Character.Guarding`, otherwise `Hit_Front`. `LevelChangedController` sits on that same `CharacterShared` child, resolves the parent `CharacterController` with `GetComponentInParent`, and listens to `LevelUpPresent`. It filters to the parent character and instantiates the level-up VFX unparented at the view position. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
+**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeChangedController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `LifeChanged`. It filters to the parent character and spawns unparented world-space damage/heal floaters. After the floater, it also plays Guard or hit on a living view that is not yet presenting death: `!IsHeal`, `change.Character.IsAlive`, and `!DeathPresented`. It plays Guard when `change.Character.Guarding`, otherwise `Hit_Front`. `LevelChangedController` sits on that same `CharacterShared` child, resolves the parent `CharacterController` with `GetComponentInParent`, and listens to `LevelUpPresent`. It filters to the parent character and instantiates the level-up VFX unparented at the view position. `ShiningController` sits on that same `CharacterShared` child, resolves the parent `CharacterController` with `GetComponentInParent`, listens to `IntentPreview.Changed`, and drives a subtle pulsing emission on the unit mesh while that actor is previewed. `CharacterController.PlayDeath` calls `StopImmediate` on it. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
 
 `CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy`, copies `Id`, `Life`, `Speed`, and the asset action list, copies `Level` and `Experience` from `AllySO` onto an `Ally`, and copies `ExperienceDropped` from `EnemySO` onto an `Enemy`. It does not copy afflictions. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
 
@@ -127,7 +127,7 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `ActionDetailsPanel.Show(details, action, icons, host, below)` fills the panel `Icon` (`Image`), `Title` (`Text`), and body `details` from `ActionLocale` and `FindActionIcon` using the caller-passed icon list, then reparents below `host` when asked. `Hide` deactivates and can reparent home.
 
-`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`, `LifeChangedController`, `LevelChangedController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
+`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`, `LifeChangedController`, `LevelChangedController`, `ShiningController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
 
 `LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
 
@@ -194,7 +194,7 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `CharacterSelection` | `HudController` | timeline slots |
 | `CellSelection` | `HudController` | `GridCellController` |
 | `ActionTargets` | `HudController` | grid cells, `FightController`, action buttons |
-| `IntentPreview` | `TimelineController`, `FightController`, `AnimationController` | grid cells |
+| `IntentPreview` | `TimelineController`, `FightController`, `AnimationController` | grid cells, `ShiningController` |
 | `Phase` | `FightController` | `HudController` Fight/Continue label, `FightController.Refresh` |
 | `FightController.Changed` | `FightController` after intent writes, when `IsFighting` flips, and after phase writes | timeline, fight button. The list itself is read from `BattleSession.Intents` |
 | `AllyBatallionSelection` | `ShowcaseHudController` | showcase slots, `ShowcaseInstantiator`, fight button |
@@ -287,14 +287,18 @@ Only controllers subscribe.
 - `BattleStart`: clear the FIFO
 - `OnDisable`: hide the overlay, clear the FIFO, and resume if this controller still holds a pause
 
+`ShiningController`
+
+- `IntentPreview.Changed`: filters to the parent character; ramps emission in and out at the same speed as grid cell colour fades, with a very subtle pulse while active; skips `SpriteRenderer` and `CharacterShared` children. `StopImmediate` on disable and when death presentation starts
+
 `GridCellController`
 
 - the ritual circle has one colour per state; it fades from its current colour to the state colour and returns to the translucent white idle colour when no state applies. An unoccupied cell that is not selected uses a lower idle/hover alpha; selected, target, and preview colours stay opaque. Occupancy is read from `BattleSession.Occupants(side).All` on `BattleStart` and `IntentResolve`
-- `CellHover`: white hover circle; yellow (same as actor preview) when the hovered cell is a legal action target; an aura of particles in the circle’s current colour rises from the cell while it is hovered
+- `CellHover`: white hover circle; yellow when the hovered cell is a legal action target; an aura of particles in the circle’s current colour rises from the cell while it is hovered
 - `CellSelection.Changed`: persistent blue selected circle
 - `CharacterSelection.Changed`: when the selected living character occupies this cell, the ritual rotates slowly on Y with a SmoothStep ease-in; when that character is unselected (or the selection leaves this cell), the ritual returns to its rest yaw along the shortest path, faster, with a SmoothStep ease-in-out
 - `ActionTargets.Changed`: red when the active action targets opponents, green when it targets the actor’s own side; when targeting is active and the hovered cell is legal, other cells in `Action.Plan(...).Affected` turn purple; a hovered `ColumnAttackIntent` tints the rest of that opposing column a softer red and the front living cell (`Affected[0]`) attack-red
-- `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple; a `ColumnAttackIntent` tints every opposing cell in `intent.Cell.Column` a softer red and the front living cell (`Affected[0]`) attack-red; a `GuardIntent` tints the actor cell yellow and every cell in `intent.Cell.Column` with a greater row on the actor’s grid green (same as Move), including empty cells
+- `IntentPreview.Changed`: actor cell uses a soft low-alpha gold preview (not solid yellow) and the cell aura plays while that preview is shown; target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple; a `ColumnAttackIntent` tints every opposing cell in `intent.Cell.Column` a softer red and the front living cell (`Affected[0]`) attack-red; a `GuardIntent` still greens cells behind in-column (`row > actor`) on the actor’s grid (same as Move), including empty cells
 
 `TimelineController`
 
@@ -390,7 +394,7 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`, `LifeChangedController`, `LevelChangedController`, `LevelUpController`
+- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`, `LifeChangedController`, `LevelChangedController`, `ShiningController`, `LevelUpController`
 - Events: noun for the input or state, `Changed` or `Raised`
 - Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`, `ExperienceHelper`
 

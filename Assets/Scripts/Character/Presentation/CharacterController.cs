@@ -91,16 +91,16 @@ public class CharacterController : MonoBehaviour {
     }
 
     void Update() {
-        if (!traveling)
-            return;
-
-        float t = Mathf.Clamp01((Time.time - travelStartTime) / travelDuration);
-        float eased = t * t * (3f - 2f * t);
-        transform.position = Vector3.Lerp(travelFrom, travelTo, eased);
-        if (t >= 1f) {
-            transform.position = travelTo;
-            traveling = false;
+        if (traveling) {
+            float t = Mathf.Clamp01((Time.time - travelStartTime) / travelDuration);
+            float eased = t * t * (3f - 2f * t);
+            transform.position = Vector3.Lerp(travelFrom, travelTo, eased);
+            if (t >= 1f) {
+                transform.position = travelTo;
+                traveling = false;
+            }
         }
+
     }
 
     void OnDisable() {
@@ -134,6 +134,7 @@ public class CharacterController : MonoBehaviour {
         }
 
         float duration = PlayPresentationClip(deathClip, DeathState);
+        GetComponentInChildren<ShiningController>()?.StopImmediate();
         ApplyDeadAppearance();
         DisableCollider();
         DeathPresented = true;

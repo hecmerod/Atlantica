@@ -7,6 +7,7 @@ public class GridCellController : MonoBehaviour {
     static readonly Color ColumnColor = new(0.72f, 0.28f, 0.28f, 0.7f);
     static readonly Color CollateralColor = new(0.60f, 0.25f, 0.85f, 1f);
     static readonly Color ActorColor = Color.yellow;
+    static readonly Color ActorPreviewColor = new(1f, 0.94f, 0.62f, 0.32f);
     static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
     static readonly Color MoveColor = new Color(0.30f, 0.50f, 0.30f, 1f);
     static readonly Color IdleColor = new(1f, 1f, 1f, 0.5f);
@@ -36,12 +37,12 @@ public class GridCellController : MonoBehaviour {
     bool hovered = false;
     bool selected = false;
     bool targetable = false;
-    bool previewActor = false;
     bool previewTarget = false;
     bool previewCollateral = false;
     bool previewColumn = false;
     bool previewColumnFront = false;
     bool previewGuardBehind = false;
+    bool previewActor = false;
     bool previewOpponents = false;
 
     public GridCell Cell { get; private set; }
@@ -97,12 +98,7 @@ public class GridCellController : MonoBehaviour {
 
     void OnCellHoverChanged(GridCellController cell) {
         hovered = cell == this;
-        if (hovered) {
-            aura.Play();
-        } else {
-            aura.Stop();
-        }
-
+        RefreshAura();
         RefreshColor();
     }
 
@@ -130,26 +126,41 @@ public class GridCellController : MonoBehaviour {
     }
 
     void OnIntentPreviewChanged(Intent intent) {
-        previewActor = IsActorCell(intent);
+        previewActor = IsActorPreviewCell(intent);
         previewTarget = IsTargetCell(intent);
         previewColumn = IsColumnStripeCell(intent);
         previewColumnFront = IsColumnFrontCell(intent);
         previewGuardBehind = IsGuardBehindCell(intent);
         previewCollateral = IsAffectedCell(intent, intent?.Cell);
         previewOpponents = intent?.Action is Attack;
+        RefreshAura();
         RefreshColor();
     }
 
-    bool IsActorCell(Intent intent) {
-        GridCell actorCell =
-            intent == null
-                ? null
-                : BattleSession.Occupants(intent.Side).FindCell(intent.Actor, livingOnly: false);
-        return intent != null
-            && Cell != null
-            && intent.Side == Side
-            && actorCell != null
-            && actorCell.Equals(Cell);
+    bool IsActorPreviewCell(Intent intent) {
+        if (intent == null || intent.Actor == null || Cell == null) {
+            return false;
+        }
+
+        if (intent.Side != Side) {
+            return false;
+        }
+
+        Occupancy occupancy = BattleSession.Occupants(Side);
+        if (occupancy == null) {
+            return false;
+        }
+
+        GridCell actorCell = occupancy.FindCell(intent.Actor, livingOnly: false);
+        return actorCell != null && actorCell.Equals(Cell);
+    }
+
+    void RefreshAura() {
+        if (previewActor || hovered) {
+            aura.Play();
+        } else {
+            aura.Stop();
+        }
     }
 
     bool IsGuardBehindCell(Intent intent) {
@@ -180,13 +191,13 @@ public class GridCellController : MonoBehaviour {
     void RefreshColor() {
         Intent columnHover = ColumnHoverPlan();
 
-        if (previewActor) {
-            targetColor = ActorColor;
+        if (previewGuardBehind) {
+            targetColor = MoveColor;
             return;
         }
 
-        if (previewGuardBehind) {
-            targetColor = MoveColor;
+        if (previewActor) {
+            targetColor = ActorPreviewColor;
             return;
         }
 
