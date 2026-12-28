@@ -15,6 +15,7 @@ MonoBehaviour:
   id: ninja_giant_devil_bow_lv67
   life: 8
   speed: 8
+  experienceDropped: 1
   attack:
     rid: 6249841449576159475
   move:

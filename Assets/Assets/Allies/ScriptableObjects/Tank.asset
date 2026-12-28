@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf00505686b34e29b8c9a6cd44b89c8, type: 3}
+  m_Name: Tank
+  m_EditorClassIdentifier: Assembly-CSharp::Ally
+  id: tank
+  life: 20
+  speed: 6
+  level: 1
+  experience: 0
+  actions:
+  - rid: 7219755510302245702
+  - rid: 7219755510302245701
+  - rid: 7219755510302245703
+  references:
+    version: 2
+    RefIds:
+    - rid: 7219755510302245701
+      type: {class: Move, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+    - rid: 7219755510302245702
+      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+        mode: 0
+        damage: 5
+    - rid: 7219755510302245703
+      type: {class: BurnAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+        mode: 0
+        damage: 2
+        turns: 2

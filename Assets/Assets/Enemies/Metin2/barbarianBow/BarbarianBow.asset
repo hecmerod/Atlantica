@@ -15,6 +15,7 @@ MonoBehaviour:
   id: barbarian_bow
   life: 8
   speed: 8
+  experienceDropped: 1
   actions:
   - rid: 7481589062412357308
   - rid: 1098879858492763033

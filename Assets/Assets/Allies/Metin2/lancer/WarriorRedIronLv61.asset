@@ -15,6 +15,7 @@ MonoBehaviour:
   id: warrior_red_iron_lv61
   life: 8
   speed: 8
+  experienceDropped: 1
   attack:
     rid: 5178502919860366516
   move:

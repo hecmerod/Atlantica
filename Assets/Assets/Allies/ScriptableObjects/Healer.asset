@@ -15,6 +15,8 @@ MonoBehaviour:
   id: healer
   life: 14
   speed: 5
+  level: 1
+  experience: 0
   actions:
   - rid: 7219755510302245601
   - rid: 7219755510302245602

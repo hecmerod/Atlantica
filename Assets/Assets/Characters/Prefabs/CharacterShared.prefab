@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1847291056382710402}
   - component: {fileID: 1847291056382710403}
   - component: {fileID: 1847291056382710404}
+  - component: {fileID: 1847291056382710405}
   m_Layer: 0
   m_Name: CharacterShared
   m_TagString: Untagged
@@ -58,3 +59,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4a8c1e2f3b0497a8c6d5e4f3a2b1c0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LifeChangedController
+--- !u!114 &1847291056382710405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1847291056382710401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5ec08263d7f81a2ce504f91b23d6e78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelChangedController
+  levelUpPrefab: {fileID: 919132149155446097, guid: 27e50fc2a61643639a3fc32325eaa7f8, type: 3}
+  levelUpClip: {fileID: 7400000, guid: 0d3378ef865c44a78fae4296acb768e5, type: 2}
+  levelUpController: {fileID: 9100000, guid: d6a8e3b118ed42f9b3e6662b3ed6f071, type: 2}
+  levelUpDiffuse: {fileID: 2100000, guid: d70e2a485f91a3c4e07261b3d45f80a9, type: 2}
+  levelUpGlow: {fileID: 2100000, guid: e81f3b5960a2b4d5f18372c4e56091ba, type: 2}

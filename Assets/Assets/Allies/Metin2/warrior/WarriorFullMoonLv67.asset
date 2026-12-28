@@ -15,6 +15,7 @@ MonoBehaviour:
   id: warrior_full_moon_lv67
   life: 8
   speed: 8
+  experienceDropped: 1
   attack:
     rid: 2044912298638404753
   move:

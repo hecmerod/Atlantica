@@ -13,8 +13,8 @@ Assets/Scripts/
   Camera/       hover, click, and orbit camera input
   Character/    runtime characters, actions, prefabs, ScriptableObjects
   Grid/         cells, occupancy queries, attack cells, cell views
-  HUD/          selection HUD and timeline
-  Menu/         ESC menu, language picker, scene shortcuts
+  HUD/          selection HUD, timeline, and level-up card overlay
+  Menu/         ESC menu, language picker, scene shortcuts, and shared scene pause
   Showcase/     battalion picker HUD, preview spawn, start fight
   Turn/         intents, enemy brain, fight resolution, fight animation
 ```
@@ -33,15 +33,15 @@ Put a new type in the domain it belongs to, then in the role folder that matches
 
 ## Layers
 
-**ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column.
+**ScriptableObjects** hold authored data: `CharacterSO`, `AllySO`, `EnemySO`, `BatallionSO`, `BatallionMemberSO`. They describe identity, stats, actions, and starting row/column. `AllySO` authors `Level` and `Experience`. `EnemySO` authors `ExperienceDropped`. `CharacterSO` does not author those fields.
 
-**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Affliction`, `AfflictionType`, `Action`, `Attack`, `Move`, `Heal`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `HealIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, and `BurnAttack` are the concrete attacks. `Heal` is not an `Attack`. `Character` owns `Afflictions`. `Character.ReceiveDamage` subtracts `Life.Current` then raises `LifeChanged` (`IsHeal` false) when the amount is greater than 0. `Character.ReceiveHeal` sets `Life.Current` to `Min(MaxValue, Current + amount)` and raises `LifeChanged` (`IsHeal` true) when the amount is greater than 0 (requested amount, including overheal). `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `HealIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
+**Core** holds runtime objects and rules: `Character`, `Ally`, `Enemy`, `Life`, `Affliction`, `AfflictionType`, `Action`, `Attack`, `Move`, `Heal`, `Batallion`, `Grid`, `GridCell`, `Occupancy`, `BattleSide`, `BattlePhase`, `Intent`, `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `HealIntent`, `IdleIntent`, `BattleSession`, `Brain`, `AttackResolver`. `Attack` is abstract; `SimpleAttack`, `Vertical2Attack`, `Vertical3Attack`, `TelegraphedAttack`, `ColumnAttack`, and `BurnAttack` are the concrete attacks. `Heal` is not an `Attack`. `Character` owns `Afflictions`. `Ally` holds runtime `Level` and `Experience`. Ally start values come from `AllySO`. `Enemy` holds `ExperienceDropped` copied from `EnemySO`. `Ally.GainExperience(amount)` ignores `amount <= 0`, adds to `Experience`, and while `Experience >= ExperienceHelper.ToNextLevel(Level)` subtracts that cost, increments `Level`, and raises `LevelChanged` once per increment. Presentation queues those raises, plays each level-up VFX, then shows that overlay one by one. `Character.ReceiveDamage` subtracts `Life.Current` then raises `LifeChanged` (`IsHeal` false) when the amount is greater than 0. `Character.ReceiveHeal` sets `Life.Current` to `Min(MaxValue, Current + amount)` and raises `LifeChanged` (`IsHeal` true) when the amount is greater than 0 (requested amount, including overheal). `BattleSession` holds the current intent list and `BattlePhase`. `Intent` is abstract and remains a Turn runtime type. `MoveIntent`, `CellAttackIntent`, `TelegraphedAttackIntent`, `ColumnAttackIntent`, `HealIntent`, and `IdleIntent` are the concrete intents. `Action.Execute` is the perform API. `Action.CanExecute` is the read-only miss check used before presentation.
 
 Actions own legality, planning, and execution. Intents own `Affected`. `Action.Plan(actor, cell)` returns the matching `Intent` subclass. `Action.Plan(actor, cell, side)` defaults to that two-argument plan; `Heal` uses `side` to pick the living occupant. Action and Intent may read `BattleSession`. Helpers still receive their arguments. Views and animation stay in Presentation.
 
-**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeChangedController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `LifeChanged`. It filters to the parent character and spawns unparented world-space damage/heal floaters. After the floater, it also plays hit on a living view that is not yet presenting death: `!IsHeal`, `change.Character.IsAlive`, and `!DeathPresented`. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
+**Presentation** holds Unity objects: controllers, views, input, instantiation, and events. `AfflictionController` sits on a spawned `CharacterShared` child, not on the unit prefab root. It resolves `CharacterController` and the unit `Collider` with `GetComponentInParent`. It creates a runtime `SpriteRenderer` child (`AfflictionIcon`) with remaining turns at the bottom-right and polls `Character.Afflictions` in `LateUpdate`. It does not subscribe to events. `LifeChangedController` sits on the same `CharacterShared` child, resolves the parent `CharacterController` and `Collider` the same way, and listens to `LifeChanged`. It filters to the parent character and spawns unparented world-space damage/heal floaters. After the floater, it also plays hit on a living view that is not yet presenting death: `!IsHeal`, `change.Character.IsAlive`, and `!DeathPresented`. `LevelChangedController` sits on that same `CharacterShared` child, resolves the parent `CharacterController` with `GetComponentInParent`, and listens to `LevelUpPresent`. It filters to the parent character and instantiates the level-up VFX unparented at the view position. `LifeBarController` shows the Burn icon and remaining turns on the HUD life bar when the presented character has Burn.
 
-`CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy` and copies the asset action list onto the runtime character. It does not copy afflictions. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
+`CharacterFactory.Create(CharacterSO)` builds the runtime `Ally` or `Enemy`, copies `Id`, `Life`, `Speed`, and the asset action list, copies `Level` and `Experience` from `AllySO` onto an `Ally`, and copies `ExperienceDropped` from `EnemySO` onto an `Enemy`. It does not copy afflictions. Runtime characters share those action instances, so actions stay stateless. The same runtime instance lives in `Batallion.Characters` and in the occupancy array. Prefab lookup matches `CharacterSO.Id` to `Character.Id`.
 
 ## Session ownership
 
@@ -61,7 +61,7 @@ Actions own legality, planning, and execution. Intents own `Affected`. `Action.P
 
 `BattleSide` is `Ally` or `Enemy`. `BattlePhase` is the turn sequence `Planification`, `PreBattle`, `Battle`, `PostBattle`, `Review`. `Character.Side()` returns the actor’s side. `BattleSession.Occupants(side)`, `BattleSession.Grid(side)`, and `BattleSession.Batallion(side)` return the matching session objects.
 
-`BattleSession.RegisterDeath(character, side)` calls the matching battalion’s `RegisterDeath`. Dead units stay on the grid in `Occupancy.All` until moved or overwritten.
+`BattleSession.RegisterDeath(character, side)` calls the matching battalion’s `RegisterDeath`. When `RegisterDeath` newly adds an `Enemy` to `Enemies.Dead` and that enemy’s `ExperienceDropped` is greater than 0, every living `Ally` in `Allies.Characters` calls `GainExperience` with that amount. Repeat `RegisterDeath` for the same corpse does not award again. Ally deaths do not award experience. Dead units stay on the grid in `Occupancy.All` until moved or overwritten.
 
 `BattleSession.RegisterDeathsFromOccupancy` scans `Occupancy.All` and registers roster death for every dead occupant. `FightController` calls it after each intent resolves.
 
@@ -102,7 +102,9 @@ Helpers are static methods. The caller passes every value the helper needs.
 
 `MenuLocale` looks up menu text from the Unity Localization table collection `Menu` in `Assets/Localization/Menu`. Keys are `Title`, `Language`, `Close`, `Locale.en`, and `Locale.es`.
 
-`MenuShortcut` is created once at runtime with `DontDestroyOnLoad`. Escape toggles the overlay in any scene. Opening captures `Time.timeScale`, sets it to `0`, disables the active scene’s camera input controllers (`CameraController`, `ClickController`, `HoverController`) and scene `EventSystem`, and shows the persistent menu. GameObjects, renderers, camera, and gameplay MonoBehaviours stay enabled so the camera keeps rendering and coroutine/playback state is preserved; time-based playback pauses on `Time.timeScale = 0` and resumes where it stopped when closing re-enables those behaviours and restores `Time.timeScale`. `MenuController` builds the persistent menu canvas and its own persistent `EventSystem` (scene event systems are disabled while the menu is open), lists `LocalizationSettings.Instance.AvailableLocales`, writes `LocalizationSettings.SelectedLocale` when a language is chosen, and refreshes on `LocalizationSettings.SelectedLocaleChanged`. Its Close button calls `MenuShortcut.CloseMenu`.
+`MenuShortcut` is created once at runtime with `DontDestroyOnLoad`. Escape toggles the overlay in any scene only when the level-up overlay is not presenting. Opening and closing go through `ScenePause`. `MenuController` builds the persistent menu canvas and its own persistent `EventSystem` (scene event systems are disabled while the menu is open), lists `LocalizationSettings.Instance.AvailableLocales`, writes `LocalizationSettings.SelectedLocale` when a language is chosen, and refreshes on `LocalizationSettings.SelectedLocaleChanged`. Its Close button calls `MenuShortcut.CloseMenu`.
+
+`ScenePause` lives on the same `DontDestroyOnLoad` menu host. `Pause` increments holders. The first holder captures `Time.timeScale`, sets it to `0`, and disables the active scene’s camera input controllers (`CameraController`, `ClickController`, `HoverController`) and scene `EventSystem`. Later holders do not recapture `timeScale`. `Resume` decrements holders. The last holder re-enables those captured behaviours and restores the captured `timeScale`. GameObjects, renderers, camera, and gameplay MonoBehaviours stay enabled so the camera keeps rendering and coroutine/playback state is preserved; time-based playback pauses on `Time.timeScale = 0` and resumes where it stopped. The menu and the level-up overlay both call `ScenePause`. The overlay `EventSystem` is enabled only after pause.
 
 `ActionLocale` looks up action details text from the Unity Localization table collection `Actions`. English is the project locale. Spanish exists. Locale comes from `LocalizationSettings.SelectedLocale`; there is no `Language` enum.
 
@@ -124,9 +126,11 @@ Cell-based attack targets are the living occupant of `Cell` on the opposing occu
 
 `ActionDetailsPanel.Show(details, action, icons, host, below)` fills the panel `Icon` (`Image`), `Title` (`Text`), and body `details` from `ActionLocale` and `FindActionIcon` using the caller-passed icon list, then reparents below `host` when asked. `Hide` deactivates and can reparent home.
 
-`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`, `LifeChangedController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
+`InstantiateBatallion` spawns unit views and attaches `CharacterShared` (`AfflictionController`, `LifeChangedController`, `LevelChangedController`) unless the unit already has one. The Battle overload reads `BattleSession` occupants. The `BatallionSO` overload builds a local occupancy array from battalion members and does not read or write `BattleSession`.
 
 `LoadBatallions.FromFolder(folder)` returns every `BatallionSO` in `Assets/Assets/Batallions/Allies` or `Enemies`. The caller passes the folder path.
+
+`ExperienceHelper.ToNextLevel(level)` always returns `1` (`level` is unused).
 
 `CharacterAnimationHelper` plays `Animator` states on layer 0 and returns the clip length used for presentation timing. There is no legacy `Animation` path. It stays argument-only.
 
@@ -176,6 +180,9 @@ The project has its own `Action` class. A parameterless event uses `event System
 | `IntentPlay` | `AnimationController` | intent being presented |
 | `IntentResolve` | `AnimationController` | intent about to execute |
 | `LifeChanged` | `Character.ReceiveDamage`, `Character.ReceiveHeal` | `Change` (`Character`, `Amount`, `IsHeal`) when amount > 0 |
+| `LevelChanged` | `Ally.GainExperience` | `Change` (`Character`, `Level`) once per level increment |
+| `LevelUpPresent` | `LevelUpController` | `Change` (`Character`, `Level`) when that queued level-up starts presenting |
+| `LevelUpCardClick` | level-up card buttons | card index |
 | `PresentationEnd` | `AnimationController` | presentation scheduling finished |
 | `FightEnd` | `FightController` | resolution finished |
 
@@ -204,6 +211,9 @@ Input sources only raise events.
 - Fight button raises `FightClick`
 - Timeline slots raise `TimelineHover` and `TimelineClick`
 - `Character.ReceiveDamage` / `Character.ReceiveHeal` raise `LifeChanged` when the amount is greater than 0
+- `Ally.GainExperience` raises `LevelChanged` once per level increment
+- `LevelUpController` raises `LevelUpPresent` when it starts the next queued level-up
+- Level-up card buttons raise `LevelUpCardClick`
 - `BattleInstantiator` raises `BattleStart`
 - Showcase slots raise `AllyBatallionClick` / `EnemyBatallionClick`
 - Showcase Fight button raises `ShowcaseFightClick` (not `FightClick`)
@@ -232,7 +242,7 @@ Only controllers subscribe.
 - `CharacterClick`: only in `Planification`. If action targeting is active and the character’s cell is legal for that action, store `Action.Plan(actor, cell, side)` on `BattleSession` and raise `Changed`
 - `FightClick`: in `Planification` when every intent is ready, delegate to `PreBattleController.Enter`. In `Review`, raise `TurnBegin`. Ignore other phases
 - `StartBattle`: set resolving/`IsFighting`, enter `Battle`, raise `Changed`, refresh, raise `FightBegin`, clear `IntentPreview`, then raise `FightPresent`
-- `IntentResolve`: execute `Action`. A miss still applies no damage. Refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active. After a successful move it refreshes views and Places displaced corpses. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active.
+- `IntentResolve`: execute `Action`. A miss still applies no damage. Refresh views after a successful move, Place displaced corpses at the mover origin when that origin occupancy is empty, and clear dead occupancy while leaving views active. After a successful move it refreshes views and Places displaced corpses. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. `LevelChanged` only enqueues. After death wait, each queued level-up plays that character's VFX unpaused, then pauses the scene for that overlay; fight presentation continues only after the queue is empty.
 - `PresentationEnd`: clear `IntentPreview`, raise `FightEnd`, raise `Changed`, then delegate to `PostBattleController.Enter`
 - Fight button: show in `Planification` when ready and both sides live; show in `Review` when both sides live; hide in `PreBattle`, `Battle`, `PostBattle`, and when a side has no living units
 
@@ -254,11 +264,26 @@ Only controllers subscribe.
 - raise `IntentResolve` at `AttackImpactNormalizedTime` of the attack clip when `Attack`/`Heal` played a clip with duration greater than 0; otherwise when the presentation wait ends (move, miss, no clip, duration 0). Do not wait for clip finish. After every earlier intent has resolved or been skipped
 - clip finish `ResetBodyPose` stays at full clip length; do not cut the attack clip
 - after `IntentResolve`, play death on newly dead views, hold the laying pose, and wait for the clip before the next intent start and before `PresentationEnd`
-- after every intent has resolved or been skipped, remaining started presentations have finished, and death wait is done: raise `PresentationEnd`. Do not raise `PresentationEnd` while a started clip is still playing
+- waits on the level-up queue at present start, after death wait, and before `PresentationEnd`. Does not start the next intent while the queue is busy. Starts the next queued level-up, then waits unpaused until `VfxReadyTime` so that level-up VFX can finish before the overlay
+- after every intent has resolved or been skipped, remaining started presentations have finished, death wait is done, and the level-up queue is empty: raise `PresentationEnd`. Do not raise `PresentationEnd` while a started clip is still playing or while a level-up overlay is queued or presenting
 
 `LifeChangedController`
 
 - `LifeChanged`: same spawn rules; red `TextMesh` when `IsHeal` is false, `Color.green` when true. Overlapping hits still overlap. `OnDisable` destroys leftovers. After the floater, plays `Hit_Front` via `PlayHit` when the change is damage (`!IsHeal`), the character is still alive, and death is not already presented. Does not yield or wait.
+
+`LevelChangedController`
+
+- `LevelUpPresent`: filters to the parent character. Instantiates the serialized level-up prefab unparented at the view position, applies additive Diffuse/Glow materials, plays Animator state `LevelUp` via `CharacterAnimationHelper` when a clip and controller exist at speed 2 (~1.06s), and SmoothStep-eases additive intensity in over 0.12s and out over 0.18s. Destroys the instance when that duration ends. Plays only for the current queued level-up. Overlays do not start from this controller. `OnDisable` destroys leftovers.
+
+`LevelUpController`
+
+- `LevelChanged`: enqueue the change. Does not play VFX or pause in this handler
+- owns the FIFO of level-ups and presents one at a time: dequeue, raise `LevelUpPresent`, record `VfxReadyTime`, wait unpaused for that VFX, then pause and show three blank cards with its own `EventSystem`
+- if the character view is missing, skip VFX and still show that level-up's cards
+- pause and resume go through `ScenePause`. Show pauses then activates the overlay; hide deactivates the overlay then resumes
+- `LevelUpCardClick`: hide the overlay, resume, then start the next queued level-up if one remains
+- `BattleStart`: clear the FIFO
+- `OnDisable`: hide the overlay, clear the FIFO, and resume if this controller still holds a pause
 
 `GridCellController`
 
@@ -312,7 +337,7 @@ Only controllers subscribe.
 2. `BattleInstantiator` spawns grids and units, then raises `BattleStart`.
 3. `FightController` enters `Planification`, builds ally pending intents and enemy intents from `Brain` onto `BattleSession`, sorts them, and raises `Changed`.
 4. In `Planification` the player selects an ally, chooses an action, and clicks a legal cell or character for that action. The Fight button starts the sequence when every intent has an action.
-5. `PreBattleController` sets `PreBattle`, ticks Burn on both living rosters, registers deaths from occupancy, then calls `StartBattle`. `Battle` raises `FightBegin`, then `FightPresent`. `AnimationController` starts each living intent only after the previous presentation has finished or been skipped, and 0.6s after the previous start, so the miss check matches later `Execute`. An intent waits if a still-executing intent’s `Affected` contains its actor, or while death wait is active. Each start previews the intent and raises `IntentPlay`. A missed intent shows a cross on its timeline slot when it resolves. A miss skips the attack clip and move travel and still waits 0.6s. A hit plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs at `AttackImpactNormalizedTime` of an Attack/Heal clip with duration greater than 0, otherwise when the presentation wait ends (move, miss, no clip, duration 0), and in speed order. Damage applies on resolve while the actor can still be in Attack. Clip finish `ResetBodyPose` stays at full clip length. After a `BurnAttack` resolve, `AfflictionController` shows the Burn icon above the target; PreBattle tick or death hides it. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. Then `PresentationEnd` (after remaining started presentations finish and death wait) and `FightEnd`.
+5. `PreBattleController` sets `PreBattle`, ticks Burn on both living rosters, registers deaths from occupancy, then calls `StartBattle`. `Battle` raises `FightBegin`, then `FightPresent`. PreBattle Burn XP is drained at the start of presentation. `AnimationController` starts each living intent only after the previous presentation has finished or been skipped, and 0.6s after the previous start, so the miss check matches later `Execute`. An intent waits if a still-executing intent’s `Affected` contains its actor, or while death wait is active. Each start previews the intent and raises `IntentPlay`. A missed intent shows a cross on its timeline slot when it resolves. A miss skips the attack clip and move travel and still waits 0.6s. A hit plays the actor prefab attack clip or programmatic move travel from the origin cell to the destination cell. A swap starts both views together. A move onto a corpse cell starts the laying corpse traveling destination to origin in the same window. `IntentResolve` runs at `AttackImpactNormalizedTime` of an Attack/Heal clip with duration greater than 0, otherwise when the presentation wait ends (move, miss, no clip, duration 0), and in speed order. Damage applies on resolve while the actor can still be in Attack. Clip finish `ResetBodyPose` stays at full clip length. After a `BurnAttack` resolve, `AfflictionController` shows the Burn icon above the target; PreBattle tick or death hides it. After a successful move, living occupants are Placed from occupancy, and displaced corpse views are Placed at the mover origin. Corpse displacement is visual/view state; occupancy stays empty for the corpse. `RegisterDeathsFromOccupancy` registers dead occupants and leaves views active. `GainExperience` from those deaths may raise `LevelChanged`; `LevelUpController` enqueues each raise and does not play VFX yet. After `IntentResolve`, `AnimationController` plays death on newly dead views and waits for the clip. Dead views stay laying, every child renderer fades transparent, with the root collider off. After death wait, each queued level-up plays that character's VFX unpaused via `LevelUpPresent`, then pauses the scene for that overlay; fight presentation continues only after the queue is empty. Then `PresentationEnd` (after remaining started presentations finish, death wait, and the level-up queue) and `FightEnd`. Escape is ignored while a level-up overlay is presenting.
 6. `PostBattleController` sets `PostBattle`. If a side is wiped, the fight button hides and the turn stops. If both sides still have living units, it enters `Review`, keeps the resolved intents on the timeline so the player can hover them, and shows `Continue` on the Fight button. Continue raises `TurnBegin`, which rebuilds pending and enemy intents and returns to `Planification`.
 
 Play verification for this feature starts from Showcase. Overworld remains a valid alternate start.
@@ -362,8 +387,8 @@ Subscribe in `OnEnable`, unsubscribe in `OnDisable`, and keep the handler on the
 
 - Runtime types: `Character`, `Batallion`, `Intent`
 - Authoring types: `CharacterSO`, `BatallionSO`
-- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`, `LifeChangedController`
+- Views: `GridCellController`, `HudController`, `ActionButtonController`, `FightController`, `PreBattleController`, `PostBattleController`, `AnimationController`, `AfflictionController`, `LifeChangedController`, `LevelChangedController`, `LevelUpController`
 - Events: noun for the input or state, `Changed` or `Raised`
-- Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`
+- Helpers: `SomethingHelper` or a clear static verb class such as `AttackResolver`, `ExperienceHelper`
 
 Use `FindObjectsByType<T>()` without a sort mode.

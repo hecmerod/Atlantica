@@ -92,7 +92,36 @@ public static partial class BattleSession {
             return;
         }
 
-        Batallion(side)?.RegisterDeath(character);
+        Batallion battalion = Batallion(side);
+        if (battalion == null) {
+            return;
+        }
+
+        bool newlyDead = !battalion.Dead.Contains(character);
+        battalion.RegisterDeath(character);
+
+        if (!newlyDead || side != BattleSide.Enemy) {
+            return;
+        }
+
+        Enemy enemy = character as Enemy;
+        if (enemy == null || enemy.ExperienceDropped <= 0) {
+            return;
+        }
+
+        List<Character> allies = Allies?.Characters;
+        if (allies == null) {
+            return;
+        }
+
+        int amount = enemy.ExperienceDropped;
+        for (int i = 0; i < allies.Count; i++) {
+            Ally ally = allies[i] as Ally;
+            if (ally == null) {
+                continue;
+            }
+            ally.GainExperience(amount);
+        }
     }
 
     public static void RegisterDeathsFromOccupancy() {

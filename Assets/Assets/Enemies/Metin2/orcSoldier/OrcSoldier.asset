@@ -15,6 +15,7 @@ MonoBehaviour:
   id: orc_soldier
   life: 8
   speed: 8
+  experienceDropped: 1
   actions:
   - rid: 7219755670166044884
   - rid: 3674196315769194469

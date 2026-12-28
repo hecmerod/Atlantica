@@ -1,16 +1,10 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class MenuShortcut : MonoBehaviour {
     static MenuShortcut instance;
 
-    readonly List<Behaviour> pausedBehaviours = new List<Behaviour>();
-
     MenuController menu;
-    float previousTimeScale = 1f;
     bool open;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -22,6 +16,7 @@ public class MenuShortcut : MonoBehaviour {
         GameObject host = new GameObject("MenuShortcut");
         DontDestroyOnLoad(host);
         host.AddComponent<MenuController>();
+        host.AddComponent<ScenePause>();
         host.AddComponent<MenuShortcut>();
     }
 
@@ -42,6 +37,10 @@ public class MenuShortcut : MonoBehaviour {
             return;
         }
 
+        if (LevelUpController.IsPresenting) {
+            return;
+        }
+
         if (open) {
             Close();
         } else {
@@ -55,9 +54,7 @@ public class MenuShortcut : MonoBehaviour {
         }
 
         open = true;
-        previousTimeScale = Time.timeScale;
-        Time.timeScale = 0f;
-        PauseScene();
+        ScenePause.Pause();
         if (menu != null) {
             menu.Show();
         }
@@ -73,8 +70,7 @@ public class MenuShortcut : MonoBehaviour {
             menu.Hide();
         }
 
-        ResumeScene();
-        Time.timeScale = previousTimeScale;
+        ScenePause.Resume();
     }
 
     public static void OpenMenu() {
@@ -87,46 +83,5 @@ public class MenuShortcut : MonoBehaviour {
         if (instance != null) {
             instance.Close();
         }
-    }
-
-    void PauseScene() {
-        pausedBehaviours.Clear();
-        Scene scene = SceneManager.GetActiveScene();
-        GameObject[] roots = scene.GetRootGameObjects();
-        for (int i = 0; i < roots.Length; i++) {
-            GameObject root = roots[i];
-            if (root == null) {
-                continue;
-            }
-
-            Behaviour[] behaviours = root.GetComponentsInChildren<Behaviour>(true);
-            for (int j = 0; j < behaviours.Length; j++) {
-                Behaviour behaviour = behaviours[j];
-                if (behaviour == null || !behaviour.enabled || !IsPausedBehaviour(behaviour)) {
-                    continue;
-                }
-
-                pausedBehaviours.Add(behaviour);
-                behaviour.enabled = false;
-            }
-        }
-    }
-
-    static bool IsPausedBehaviour(Behaviour behaviour) {
-        return behaviour is CameraController
-            || behaviour is ClickController
-            || behaviour is HoverController
-            || behaviour is EventSystem;
-    }
-
-    void ResumeScene() {
-        for (int i = 0; i < pausedBehaviours.Count; i++) {
-            Behaviour behaviour = pausedBehaviours[i];
-            if (behaviour != null) {
-                behaviour.enabled = true;
-            }
-        }
-
-        pausedBehaviours.Clear();
     }
 }

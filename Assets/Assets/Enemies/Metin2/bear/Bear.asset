@@ -15,6 +15,7 @@ MonoBehaviour:
   id: bear
   life: 8
   speed: 8
+  experienceDropped: 1
   actions:
   - rid: 7219755673965822135
   - rid: 6839421771746792003

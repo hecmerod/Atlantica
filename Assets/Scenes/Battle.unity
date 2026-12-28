@@ -2887,6 +2887,8 @@ MonoBehaviour:
     prefab: {fileID: 1492816404117954850, guid: 839cba92c30a422bae6c5801f7d30bae, type: 3}
   - character: {fileID: 11400000, guid: 53ac34fec55b41769da34fe8378a7cf8, type: 2}
     prefab: {fileID: -1235415451344693055, guid: c540174f8a73499e96c789232b4babe6, type: 3}
+  - character: {fileID: 11400000, guid: 52177cf81a6e41678dffac1f166e667a, type: 2}
+    prefab: {fileID: -8100533069265272172, guid: 3f8c1b010b1e4701b1772777e4412e1e, type: 3}
   characterShared: {fileID: 1847291056382710403, guid: a4c8e2d17b5f4a90b3c6d8e1f0a2b4c5, type: 3}
 --- !u!1 &900000010
 GameObject:
@@ -3246,6 +3248,7 @@ GameObject:
   - component: {fileID: 982897219}
   - component: {fileID: 982897220}
   - component: {fileID: 982897221}
+  - component: {fileID: 982897222}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -3428,6 +3431,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3087a2cc0b1c4324a362ce3f0559f4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimationController
+--- !u!114 &982897222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982897211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d2c6e18f4a04b7d8e31a5c0b9f27d46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelUpController
 --- !u!114 &982897220
 MonoBehaviour:
   m_ObjectHideFlags: 0

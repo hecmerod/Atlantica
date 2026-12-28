@@ -5,6 +5,11 @@ public class AnimationController : MonoBehaviour {
     const float PlayInterval = 0.6f;
 
     Coroutine presenting;
+    LevelUpController levelUps;
+
+    void Awake() {
+        levelUps = GetComponent<LevelUpController>();
+    }
 
     void OnEnable() {
         FightPresent.Raised += OnFightPresent;
@@ -28,6 +33,8 @@ public class AnimationController : MonoBehaviour {
     IEnumerator Present() {
         PresentationState state = new PresentationState(BattleSession.Intents);
 
+        yield return DrainLevelUps();
+
         while (
             state.HasPendingResolves
             || Time.time < state.DeathWaitUntil
@@ -47,12 +54,44 @@ public class AnimationController : MonoBehaviour {
                 break;
             }
 
+            if (Time.time < state.DeathWaitUntil || state.HasUnfinishedPresentations) {
+                yield return null;
+                continue;
+            }
+
+            if (levelUps != null && levelUps.HasQueued) {
+                yield return DrainLevelUps();
+                continue;
+            }
+
             StartNextPresentation(state, views);
             yield return null;
         }
 
+        yield return DrainLevelUps();
+
         presenting = null;
         PresentationEnd.Raise();
+    }
+
+    IEnumerator DrainLevelUps() {
+        if (levelUps == null) {
+            levelUps = GetComponent<LevelUpController>();
+        }
+
+        if (levelUps == null) {
+            yield break;
+        }
+
+        while (levelUps.HasQueued) {
+            levelUps.TryShowNext();
+            if (!LevelUpController.IsPresenting && Time.time < levelUps.VfxReadyTime) {
+                yield return null;
+                continue;
+            }
+
+            yield return null;
+        }
     }
 
     static void FinishCompletedPresentations(PresentationState state) {
