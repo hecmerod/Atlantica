@@ -1,19 +1,20 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ShiningController : MonoBehaviour {
     static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
-    static readonly Color ShinePeak = new(0.42f, 0.36f, 0.11f, 1f);
 
-    const float FadeSpeed = 6f; // matches GridCellController.FadeSpeed
+    const float FadeSpeed = 6f;
     const float PulseSpeed = 2.2f;
-    const float PulseMin = 0.9f;
-    const float PulseMax = 2f;
+    const float PulseMin = 0.5f;
+    const float PulseMax = 1f;
 
     CharacterController characterView;
     MaterialPropertyBlock shineBlock;
-    bool previewWanted;
+    bool shineWanted;
+    Color highlightRgb;
+    Color appliedEmission;
     float envelope;
-    float appliedEnvelope;
 
     void Awake() {
         characterView = GetComponentInParent<CharacterController>();
@@ -22,10 +23,21 @@ public class ShiningController : MonoBehaviour {
 
     void OnEnable() {
         IntentPreview.Changed += OnIntentPreviewChanged;
+        CellHover.Changed += OnCellHoverChanged;
+        CellSelection.Changed += OnCellSelectionChanged;
+        ActionTargets.Changed += OnActionTargetsChanged;
+        BattleStart.Raised += OnBattleStart;
+        IntentResolve.Raised += OnIntentResolve;
+        RefreshWanted();
     }
 
     void OnDisable() {
         IntentPreview.Changed -= OnIntentPreviewChanged;
+        CellHover.Changed -= OnCellHoverChanged;
+        CellSelection.Changed -= OnCellSelectionChanged;
+        ActionTargets.Changed -= OnActionTargetsChanged;
+        BattleStart.Raised -= OnBattleStart;
+        IntentResolve.Raised -= OnIntentResolve;
         StopImmediate();
     }
 
@@ -34,15 +46,15 @@ public class ShiningController : MonoBehaviour {
             return;
         }
 
-        float target = PreviewActive() ? 1f : 0f;
-        if (!Mathf.Approximately(envelope, target)) {
-            envelope = Mathf.MoveTowards(envelope, target, FadeSpeed * Time.deltaTime);
+        float targetEnvelope = shineWanted ? 1f : 0f;
+        if (!Mathf.Approximately(envelope, targetEnvelope)) {
+            envelope = Mathf.MoveTowards(envelope, targetEnvelope, FadeSpeed * Time.deltaTime);
         }
 
         if (envelope <= 0.001f) {
-            if (appliedEnvelope > 0.001f) {
+            if (appliedEmission.maxColorComponent > 0.001f) {
+                appliedEmission = Color.black;
                 ApplyEmission(Color.black);
-                appliedEnvelope = 0f;
             }
 
             return;
@@ -50,33 +62,98 @@ public class ShiningController : MonoBehaviour {
 
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * PulseSpeed);
         float scale = Mathf.Lerp(PulseMin, PulseMax, pulse);
-        Color emission = ShinePeak * (envelope * scale);
-        ApplyEmission(emission);
-        appliedEnvelope = envelope;
+        Color peak = new(highlightRgb.r, highlightRgb.g, highlightRgb.b, 1f);
+        Color targetEmission = peak * (envelope * scale);
+        appliedEmission = Vector4.MoveTowards(
+            appliedEmission,
+            targetEmission,
+            FadeSpeed * Time.deltaTime
+        );
+        ApplyEmission(appliedEmission);
     }
 
     public void StopImmediate() {
-        previewWanted = false;
+        shineWanted = false;
         envelope = 0f;
-        appliedEnvelope = 0f;
+        highlightRgb = Color.black;
+        appliedEmission = Color.black;
         ApplyEmission(Color.black);
     }
 
-    void OnIntentPreviewChanged(Intent intent) {
-        if (characterView == null) {
-            previewWanted = false;
+    void OnIntentPreviewChanged(Intent _) {
+        RefreshWanted();
+    }
+
+    void OnCellHoverChanged(GridCellController _) {
+        RefreshWanted();
+    }
+
+    void OnCellSelectionChanged(GridCellController _) {
+        RefreshWanted();
+    }
+
+    void OnActionTargetsChanged(IReadOnlyList<GridCell> _) {
+        RefreshWanted();
+    }
+
+    void OnBattleStart() {
+        RefreshWanted();
+    }
+
+    void OnIntentResolve(Intent _) {
+        RefreshWanted();
+    }
+
+    void RefreshWanted() {
+        shineWanted = false;
+        if (characterView == null || characterView.DeathPresented || characterView.Character == null) {
             return;
         }
 
-        previewWanted = intent != null
-            && intent.Actor == characterView.Character
-            && intent.Side == characterView.Side;
-    }
+        Occupancy occupancy = BattleSession.Occupants(characterView.Side);
+        GridCell cell = occupancy?.FindCell(characterView.Character, livingOnly: false);
+        if (cell == null) {
+            return;
+        }
 
-    bool PreviewActive() {
-        return previewWanted
-            && characterView != null
-            && !characterView.DeathPresented;
+        GridCellController hoverView = CellHover.Current;
+        GridCell hoveredCell = hoverView != null ? hoverView.Cell : null;
+        BattleSide hoveredSide = hoverView != null ? hoverView.Side : default;
+        bool hovered = hoverView != null
+            && hoverView.Side == characterView.Side
+            && hoverView.Cell != null
+            && hoverView.Cell.Equals(cell);
+        GridCellController selectedView = CellSelection.Current;
+        bool selected = selectedView != null
+            && selectedView.Side == characterView.Side
+            && selectedView.Cell != null
+            && selectedView.Cell.Equals(cell);
+        bool targetable = ActionTargets.Contains(cell, characterView.Side);
+        bool hoveredTargetable = hoveredCell != null
+            && ActionTargets.Contains(hoveredCell, hoveredSide);
+
+        if (
+            !GridHighlightHelper.TryGetColor(
+                cell,
+                characterView.Side,
+                occupancy,
+                IntentPreview.Current,
+                hoveredCell,
+                hoveredSide,
+                hovered,
+                selected,
+                targetable,
+                hoveredTargetable,
+                ActionTargets.Actor,
+                ActionTargets.Action,
+                out Color color
+            )
+        ) {
+            return;
+        }
+
+        shineWanted = true;
+        highlightRgb = new Color(color.r, color.g, color.b, 1f);
     }
 
     void ApplyEmission(Color emission) {

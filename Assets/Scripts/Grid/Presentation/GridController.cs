@@ -2,14 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class GridCellController : MonoBehaviour {
-    static readonly Color HoverColor = Color.white;
-    static readonly Color AttackColor = Color.red;
-    static readonly Color ColumnColor = new(0.72f, 0.28f, 0.28f, 0.7f);
-    static readonly Color CollateralColor = new(0.60f, 0.25f, 0.85f, 1f);
-    static readonly Color ActorColor = Color.yellow;
-    static readonly Color ActorPreviewColor = new(1f, 0.94f, 0.62f, 0.32f);
-    static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
-    static readonly Color MoveColor = new Color(0.30f, 0.50f, 0.30f, 1f);
     static readonly Color IdleColor = new(1f, 1f, 1f, 0.5f);
     static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -35,15 +27,7 @@ public class GridCellController : MonoBehaviour {
     bool spinning;
     bool returning;
     bool hovered = false;
-    bool selected = false;
-    bool targetable = false;
-    bool previewTarget = false;
-    bool previewCollateral = false;
-    bool previewColumn = false;
-    bool previewColumnFront = false;
-    bool previewGuardBehind = false;
     bool previewActor = false;
-    bool previewOpponents = false;
 
     public GridCell Cell { get; private set; }
     public BattleSide Side { get; private set; }
@@ -102,8 +86,7 @@ public class GridCellController : MonoBehaviour {
         RefreshColor();
     }
 
-    void OnCellSelectionChanged(GridCellController cell) {
-        selected = cell == this;
+    void OnCellSelectionChanged(GridCellController _) {
         RefreshColor();
         RefreshSpin();
     }
@@ -113,7 +96,6 @@ public class GridCellController : MonoBehaviour {
     }
 
     void OnActionTargetsChanged(IReadOnlyList<GridCell> _) {
-        targetable = ActionTargets.Contains(Cell, Side);
         RefreshColor();
     }
 
@@ -126,33 +108,10 @@ public class GridCellController : MonoBehaviour {
     }
 
     void OnIntentPreviewChanged(Intent intent) {
-        previewActor = IsActorPreviewCell(intent);
-        previewTarget = IsTargetCell(intent);
-        previewColumn = IsColumnStripeCell(intent);
-        previewColumnFront = IsColumnFrontCell(intent);
-        previewGuardBehind = IsGuardBehindCell(intent);
-        previewCollateral = IsAffectedCell(intent, intent?.Cell);
-        previewOpponents = intent?.Action is Attack;
+        Occupancy occupancy = BattleSession.Occupants(Side);
+        previewActor = GridHighlightHelper.IsActorPreviewCell(intent, Cell, Side, occupancy);
         RefreshAura();
         RefreshColor();
-    }
-
-    bool IsActorPreviewCell(Intent intent) {
-        if (intent == null || intent.Actor == null || Cell == null) {
-            return false;
-        }
-
-        if (intent.Side != Side) {
-            return false;
-        }
-
-        Occupancy occupancy = BattleSession.Occupants(Side);
-        if (occupancy == null) {
-            return false;
-        }
-
-        GridCell actorCell = occupancy.FindCell(intent.Actor, livingOnly: false);
-        return actorCell != null && actorCell.Equals(Cell);
     }
 
     void RefreshAura() {
@@ -163,75 +122,41 @@ public class GridCellController : MonoBehaviour {
         }
     }
 
-    bool IsGuardBehindCell(Intent intent) {
-        if (intent is not GuardIntent || Cell == null || intent.Cell == null) {
-            return false;
-        }
-
-        if (intent.Side != Side || Cell.Column != intent.Cell.Column) {
-            return false;
-        }
-
-        return Cell.Row > intent.Cell.Row;
-    }
-
-    bool IsTargetCell(Intent intent) {
-        if (intent is ColumnAttackIntent) {
-            return IsColumnFrontCell(intent);
-        }
-
-        return intent != null
-            && intent.Action != null
-            && Cell != null
-            && intent.Cell != null
-            && intent.TargetGrid == Side
-            && intent.Cell.Equals(Cell);
-    }
-
     void RefreshColor() {
-        Intent columnHover = ColumnHoverPlan();
+        Occupancy occupancy = BattleSession.Occupants(Side);
+        GridCellController hoverView = CellHover.Current;
+        GridCell hoveredCell = hoverView != null ? hoverView.Cell : null;
+        BattleSide hoveredSide = hoverView != null ? hoverView.Side : default;
+        bool hoveredNow = hoverView == this;
+        bool selected = CellSelection.Current == this;
+        bool targetable = ActionTargets.Contains(Cell, Side);
+        bool hoveredTargetable = hoveredCell != null
+            && ActionTargets.Contains(hoveredCell, hoveredSide);
+        Character actionActor = ActionTargets.Actor;
+        Action action = ActionTargets.Action;
 
-        if (previewGuardBehind) {
-            targetColor = MoveColor;
+        if (
+            GridHighlightHelper.TryGetColor(
+                Cell,
+                Side,
+                occupancy,
+                IntentPreview.Current,
+                hoveredCell,
+                hoveredSide,
+                hoveredNow,
+                selected,
+                targetable,
+                hoveredTargetable,
+                actionActor,
+                action,
+                out Color highlight
+            )
+        ) {
+            targetColor = highlight;
             return;
         }
 
-        if (previewActor) {
-            targetColor = ActorPreviewColor;
-            return;
-        }
-
-        if (hovered && targetable) {
-            targetColor = ActorColor;
-            return;
-        }
-
-        if (previewColumnFront || IsColumnFrontCell(columnHover)) {
-            targetColor = AttackColor;
-            return;
-        }
-
-        if (previewColumn || IsColumnStripeCell(columnHover)) {
-            targetColor = ColumnColor;
-            return;
-        }
-
-        if (previewCollateral || IsHoverAffectedCell()) {
-            targetColor = CollateralColor;
-            return;
-        }
-
-        if (previewTarget || targetable) {
-            targetColor = TargetColor();
-            return;
-        }
-
-        if (selected) {
-            targetColor = SelectionColor;
-            return;
-        }
-
-        targetColor = hovered ? HoverColor : IdleColor;
+        targetColor = IdleColor;
         if (!IsOccupied()) {
             targetColor.a = EmptyAlpha;
         }
@@ -248,99 +173,6 @@ public class GridCellController : MonoBehaviour {
         }
 
         return OccupiedByHelper.IsOccupied(occupancy.All, Cell.Row, Cell.Column);
-    }
-
-    Color TargetColor() {
-        bool opponents = targetable && ActionTargets.Action != null
-            ? ActionTargets.Action is Attack
-            : previewOpponents;
-        return opponents ? AttackColor : MoveColor;
-    }
-
-    Intent ColumnHoverPlan() {
-        if (Cell == null || !ActionTargets.IsActive || ActionTargets.Action is not ColumnAttack) {
-            return null;
-        }
-
-        GridCellController hoveredCell = CellHover.Current;
-        if (
-            hoveredCell == null
-            || hoveredCell.Cell == null
-            || !ActionTargets.Contains(hoveredCell.Cell, hoveredCell.Side)
-        ) {
-            return null;
-        }
-
-        Intent hover = ActionTargets.Action.Plan(ActionTargets.Actor, hoveredCell.Cell);
-        return hover is ColumnAttackIntent ? hover : null;
-    }
-
-    bool IsColumnStripeCell(Intent intent) {
-        return intent is ColumnAttackIntent
-            && intent.Cell != null
-            && Cell != null
-            && intent.TargetGrid == Side
-            && Cell.Column == intent.Cell.Column
-            && !IsColumnFrontCell(intent);
-    }
-
-    bool IsColumnFrontCell(Intent intent) {
-        if (intent is not ColumnAttackIntent || Cell == null || intent.TargetGrid != Side) {
-            return false;
-        }
-
-        if (intent.Affected.Count == 0) {
-            return false;
-        }
-
-        GridCell frontCell = BattleSession.Occupants(Side).FindCell(
-            intent.Affected[0],
-            livingOnly: true
-        );
-        return frontCell != null && frontCell.Equals(Cell);
-    }
-
-    bool IsHoverAffectedCell() {
-        if (Cell == null || !ActionTargets.IsActive || ActionTargets.Action == null) {
-            return false;
-        }
-
-        GridCellController hoveredCell = CellHover.Current;
-        if (
-            hoveredCell == null
-            || hoveredCell.Cell == null
-            || !ActionTargets.Contains(hoveredCell.Cell, hoveredCell.Side)
-        ) {
-            return false;
-        }
-
-        Intent hover = ActionTargets.Action.Plan(
-            ActionTargets.Actor,
-            hoveredCell.Cell,
-            hoveredCell.Side
-        );
-        return IsAffectedCell(hover, hoveredCell.Cell);
-    }
-
-    bool IsAffectedCell(Intent intent, GridCell mainCell) {
-        if (intent?.Action == null || Cell == null || intent.TargetGrid != Side) {
-            return false;
-        }
-
-        Character occupant = OccupiedByHelper.Get(
-            BattleSession.Occupants(Side).Living,
-            Cell.Row,
-            Cell.Column
-        );
-        if (occupant == null) {
-            return false;
-        }
-
-        if (mainCell != null && mainCell.Equals(Cell)) {
-            return false;
-        }
-
-        return intent.Affected.Contains(occupant);
     }
 
     void ApplyColor() {
