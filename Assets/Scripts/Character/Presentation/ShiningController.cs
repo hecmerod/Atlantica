@@ -8,6 +8,7 @@ public class ShiningController : MonoBehaviour {
     const float PulseSpeed = 2.2f;
     const float PulseMin = 0.5f;
     const float PulseMax = 1f;
+    const float FlashDuration = 1.5f;
 
     CharacterController characterView;
     MaterialPropertyBlock shineBlock;
@@ -15,6 +16,8 @@ public class ShiningController : MonoBehaviour {
     Color highlightRgb;
     Color appliedEmission;
     float envelope;
+    float flashUntil;
+    float flashStart;
 
     void Awake() {
         characterView = GetComponentInParent<CharacterController>();
@@ -28,6 +31,7 @@ public class ShiningController : MonoBehaviour {
         ActionTargets.Changed += OnActionTargetsChanged;
         BattleStart.Raised += OnBattleStart;
         IntentResolve.Raised += OnIntentResolve;
+        PlanificationBegin.Raised += OnPlanificationBegin;
         RefreshWanted();
     }
 
@@ -38,11 +42,29 @@ public class ShiningController : MonoBehaviour {
         ActionTargets.Changed -= OnActionTargetsChanged;
         BattleStart.Raised -= OnBattleStart;
         IntentResolve.Raised -= OnIntentResolve;
+        PlanificationBegin.Raised -= OnPlanificationBegin;
         StopImmediate();
     }
 
     void Update() {
         if (characterView == null) {
+            return;
+        }
+
+        if (flashUntil > 0f && Time.time >= flashUntil) {
+            flashUntil = 0f;
+            envelope = 0f;
+            RefreshWanted();
+        }
+
+        Color peak = new(highlightRgb.r, highlightRgb.g, highlightRgb.b, 1f);
+        if (flashUntil > 0f) {
+            float t = Mathf.Clamp01((Time.time - flashStart) / FlashDuration);
+            envelope = t < 0.5f
+                ? Mathf.SmoothStep(0f, 1f, t * 2f)
+                : Mathf.SmoothStep(1f, 0f, (t - 0.5f) * 2f);
+            appliedEmission = peak * envelope;
+            ApplyEmission(appliedEmission);
             return;
         }
 
@@ -62,7 +84,6 @@ public class ShiningController : MonoBehaviour {
 
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * PulseSpeed);
         float scale = Mathf.Lerp(PulseMin, PulseMax, pulse);
-        Color peak = new(highlightRgb.r, highlightRgb.g, highlightRgb.b, 1f);
         Color targetEmission = peak * (envelope * scale);
         appliedEmission = Vector4.MoveTowards(
             appliedEmission,
@@ -73,6 +94,8 @@ public class ShiningController : MonoBehaviour {
     }
 
     public void StopImmediate() {
+        flashUntil = 0f;
+        flashStart = 0f;
         shineWanted = false;
         envelope = 0f;
         highlightRgb = Color.black;
@@ -104,6 +127,33 @@ public class ShiningController : MonoBehaviour {
         RefreshWanted();
     }
 
+    void OnPlanificationBegin() {
+        if (
+            characterView == null
+            || characterView.DeathPresented
+            || characterView.Character == null
+            || !characterView.Character.IsAlive
+            || characterView.Side != BattleSide.Ally
+        ) {
+            flashUntil = 0f;
+            RefreshWanted();
+            return;
+        }
+
+        if (GridHighlightHelper.TryGetThreatColor(
+            characterView.Character,
+            BattleSession.Intents,
+            out _
+        )) {
+            flashStart = Time.time;
+            flashUntil = flashStart + FlashDuration;
+        } else {
+            flashUntil = 0f;
+        }
+
+        RefreshWanted();
+    }
+
     void RefreshWanted() {
         shineWanted = false;
         if (characterView == null || characterView.DeathPresented || characterView.Character == null) {
@@ -113,6 +163,19 @@ public class ShiningController : MonoBehaviour {
         Occupancy occupancy = BattleSession.Occupants(characterView.Side);
         GridCell cell = occupancy?.FindCell(characterView.Character, livingOnly: false);
         if (cell == null) {
+            return;
+        }
+
+        if (
+            Time.time < flashUntil
+            && GridHighlightHelper.TryGetThreatColor(
+                characterView.Character,
+                BattleSession.Intents,
+                out Color threatColor
+            )
+        ) {
+            shineWanted = true;
+            highlightRgb = new Color(threatColor.r, threatColor.g, threatColor.b, 1f);
             return;
         }
 

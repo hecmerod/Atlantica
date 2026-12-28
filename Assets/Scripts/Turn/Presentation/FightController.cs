@@ -89,6 +89,7 @@ public partial class FightController : MonoBehaviour {
 
         if (BattleSession.Allies?.Characters == null || BattleSession.Enemies?.Characters == null) {
             Changed?.Invoke(BattleSession.Intents);
+            PlanificationBegin.Raise();
             return;
         }
 
@@ -104,6 +105,7 @@ public partial class FightController : MonoBehaviour {
         next.AddRange(Brain.Decide());
         BattleSession.SetIntents(next);
         Changed?.Invoke(BattleSession.Intents);
+        PlanificationBegin.Raise();
     }
 
     static void ClearGuarding(Batallion battalion) {

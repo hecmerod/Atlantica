@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class GridHighlightHelper {
@@ -103,6 +104,68 @@ public static class GridHighlightHelper {
         }
 
         return false;
+    }
+
+    public static bool TryGetThreatColor(
+        Character ally,
+        IReadOnlyList<Intent> intents,
+        out Color color
+    ) {
+        color = default;
+        if (ally == null || !ally.IsAlive || intents == null) {
+            return false;
+        }
+
+        bool purple = false;
+        bool red = false;
+        bool orange = false;
+        for (int i = 0; i < intents.Count; i++) {
+            Intent intent = intents[i];
+            if (intent == null || intent.Actor == ally || intent.Action is not Attack) {
+                continue;
+            }
+
+            if (intent is TelegraphedAttackIntent tele
+                && (ally == tele.Target || ally == tele.Tracked)) {
+                purple = true;
+            }
+
+            Character main = ThreatMainHit(intent);
+            if (ally == main) {
+                red = true;
+            } else if (intent.Affected != null && intent.Affected.Contains(ally)) {
+                orange = true;
+            }
+        }
+
+        if (purple) {
+            color = TelegraphedColor;
+            return true;
+        }
+
+        if (red) {
+            color = AttackColor;
+            return true;
+        }
+
+        if (orange) {
+            color = CollateralColor;
+            return true;
+        }
+
+        return false;
+    }
+
+    static Character ThreatMainHit(Intent intent) {
+        if (intent is ColumnAttackIntent) {
+            if (intent.Affected != null && intent.Affected.Count > 0) {
+                return intent.Affected[0];
+            }
+
+            return null;
+        }
+
+        return intent.Target;
     }
 
     public static bool IsActorPreviewCell(
