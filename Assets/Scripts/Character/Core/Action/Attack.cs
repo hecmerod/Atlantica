@@ -26,10 +26,37 @@ public abstract class Attack : Action {
     public override bool Execute(Intent intent) {
         if (!CanExecute(intent)) return false;
 
-        Character main = intent.Target;
-        main.ReceiveDamage(Damage);
-
+        ApplyHit(intent.Target, Damage);
         return true;
+    }
+
+    protected Character ApplyHit(Character intended, int damage, List<Character> alreadyDamaged = null) {
+        if (intended == null) {
+            return null;
+        }
+
+        Occupancy occupancy = BattleSession.Occupants(intended.Side());
+        Character hit = GuardHelper.Intercept(intended, occupancy);
+        if (hit == null) {
+            return null;
+        }
+
+        if (alreadyDamaged != null && alreadyDamaged.Contains(hit)) {
+            return hit;
+        }
+
+        hit.ReceiveDamage(damage);
+        return hit;
+    }
+
+    protected Character ApplyAffliction(Character intended, AfflictionType type, int turns, int value) {
+        if (intended == null) {
+            return null;
+        }
+
+        Character hit = GuardHelper.Intercept(intended, BattleSession.Occupants(intended.Side()));
+        hit.ApplyAffliction(type, turns, value);
+        return hit;
     }
 
     protected Character[,] TargetOccupants(Character actor) =>

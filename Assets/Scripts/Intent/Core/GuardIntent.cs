@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 
 public class GuardIntent : Intent {
-    public bool Executed { get; set; }
-
     public GuardIntent(Character actor, Action action) : base(actor, action) {
     }
 

@@ -1,76 +1,50 @@
-using System.Collections.Generic;
-
 public static class GuardHelper {
-    public static Character Redirect(Character intended, Occupancy occupancy, IReadOnlyList<Intent> intents) {
-        if (intended == null) {
+    public static Character Intercept(Character character, Occupancy occupancy) {
+        if (character == null) {
             return null;
         }
 
         if (occupancy == null) {
-            return intended;
+            return character;
         }
 
-        GridCell intendedCell = occupancy.FindCell(intended, livingOnly: true);
+        GridCell intendedCell = occupancy.FindCell(character, livingOnly: true);
         if (intendedCell == null) {
-            return intended;
+            return character;
         }
 
+        Character[,] all = occupancy.All;
         Character chosen = null;
         int chosenRow = int.MinValue;
-        if (intents == null) {
-            return intended;
-        }
+        int rows = all.GetLength(0);
+        int columns = all.GetLength(1);
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                Character guardian = OccupiedByHelper.Get(all, row, column);
+                if (guardian == null || !guardian.IsAlive || !guardian.Guarding) {
+                    continue;
+                }
 
-        foreach (Intent intent in intents) {
-            if (intent is not GuardIntent guardIntent || !guardIntent.Executed) {
-                continue;
-            }
+                GridCell guardianCell = occupancy.FindCell(guardian, livingOnly: true);
+                if (guardianCell == null) {
+                    continue;
+                }
 
-            Character guardian = intent.Actor;
-            if (guardian == null || !guardian.IsAlive) {
-                continue;
-            }
+                if (guardianCell.Column != intendedCell.Column || guardianCell.Row >= intendedCell.Row) {
+                    continue;
+                }
 
-            GridCell guardianCell = occupancy.FindCell(guardian, livingOnly: true);
-            if (guardianCell == null) {
-                continue;
-            }
+                if (OccupiedByHelper.Get(all, guardianCell.Row, guardianCell.Column) != guardian) {
+                    continue;
+                }
 
-            if (guardianCell.Column != intendedCell.Column || guardianCell.Row >= intendedCell.Row) {
-                continue;
-            }
-
-            Character occupant = OccupiedByHelper.Get(
-                occupancy.All,
-                guardianCell.Row,
-                guardianCell.Column
-            );
-            if (occupant != guardian) {
-                continue;
-            }
-
-            if (chosen == null || guardianCell.Row > chosenRow) {
-                chosen = guardian;
-                chosenRow = guardianCell.Row;
+                if (chosen == null || guardianCell.Row > chosenRow) {
+                    chosen = guardian;
+                    chosenRow = guardianCell.Row;
+                }
             }
         }
 
-        return chosen ?? intended;
-    }
-
-    public static bool IsGuarding(Character character, IReadOnlyList<Intent> intents) {
-        if (character == null || !character.IsAlive || intents == null) {
-            return false;
-        }
-
-        foreach (Intent intent in intents) {
-            if (intent is GuardIntent guardIntent
-                && guardIntent.Executed
-                && guardIntent.Actor == character) {
-                return true;
-            }
-        }
-
-        return false;
+        return chosen ?? character;
     }
 }

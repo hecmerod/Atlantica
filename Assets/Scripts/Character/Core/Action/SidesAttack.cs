@@ -26,13 +26,12 @@ public class SidesAttack : Attack
 
         foreach ((Character character, int _) in collateral)
         {
-            Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
+            Character hit = ApplyHit(character, Damage, damaged);
             if (hit == null || damaged.Contains(hit))
             {
                 continue;
             }
 
-            hit.ReceiveDamage(Damage);
             damaged.Add(hit);
         }
 

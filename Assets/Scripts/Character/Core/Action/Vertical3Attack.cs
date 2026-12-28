@@ -22,12 +22,11 @@ public class Vertical3Attack : Attack {
         }
 
         foreach ((Character character, int distance) in collateral) {
-            Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
+            Character hit = ApplyHit(character, Damage / Math.Max(1, distance), damaged);
             if (hit == null || damaged.Contains(hit)) {
                 continue;
             }
 
-            hit.ReceiveDamage(Damage / Math.Max(1, distance));
             damaged.Add(hit);
         }
 

@@ -82,6 +82,8 @@ public partial class FightController : MonoBehaviour {
 
     public static void Begin() {
         IsFighting = false;
+        ClearGuarding(BattleSession.Allies);
+        ClearGuarding(BattleSession.Enemies);
         BattleSession.ClearIntents();
         SetPhase(BattlePhase.Planification);
 
@@ -102,6 +104,29 @@ public partial class FightController : MonoBehaviour {
         next.AddRange(Brain.Decide());
         BattleSession.SetIntents(next);
         Changed?.Invoke(BattleSession.Intents);
+    }
+
+    static void ClearGuarding(Batallion battalion) {
+        if (battalion == null) {
+            return;
+        }
+
+        ClearGuarding(battalion.Characters);
+        ClearGuarding(battalion.Dead);
+    }
+
+    static void ClearGuarding(IReadOnlyList<Character> characters) {
+        if (characters == null) {
+            return;
+        }
+
+        for (int i = 0; i < characters.Count; i++) {
+            if (characters[i] == null) {
+                continue;
+            }
+
+            characters[i].Guarding = false;
+        }
     }
 
     static void SetIntent(Intent intent) {

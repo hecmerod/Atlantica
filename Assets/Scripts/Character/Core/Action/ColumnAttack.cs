@@ -38,8 +38,7 @@ public class ColumnAttack : Attack {
             return false;
         }
 
-        Character main = MainTarget(intent);
-        main.ReceiveDamage(Damage);
+        ApplyHit(MainTarget(intent), Damage);
         return true;
     }
 
@@ -47,7 +46,6 @@ public class ColumnAttack : Attack {
         if (intent?.Cell == null) return null;
 
         Occupancy occupancy = BattleSession.Occupants(intent.Actor.Side().Opposite());
-        Character front = AttackResolver.FirstLivingInColumn(occupancy.Living, intent.Cell.Column);
-        return GuardHelper.Redirect(front, occupancy, BattleSession.Intents);
+        return AttackResolver.FirstLivingInColumn(occupancy.Living, intent.Cell.Column);
     }
 }

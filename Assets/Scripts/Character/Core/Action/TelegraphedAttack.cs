@@ -22,8 +22,7 @@ public class TelegraphedAttack : Attack {
     public override bool Execute(Intent intent) {
         if (!CanExecute(intent)) return false;
 
-        Character main = intent.Target;
-        main.ReceiveDamage(Damage);
+        ApplyHit(intent.Target, Damage);
         return true;
     }
 

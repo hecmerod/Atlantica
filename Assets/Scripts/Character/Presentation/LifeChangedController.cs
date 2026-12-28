@@ -82,7 +82,7 @@ public class LifeChangedController : MonoBehaviour {
         if (!change.IsHeal
             && change.Character.IsAlive
             && !characterView.DeathPresented) {
-            if (GuardHelper.IsGuarding(change.Character, BattleSession.Intents)) {
+            if (change.Character.Guarding) {
                 characterView.PlayGuard();
             } else {
                 characterView.PlayHit();

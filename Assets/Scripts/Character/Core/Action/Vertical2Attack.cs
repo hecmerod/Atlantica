@@ -22,14 +22,7 @@ public class Vertical2Attack : Attack {
         }
 
         if (collateral.Count > 0) {
-            Character hit = GuardHelper.Redirect(
-                collateral[0].Character,
-                occupancy,
-                BattleSession.Intents
-            );
-            if (hit != null && !damaged.Contains(hit)) {
-                hit.ReceiveDamage(Damage / 2);
-            }
+            ApplyHit(collateral[0].Character, Damage / 2, damaged);
         }
 
         return true;

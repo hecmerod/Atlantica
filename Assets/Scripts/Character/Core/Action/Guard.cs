@@ -30,10 +30,7 @@ public class Guard : Action {
             return false;
         }
 
-        if (intent is GuardIntent guardIntent) {
-            guardIntent.Executed = true;
-        }
-
+        intent.Actor.Guarding = true;
         return true;
     }
 }

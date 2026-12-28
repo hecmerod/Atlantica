@@ -10,6 +10,7 @@ public abstract class Character {
     public IReadOnlyList<Action> Actions { get; set; }
     public IReadOnlyList<Affliction> Afflictions => afflictions;
     public bool IsAlive => Life.IsAlive;
+    public bool Guarding { get; set; }
 
     public void ReceiveDamage(int damage) {
         Life.Current -= damage;

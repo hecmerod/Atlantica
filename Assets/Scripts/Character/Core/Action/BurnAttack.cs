@@ -15,7 +15,7 @@ public class BurnAttack : Attack {
     public override bool Execute(Intent intent) {
         if (!CanExecute(intent)) return false;
 
-        intent.Target.ApplyAffliction(AfflictionType.Burn, Turns, Damage);
+        ApplyAffliction(intent.Target, AfflictionType.Burn, Turns, Damage);
         return true;
     }
 }

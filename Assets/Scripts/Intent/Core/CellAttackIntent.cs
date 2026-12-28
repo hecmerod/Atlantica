@@ -15,7 +15,7 @@ public class CellAttackIntent : Intent {
 
             Occupancy occupancy = BattleSession.Occupants(TargetGrid);
             Character intended = OccupiedByHelper.Get(occupancy.Living, Cell.Row, Cell.Column);
-            return GuardHelper.Redirect(intended, occupancy, BattleSession.Intents);
+            return GuardHelper.Intercept(intended, occupancy);
         }
     }
 
@@ -35,7 +35,7 @@ public class CellAttackIntent : Intent {
             foreach ((Character character, int _) in AttackResolver.CollateralHits(
                 attack.Range, Cell, living))
             {
-                Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
+                Character hit = GuardHelper.Intercept(character, occupancy);
                 if (hit == null || affected.Contains(hit)) {
                     continue;
                 }

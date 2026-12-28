@@ -27,7 +27,7 @@ public class TelegraphedAttackIntent : Intent {
             }
 
             Occupancy occupancy = BattleSession.Occupants(intended.Side());
-            return GuardHelper.Redirect(intended, occupancy, BattleSession.Intents);
+            return GuardHelper.Intercept(intended, occupancy);
         }
     }
 
@@ -54,7 +54,7 @@ public class TelegraphedAttackIntent : Intent {
             foreach ((Character character, int _) in AttackResolver.CollateralHits(
                 attack.Range, Cell, occupants))
             {
-                Character hit = GuardHelper.Redirect(character, occupancy, BattleSession.Intents);
+                Character hit = GuardHelper.Intercept(character, occupancy);
                 if (hit == null || affected.Contains(hit)) {
                     continue;
                 }
