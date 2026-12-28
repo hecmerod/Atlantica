@@ -10,7 +10,7 @@ public class TimelineSlotController
         IPointerClickHandler {
     static readonly Color AllyColor = new Color(0.18f, 0.42f, 0.72f, 0.95f);
     static readonly Color EnemyColor = new Color(0.72f, 0.22f, 0.22f, 0.95f);
-    static readonly Color CreatedColor = new Color(0.22f, 0.62f, 0.32f, 0.95f);
+    static readonly Color CreatedColor = new Color(0.30f, 0.50f, 0.30f, 0.95f);
     static readonly Color PendingColor = new Color(0.45f, 0.45f, 0.45f, 0.95f);
     const float PlayedAlpha = 0.45f;
 

@@ -144,6 +144,24 @@ public partial class FightController : MonoBehaviour {
         }
     }
 
+    public static bool PlanAction(Character actor, Action action) {
+        if (actor == null || action == null) {
+            return false;
+        }
+
+        if (action is Guard) {
+            List<GridCell> legal = action.LegalCells(actor);
+            if (legal.Count == 1) {
+                SetIntent(action.Plan(actor, legal[0]));
+                ActionTargets.Clear();
+                return true;
+            }
+        }
+
+        ActionTargets.Show(actor, action, action.LegalCells(actor));
+        return false;
+    }
+
     static void TryAssign(GridCell cell, BattleSide side) {
         if (
             IsFighting

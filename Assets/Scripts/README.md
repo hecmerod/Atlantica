@@ -228,7 +228,7 @@ Only controllers subscribe.
 - `CellClick`: only in `Planification`. On a completed action-target click, clear `CellSelection`; otherwise write `CellSelection` for the clicked cell, then select the occupant, or hide on an empty cell
 - `CharacterClick`: only in `Planification`. On a completed action-target click, clear `CellSelection` and keep HUD selection on the ally; otherwise write `CellSelection` for that character’s cell, then select the clicked character
 - `WorldClick`: only in `Planification`. Hide and clear `CellSelection`
-- `ActionClick`: only in `Planification`. If the selected ally owns the action, call `ActionTargets.Show(selected, action, action.LegalCells(selected))`
+- `ActionClick`: only in `Planification`. If the selected ally owns the action, call `FightController.PlanAction(selected, action)`. `Guard` stores `Plan` on the actor’s current cell and does not enter cell targeting. Other actions call `ActionTargets.Show` with `action.LegalCells(selected)`.
 - `FightBegin`: hide and clear `CellSelection`
 - `IntentResolve`: refresh life and Burn overlay via existing Refresh
 - `TimelineClick`: only in `Planification`. If the intent is an ally, `Show(intent.Actor)`
@@ -236,7 +236,8 @@ Only controllers subscribe.
 
 `FightController`
 
-- owns the turn sequence `Planification` → `PreBattle` → `Battle` → `PostBattle` → `Review` and exposes `SetPhase`, `NotifyChanged`, `StartBattle`, and `Refresh` for phase controllers
+- owns the turn sequence `Planification` → `PreBattle` → `Battle` → `PostBattle` → `Review` and exposes `SetPhase`, `NotifyChanged`, `StartBattle`, `PlanAction`, and `Refresh` for phase controllers
+- `PlanAction(actor, action)` stores `Guard` immediately on the actor’s current cell and returns true; other actions open `ActionTargets` and return false. `HudController` clears selection when `PlanAction` returns true.
 - `IsFighting` stays true only during `Battle` resolution (`FightBegin` through `PresentationEnd`)
 - `BattleStart` / `TurnBegin`: `Begin` clears `Guarding` on both battalions’ `Characters` and `Dead` with `ClearIntents`, enters `Planification`, builds intents onto `BattleSession`, then raises `Changed`
 - `CellClick`: only in `Planification`. If action targeting is active and the cell is legal for that action, store `Action.Plan(actor, cell, side)` on `BattleSession` and raise `Changed`
@@ -293,7 +294,7 @@ Only controllers subscribe.
 - `CellSelection.Changed`: persistent blue selected circle
 - `CharacterSelection.Changed`: when the selected living character occupies this cell, the ritual rotates slowly on Y with a SmoothStep ease-in; when that character is unselected (or the selection leaves this cell), the ritual returns to its rest yaw along the shortest path, faster, with a SmoothStep ease-in-out
 - `ActionTargets.Changed`: red when the active action targets opponents, green when it targets the actor’s own side; when targeting is active and the hovered cell is legal, other cells in `Action.Plan(...).Affected` turn purple; a hovered `ColumnAttackIntent` tints the rest of that opposing column a softer red and the front living cell (`Affected[0]`) attack-red
-- `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple; a `ColumnAttackIntent` tints every opposing cell in `intent.Cell.Column` a softer red and the front living cell (`Affected[0]`) attack-red
+- `IntentPreview.Changed`: actor and target preview circle colours; a Move destination previews on the actor’s own grid, including empty cells; an Attack destination previews on the opposing grid, including empty cells; other characters in `Intent.Affected` preview purple; a `ColumnAttackIntent` tints every opposing cell in `intent.Cell.Column` a softer red and the front living cell (`Affected[0]`) attack-red; a `GuardIntent` tints the actor cell yellow and every cell in `intent.Cell.Column` with a greater row on the actor’s grid green (same as Move), including empty cells
 
 `TimelineController`
 
@@ -314,6 +315,7 @@ Only controllers subscribe.
 - owns its click, label, details panel, icon list, highlight, and language refresh
 - pointer click raises `ActionClick` with its action
 - pointer enter/exit shows or hides its own `Details` child
+- hovering a `Guard` button raises the same `IntentPreview` as a `GuardIntent` on the timeline for that button’s ally owner; pointer exit restores `TimelineHover.Current` when a timeline slot is still hovered, otherwise clears `IntentPreview`
 - highlight is red when `ActionTargets.Action` is its action and the action targets opponents, green when it targets the actor’s own side
 
 `ShowcaseHudController`

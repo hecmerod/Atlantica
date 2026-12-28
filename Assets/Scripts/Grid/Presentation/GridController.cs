@@ -8,7 +8,7 @@ public class GridCellController : MonoBehaviour {
     static readonly Color CollateralColor = new(0.60f, 0.25f, 0.85f, 1f);
     static readonly Color ActorColor = Color.yellow;
     static readonly Color SelectionColor = new(0.18f, 0.42f, 0.72f, 1f);
-    static readonly Color MoveColor = new Color(0.61f, 0.80f, 0.61f, 1f);
+    static readonly Color MoveColor = new Color(0.30f, 0.50f, 0.30f, 1f);
     static readonly Color IdleColor = new(1f, 1f, 1f, 0.5f);
     static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -41,6 +41,7 @@ public class GridCellController : MonoBehaviour {
     bool previewCollateral = false;
     bool previewColumn = false;
     bool previewColumnFront = false;
+    bool previewGuardBehind = false;
     bool previewOpponents = false;
 
     public GridCell Cell { get; private set; }
@@ -133,6 +134,7 @@ public class GridCellController : MonoBehaviour {
         previewTarget = IsTargetCell(intent);
         previewColumn = IsColumnStripeCell(intent);
         previewColumnFront = IsColumnFrontCell(intent);
+        previewGuardBehind = IsGuardBehindCell(intent);
         previewCollateral = IsAffectedCell(intent, intent?.Cell);
         previewOpponents = intent?.Action is Attack;
         RefreshColor();
@@ -148,6 +150,18 @@ public class GridCellController : MonoBehaviour {
             && intent.Side == Side
             && actorCell != null
             && actorCell.Equals(Cell);
+    }
+
+    bool IsGuardBehindCell(Intent intent) {
+        if (intent is not GuardIntent || Cell == null || intent.Cell == null) {
+            return false;
+        }
+
+        if (intent.Side != Side || Cell.Column != intent.Cell.Column) {
+            return false;
+        }
+
+        return Cell.Row > intent.Cell.Row;
     }
 
     bool IsTargetCell(Intent intent) {
@@ -168,6 +182,11 @@ public class GridCellController : MonoBehaviour {
 
         if (previewActor) {
             targetColor = ActorColor;
+            return;
+        }
+
+        if (previewGuardBehind) {
+            targetColor = MoveColor;
             return;
         }
 

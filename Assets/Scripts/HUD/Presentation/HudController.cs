@@ -140,7 +140,7 @@ public class HudController : MonoBehaviour {
 
         Character source = selected is Ally && selected.IsAlive ? selected : character;
         if (source is Ally) {
-            ShowActions(source.Actions);
+            ShowActions(source.Actions, source);
         } else {
             HideActions();
         }
@@ -278,14 +278,18 @@ public class HudController : MonoBehaviour {
             return;
         }
 
-        ActionTargets.Show(selected, action, action.LegalCells(selected));
+        if (FightController.PlanAction(selected, action)) {
+            Hide();
+            CellSelection.Clear();
+            RefreshPresented();
+        }
     }
 
     void OnIntentResolve(Intent _) {
         RefreshLife();
     }
 
-    void ShowActions(IReadOnlyList<Action> actions) {
+    void ShowActions(IReadOnlyList<Action> actions, Character owner) {
         if (actions == null) {
             HideActions();
             return;
@@ -294,8 +298,11 @@ public class HudController : MonoBehaviour {
         while (buttons.Count < actions.Count)
             buttons.Add(Instantiate(actionButton, actionButton.transform.parent));
         for (int i = 0; i < buttons.Count; i++) {
-            if (i < actions.Count) buttons[i].Show(actions[i]);
-            else buttons[i].Hide();
+            if (i < actions.Count) {
+                buttons[i].Show(actions[i], owner);
+            } else {
+                buttons[i].Hide();
+            }
         }
     }
 
