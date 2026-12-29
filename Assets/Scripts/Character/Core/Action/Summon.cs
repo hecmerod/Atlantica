@@ -8,7 +8,7 @@ public class Summon : Action {
     SummonMonster monster;
 
     [SerializeField]
-    int turns = 2;
+    int turns = 1;
 
     public SummonMonster Monster => monster;
     public int Turns => turns;

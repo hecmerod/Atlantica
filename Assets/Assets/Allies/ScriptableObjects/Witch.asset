@@ -35,7 +35,7 @@ MonoBehaviour:
       data:
         nameKey: 
         monster: 0
-        turns: 2
+        turns: 1
     - rid: 7219755510302245803
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data:
