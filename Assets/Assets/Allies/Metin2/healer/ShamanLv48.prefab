@@ -22,6 +22,7 @@ MonoBehaviour:
   moveClip: {fileID: 2667949614841947897, guid: 0c6f4a74426040b6844e00de0808b626, type: 3}
   deathClip: {fileID: 6586043444319273020, guid: 0c6f4a74426040b6844e00de0808b626, type: 3}
   hitClip: {fileID: 9179320512041422903, guid: 0c6f4a74426040b6844e00de0808b626, type: 3}
+  healClip: {fileID: -5387943704260845578, guid: 0c6f4a74426040b6844e00de0808b626, type: 3}
 --- !u!136 &-2733053149628977804
 CapsuleCollider:
   m_ObjectHideFlags: 0

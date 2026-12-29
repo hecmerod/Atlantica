@@ -6,6 +6,7 @@ public class CharacterController : MonoBehaviour {
     public const string AttackState = "Attack";
     public const string GuardState = "Guard";
     public const string SummonState = "Summon";
+    public const string HealState = "Heal";
     public const string MoveState = "Move";
     public const string DeathState = "Death";
     public const string HitState = "Hit_Front";
@@ -35,6 +36,9 @@ public class CharacterController : MonoBehaviour {
     [SerializeField]
     AnimationClip summonClip;
 
+    [SerializeField]
+    AnimationClip healClip;
+
     Vector3 travelFrom;
     Vector3 travelTo;
     float travelDuration;
@@ -47,6 +51,7 @@ public class CharacterController : MonoBehaviour {
     public bool HasAttackAnimation => HasClipForState(attackClip, AttackState);
     public bool HasGuardAnimation => HasClipForState(guardClip, GuardState);
     public bool HasSummonAnimation => HasClipForState(summonClip, SummonState);
+    public bool HasHealAnimation => HasClipForState(healClip, HealState);
     public bool HasMoveAnimation => HasClipForState(moveClip, MoveState);
     public bool HasDeathAnimation => HasClipForState(deathClip, DeathState);
     public bool HasHitAnimation => HasClipForState(hitClip, HitState);
@@ -127,6 +132,10 @@ public class CharacterController : MonoBehaviour {
 
     public float PlaySummon() {
         return PlayPresentationClip(summonClip, SummonState);
+    }
+
+    public float PlayHeal() {
+        return PlayPresentationClip(healClip, HealState);
     }
 
     public float PlayHit() {
