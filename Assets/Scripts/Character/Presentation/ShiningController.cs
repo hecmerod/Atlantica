@@ -5,9 +5,9 @@ public class ShiningController : MonoBehaviour {
     static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
     const float FadeSpeed = 6f;
-    const float PulseSpeed = 2.2f;
-    const float PulseMin = 0.5f;
-    const float PulseMax = 1f;
+    const float PulseSpeed = 4f;
+    const float PulseMin = 0.1f;
+    const float PulseMax = 0.7f;
     const float FlashDuration = 1.5f;
 
     CharacterController characterView;
@@ -18,6 +18,7 @@ public class ShiningController : MonoBehaviour {
     float envelope;
     float flashUntil;
     float flashStart;
+    float pulseElapsed;
 
     void Awake() {
         characterView = GetComponentInParent<CharacterController>();
@@ -74,6 +75,7 @@ public class ShiningController : MonoBehaviour {
         }
 
         if (envelope <= 0.001f) {
+            pulseElapsed = 0f;
             if (appliedEmission.maxColorComponent > 0.001f) {
                 appliedEmission = Color.black;
                 ApplyEmission(Color.black);
@@ -82,7 +84,8 @@ public class ShiningController : MonoBehaviour {
             return;
         }
 
-        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * PulseSpeed);
+        pulseElapsed += Time.deltaTime;
+        float pulse = 0.5f + 0.5f * -Mathf.Cos(pulseElapsed * PulseSpeed);
         float scale = Mathf.Lerp(PulseMin, PulseMax, pulse);
         Color targetEmission = peak * (envelope * scale);
         appliedEmission = Vector4.MoveTowards(
@@ -96,6 +99,7 @@ public class ShiningController : MonoBehaviour {
     public void StopImmediate() {
         flashUntil = 0f;
         flashStart = 0f;
+        pulseElapsed = 0f;
         shineWanted = false;
         envelope = 0f;
         highlightRgb = Color.black;
