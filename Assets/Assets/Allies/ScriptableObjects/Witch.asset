@@ -19,7 +19,7 @@ MonoBehaviour:
   experience: 0
   actions:
   - rid: 7219755510302245801
-  - rid: 7219755510302245802
+  - rid: 7219755510302245804
   - rid: 7219755510302245803
   references:
     version: 2
@@ -30,11 +30,11 @@ MonoBehaviour:
         nameKey: 
         mode: 0
         damage: 5
-    - rid: 7219755510302245802
-      type: {class: Heal, ns: , asm: Assembly-CSharp}
+    - rid: 7219755510302245804
+      type: {class: Summon, ns: , asm: Assembly-CSharp}
       data:
         nameKey: 
-        amount: 8
+        monster: 0
     - rid: 7219755510302245803
       type: {class: Move, ns: , asm: Assembly-CSharp}
       data:

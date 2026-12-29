@@ -11,6 +11,9 @@ public class BattleInstantiator : MonoBehaviour {
     [SerializeField]
     AfflictionController characterShared;
 
+    public List<CharacterPrefab> CharacterPrefabs => characterPrefabs;
+    public AfflictionController CharacterShared => characterShared;
+
     void Start() {
         Grid allyGrid = BattleSession.AllyGrid;
         Grid enemyGrid = BattleSession.EnemyGrid;

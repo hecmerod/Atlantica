@@ -44,6 +44,7 @@ MonoBehaviour:
   - rid: 7219755646873239973
   - rid: 7219755646873239974
   - rid: 7219755646873239975
+  - rid: 7219755646873239976
   references:
     version: 2
     RefIds:
@@ -240,3 +241,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Hits the target and the living enemies on each side for {0}.
+    - rid: 7219755646873239976
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000017
+        m_Metadata:
+          m_Items: []
+        m_Value: "Summon\n\nSummons a monster onto an empty cell of this unit's grid."

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class GridHelper {
@@ -30,5 +31,22 @@ public static class GridHelper {
         }
 
         return terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y;
+    }
+
+    public static List<GridCell> NotOccupiedCells(Character[,] occupants) {
+        List<GridCell> cells = new List<GridCell>();
+        if (occupants == null) {
+            return cells;
+        }
+
+        for (int row = 0; row < occupants.GetLength(0); row++) {
+            for (int column = 0; column < occupants.GetLength(1); column++) {
+                if (!OccupiedByHelper.IsOccupied(occupants, row, column)) {
+                    cells.Add(new GridCell(row, column));
+                }
+            }
+        }
+
+        return cells;
     }
 }

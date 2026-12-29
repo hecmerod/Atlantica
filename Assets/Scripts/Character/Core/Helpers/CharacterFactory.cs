@@ -18,4 +18,17 @@ public static class CharacterFactory {
         }
         return character;
     }
+
+    public static Summoned CreateSummoned(CharacterSO source) {
+        if (source == null) {
+            return null;
+        }
+
+        Summoned summoned = new Summoned();
+        summoned.Id = source.Id;
+        summoned.Life = new Life { Current = source.Life, MaxValue = source.Life };
+        summoned.Speed = source.Speed;
+        summoned.Actions = source.Actions;
+        return summoned;
+    }
 }

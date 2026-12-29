@@ -33,6 +33,7 @@ MonoBehaviour:
   - rid: 7219755646873240048
   - rid: 7219755646873240049
   - rid: 7219755646873240050
+  - rid: 7219755646873240061
   references:
     version: 2
     RefIds:
@@ -148,3 +149,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Ataque lateral
+    - rid: 7219755646873240061
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1100000017
+        m_Metadata:
+          m_Items: []
+        m_Value: Invocar

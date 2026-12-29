@@ -21,6 +21,7 @@ public static class ActionCheck {
             CheckBurnAttack();
             CheckHeal();
             CheckGuard();
+            CheckSummon();
             CheckSortOrder();
             CheckCharacterAssets();
             Debug.Log("Atlantica/Check Actions finished.");
@@ -727,6 +728,108 @@ public static class ActionCheck {
         }
     }
 
+    static void CheckSummon() {
+        CharacterSO skeletonSoldier = AssetDatabase.LoadAssetAtPath<CharacterSO>(
+            "Assets/Assets/Enemies/Metin2/skeletonSoldier/SkeletonSoldier.asset"
+        );
+        FailIf(skeletonSoldier == null, "Summon needs SkeletonSoldier.asset.");
+        BatallionSO allies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
+            "Assets/Assets/Batallions/Allies/AllyBatallion.asset"
+        );
+        BatallionSO enemies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
+            "Assets/Assets/Batallions/Enemies/EnemyBatallion.asset"
+        );
+        FailIf(allies == null || enemies == null, "Summon needs battalion assets.");
+        BattleSession.Set(allies, enemies);
+
+        Ally actor = MakeAlly("witch");
+        Ally partner = MakeAlly("partner");
+        Ally corpse = MakeAlly("corpse");
+        corpse.Life.Current = 0;
+        Summon summon = MakeSummon(SummonMonster.SkeletonSoldier);
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.AllyOccupants.Place(0, 0, actor);
+        BattleSession.AllyOccupants.Place(0, 1, partner);
+        BattleSession.AllyOccupants.Place(1, 1, corpse);
+
+        Intent planned = summon.Plan(actor, new GridCell(2, 2));
+        FailIf(planned is not SummonIntent, "Summon should plan SummonIntent.");
+        FailIf(summon.TargetsEnemyGrid(actor), "Ally Summon should not target the enemy grid.");
+        FailIf(planned.Target != null, "Summon Target should be null before Execute.");
+        FailIf(planned.Affected.Count != 0, "Summon Affected should be empty before Execute.");
+
+        List<GridCell> legal = summon.LegalCells(actor);
+        FailIf(
+            legal.Contains(new GridCell(0, 0))
+            || legal.Contains(new GridCell(0, 1))
+            || legal.Contains(new GridCell(1, 1))
+            || !legal.Contains(new GridCell(2, 2)),
+            "Summon LegalCells should be empty All cells only."
+        );
+
+        int rosterBefore = BattleSession.Allies.Characters.Count;
+        bool summoned = summon.Execute(planned);
+        Character occupant = OccupiedByHelper.Get(
+            BattleSession.AllyOccupants.All,
+            2,
+            2
+        );
+        FailIf(
+            !summoned
+            || occupant == null
+            || occupant is not Summoned
+            || occupant.Id != skeletonSoldier.Id
+            || BattleSession.Allies.Characters.Count != rosterBefore + 1
+            || !BattleSession.Allies.Characters.Contains(occupant),
+            "Summon Execute should Place a Summoned with source.Id on Allies.Characters."
+        );
+        FailIf(summon.CanExecute(planned), "Summon CanExecute should be false after Place.");
+        FailIf(
+            planned.Target != occupant || planned.Affected.Count != 1 || planned.Affected[0] != occupant,
+            "Summon Target and Affected should be the summoned unit after Place."
+        );
+
+        Intent occupied = summon.Plan(actor, new GridCell(0, 1));
+        int rosterOccupied = BattleSession.Allies.Characters.Count;
+        FailIf(
+            summon.CanExecute(occupied) || summon.Execute(occupied)
+            || BattleSession.Allies.Characters.Count != rosterOccupied,
+            "Summon on an occupied cell should fail and leave the roster unchanged."
+        );
+
+        Summon noSource = MakeSummon((SummonMonster)(-1));
+        Intent empty = noSource.Plan(actor, new GridCell(2, 1));
+        int rosterNull = BattleSession.Allies.Characters.Count;
+        FailIf(
+            noSource.CanExecute(empty) || noSource.Execute(empty)
+            || BattleSession.Allies.Characters.Count != rosterNull,
+            "Summon with a null source should fail and leave the roster unchanged."
+        );
+
+        actor.Life.Current = 0;
+        Intent deadActor = summon.Plan(actor, new GridCell(2, 1));
+        int rosterDead = BattleSession.Allies.Characters.Count;
+        FailIf(
+            summon.CanExecute(deadActor) || summon.Execute(deadActor)
+            || BattleSession.Allies.Characters.Count != rosterDead,
+            "Dead actor Summon should fail and leave the roster unchanged."
+        );
+        actor.Life.Current = 10;
+
+        FailIf(
+            BattleSession.Enemies == null || BattleSession.Enemies.Characters.Count == 0,
+            "Summon Brain needs living enemies."
+        );
+        foreach (Character enemy in BattleSession.Enemies.Characters) {
+            enemy.Actions = new Action[] { MakeSummon(SummonMonster.SkeletonSoldier) };
+        }
+
+        foreach (Intent intent in Brain.Decide()) {
+            FailIf(intent is SummonIntent, "Brain should never plan SummonIntent.");
+        }
+    }
+
     static void CheckSortOrder() {
         Ally first = MakeAlly("first", 5);
         Enemy enemy = MakeEnemy("enemy", 5);
@@ -802,6 +905,12 @@ public static class ActionCheck {
         Heal heal = new Heal();
         JsonUtility.FromJsonOverwrite($"{{\"amount\":{amount}}}", heal);
         return heal;
+    }
+
+    static Summon MakeSummon(SummonMonster monster) {
+        Summon summon = new Summon();
+        JsonUtility.FromJsonOverwrite($"{{\"monster\":{(int)monster}}}", summon);
+        return summon;
     }
 
     static BurnAttack MakeBurnAttack(int damage, int turns) {

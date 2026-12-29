@@ -46,7 +46,7 @@ public static class StartIntentPresentation {
         }
 
         if (
-            (intent.Action is Attack || intent.Action is Heal)
+            (intent.Action is Attack || intent.Action is Heal || intent.Action is Summon)
             && view != null
             && view.HasAttackAnimation
         ) {

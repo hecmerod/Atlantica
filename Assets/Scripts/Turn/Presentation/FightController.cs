@@ -315,6 +315,40 @@ public partial class FightController : MonoBehaviour {
             Grid grid = BattleSession.Grid(intent.Side);
             RefreshViews(intent.Side, grid, own, origin, destination);
         }
+
+        if (intent.Action is Summon && applied) {
+            SpawnSummonView(intent);
+        }
+    }
+
+    static void SpawnSummonView(Intent intent) {
+        if (intent?.Cell == null) {
+            return;
+        }
+
+        BattleInstantiator[] instantiators = FindObjectsByType<BattleInstantiator>();
+        if (instantiators == null || instantiators.Length == 0) {
+            return;
+        }
+
+        BattleInstantiator instantiator = instantiators[0];
+        CharacterController[] views = FindObjectsByType<CharacterController>();
+        CharacterController actorView = FindCharacterView.Find(views, intent.Actor, intent.Side);
+        Transform root = actorView != null ? actorView.transform.parent : null;
+        Occupancy occupancy = BattleSession.Occupants(intent.Side);
+        Character summoned = occupancy == null
+            ? null
+            : OccupiedByHelper.Get(occupancy.All, intent.Cell.Row, intent.Cell.Column);
+        InstantiateBatallion.SpawnOne(
+            instantiator.CharacterPrefabs,
+            BattleSession.Grid(intent.Side),
+            root,
+            summoned,
+            intent.Cell.Row,
+            intent.Cell.Column,
+            intent.Side,
+            instantiator.CharacterShared
+        );
     }
 
     static void RefreshViews(

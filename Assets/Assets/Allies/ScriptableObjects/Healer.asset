@@ -18,11 +18,18 @@ MonoBehaviour:
   level: 1
   experience: 0
   actions:
+  - rid: 7219755510302245603
   - rid: 7219755510302245601
   - rid: 7219755510302245602
   references:
     version: 2
     RefIds:
+    - rid: 7219755510302245603
+      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+        mode: 0
+        damage: 1
     - rid: 7219755510302245601
       type: {class: Heal, ns: , asm: Assembly-CSharp}
       data:

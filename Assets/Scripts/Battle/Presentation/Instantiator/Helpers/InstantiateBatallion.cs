@@ -52,25 +52,46 @@ public static class InstantiateBatallion {
         Transform root = new GameObject(rootName).transform;
         for (int row = 0; row < occupants.GetLength(0); row++) {
             for (int column = 0; column < occupants.GetLength(1); column++) {
-                Character character = occupants[row, column];
-                if (character == null) {
-                    continue;
-                }
-
-                CharacterController prefab = FindPrefab.Find(character, characterPrefabs);
-                if (prefab == null) {
-                    Debug.LogError($"No prefab assigned for {character.Id}.");
-                    continue;
-                }
-
-                Vector3 position = GridHelper.GetStandPosition(grid, row, column, side);
-                Quaternion rotation = Quaternion.Euler(0f, side == BattleSide.Enemy ? 180f : 0f, 0f);
-                CharacterController instance = Object.Instantiate(prefab, position, rotation, root);
-                AttachCharacterShared(instance, characterShared);
-                instance.Setup(character, row, column, side);
-                instance.name = $"{character.Id}_{row}_{column}";
+                SpawnOne(
+                    characterPrefabs,
+                    grid,
+                    root,
+                    occupants[row, column],
+                    row,
+                    column,
+                    side,
+                    characterShared
+                );
             }
         }
+    }
+
+    public static void SpawnOne(
+        List<CharacterPrefab> characterPrefabs,
+        Grid grid,
+        Transform root,
+        Character character,
+        int row,
+        int column,
+        BattleSide side,
+        AfflictionController characterShared
+    ) {
+        if (character == null) {
+            return;
+        }
+
+        CharacterController prefab = FindPrefab.Find(character, characterPrefabs);
+        if (prefab == null) {
+            Debug.LogError($"No prefab assigned for {character.Id}.");
+            return;
+        }
+
+        Vector3 position = GridHelper.GetStandPosition(grid, row, column, side);
+        Quaternion rotation = Quaternion.Euler(0f, side == BattleSide.Enemy ? 180f : 0f, 0f);
+        CharacterController instance = Object.Instantiate(prefab, position, rotation, root);
+        AttachCharacterShared(instance, characterShared);
+        instance.Setup(character, row, column, side);
+        instance.name = $"{character.Id}_{row}_{column}";
     }
 
     static void AttachCharacterShared(CharacterController instance, AfflictionController characterShared) {

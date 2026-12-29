@@ -44,6 +44,7 @@ MonoBehaviour:
   - rid: 7219755646873239983
   - rid: 7219755646873239984
   - rid: 7219755646873239985
+  - rid: 7219755646873239986
   references:
     version: 2
     RefIds:
@@ -236,3 +237,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "Golpea al objetivo y a los enemigos vivos a cada lado por {0}."
+    - rid: 7219755646873239986
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12500000017
+        m_Metadata:
+          m_Items: []
+        m_Value: "Invocar\n\nInvoca un monstruo en una celda vac\xEDa de la cuadr\xEDcula de esta unidad."
