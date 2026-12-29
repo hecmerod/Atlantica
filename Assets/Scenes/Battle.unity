@@ -2891,6 +2891,14 @@ MonoBehaviour:
     prefab: {fileID: -8100533069265272172, guid: 3f8c1b010b1e4701b1772777e4412e1e, type: 3}
   - character: {fileID: 11400000, guid: 4f6a8b2c1d0e47a39b5c6d7e8f9012ab, type: 2}
     prefab: {fileID: -1542603609861185410, guid: 8f901746e44848a7b7a39a08d3a12d87, type: 3}
+  - character: {fileID: 11400000, guid: a9e71d0ae8f0463781a1df6e4e9cd594, type: 2}
+    prefab: {fileID: -8072366024465377264, guid: 252f14724a2a4b64b6326be6b0d355c1, type: 3}
+  - character: {fileID: 11400000, guid: c6fa3a8b419e4bf492dd94a5e009e3f2, type: 2}
+    prefab: {fileID: 2085637311803771915, guid: 0381b8352ce547d7bc5ab73d3ef784df, type: 3}
+  - character: {fileID: 11400000, guid: c78f722289424745bee2503a9863d0a2, type: 2}
+    prefab: {fileID: -7682794333343481068, guid: 617e2d3d75f54d998a098e6da022a68e, type: 3}
+  - character: {fileID: 11400000, guid: 84330607125c44539322907b76f1d8f3, type: 2}
+    prefab: {fileID: 5958841890203009528, guid: 8e3bcf29b2694593b0e7294ddc17c719, type: 3}
   characterShared: {fileID: 1847291056382710403, guid: a4c8e2d17b5f4a90b3c6d8e1f0a2b4c5, type: 3}
 --- !u!1 &900000010
 GameObject:

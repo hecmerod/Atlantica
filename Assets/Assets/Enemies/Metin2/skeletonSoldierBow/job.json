@@ -1,0 +1,96 @@
+{
+  "query": "skeleton_soldier_bow",
+  "source_dir": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow",
+  "model_gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/skeleton_soldier_bow.GR2",
+  "unity_name": "SkeletonSoldierBow",
+  "unity_folder": "skeletonSoldierBow",
+  "out_dir": "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldierBow",
+  "addon_dir": "/Users/hecmerod/Projects/Metin2ToUnity/wild-dog-unity-work/addon",
+  "textures": [
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/skeleton_soldier.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldierBow/SkeletonSoldierBow_Diffuse.png",
+      "material_name": "Material #14"
+    },
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/skeleton_weapon.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldierBow/SkeletonSoldierBow_Weapon.png",
+      "material_name": "7 - Default"
+    }
+  ],
+  "materials": [
+    "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldierBow/SkeletonSoldierBow_Weapon.png",
+    "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldierBow/SkeletonSoldierBow_Diffuse.png"
+  ],
+  "clips": [
+    {
+      "src": "00",
+      "name": "Idle",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/00.GR2"
+    },
+    {
+      "src": "03",
+      "name": "Run",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/03.GR2"
+    },
+    {
+      "src": "20",
+      "name": "Attack1",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/20.gr2"
+    },
+    {
+      "src": "30",
+      "name": "Hit_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/30.gr2"
+    },
+    {
+      "src": "30_1",
+      "name": "Hit_Front2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/30_1.GR2"
+    },
+    {
+      "src": "31",
+      "name": "Death_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/31.GR2"
+    },
+    {
+      "src": "32",
+      "name": "Knockdown_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/32.gr2"
+    },
+    {
+      "src": "33",
+      "name": "StandUp",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/33.gr2"
+    },
+    {
+      "src": "34",
+      "name": "Hit_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/34.gr2"
+    },
+    {
+      "src": "34_1",
+      "name": "Hit_Back2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/34_1.GR2"
+    },
+    {
+      "src": "35",
+      "name": "Knockdown_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/35.GR2"
+    },
+    {
+      "src": "36",
+      "name": "StandUp_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/36.gr2"
+    },
+    {
+      "src": "37",
+      "name": "Death_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/37.GR2"
+    }
+  ],
+  "scale": 0.01,
+  "fps": 30,
+  "verify": false,
+  "keep_work": false
+}

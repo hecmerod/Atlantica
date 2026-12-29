@@ -1,0 +1,103 @@
+{
+  "query": "skeleton_soldier",
+  "source_dir": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe",
+  "model_gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/skeleton_soldier_scythe.gr2",
+  "unity_name": "SkeletonSoldier",
+  "unity_folder": "skeletonSoldier",
+  "out_dir": "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldier",
+  "addon_dir": "/Users/hecmerod/Projects/Metin2ToUnity/wild-dog-unity-work/addon",
+  "textures": [
+    {
+      "src": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_bow/skeleton_soldier.dds",
+      "dst": "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldier/SkeletonSoldier_Diffuse.png",
+      "material_name": "sadf"
+    }
+  ],
+  "materials": [
+    "/Users/hecmerod/Projects/Metin2ToUnity/generated/skeletonSoldier/SkeletonSoldier_Diffuse.png"
+  ],
+  "clips": [
+    {
+      "src": "00",
+      "name": "Idle",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/00.GR2"
+    },
+    {
+      "src": "00_1",
+      "name": "Idle2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/00_1.gr2"
+    },
+    {
+      "src": "03",
+      "name": "Run",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/03.gr2"
+    },
+    {
+      "src": "20",
+      "name": "Attack1",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/20.gr2"
+    },
+    {
+      "src": "20_1",
+      "name": "Attack2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/20_1.GR2"
+    },
+    {
+      "src": "30",
+      "name": "Hit_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/30.GR2"
+    },
+    {
+      "src": "30_1",
+      "name": "Hit_Front2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/30_1.GR2"
+    },
+    {
+      "src": "31",
+      "name": "Death_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/31.GR2"
+    },
+    {
+      "src": "32",
+      "name": "Knockdown_Front",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/32.gr2"
+    },
+    {
+      "src": "33",
+      "name": "StandUp",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/33.GR2"
+    },
+    {
+      "src": "34",
+      "name": "Hit_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/34.gr2"
+    },
+    {
+      "src": "34_1",
+      "name": "Hit_Back2",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/34_1.GR2"
+    },
+    {
+      "src": "35",
+      "name": "Knockdown_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/35.GR2"
+    },
+    {
+      "src": "36",
+      "name": "StandUp_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/36.GR2"
+    },
+    {
+      "src": "37",
+      "name": "Death_Back",
+      "gr2": "/Users/hecmerod/Projects/Metin2ToUnity/monster/skeleton_soldier_scythe/37.GR2"
+    }
+  ],
+  "scale": 0.008,
+  "fps": 30,
+  "verify": false,
+  "keep_work": false,
+  "skip_meshes": [
+    "gfdf"
+  ]
+}
