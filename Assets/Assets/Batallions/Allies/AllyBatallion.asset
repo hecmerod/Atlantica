@@ -28,3 +28,6 @@ MonoBehaviour:
   - character: {fileID: 11400000, guid: 52177cf81a6e41678dffac1f166e667a, type: 2}
     row: 1
     column: 0
+  - character: {fileID: 11400000, guid: 4f6a8b2c1d0e47a39b5c6d7e8f9012ab, type: 2}
+    row: 1
+    column: 1

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf00505686b34e29b8c9a6cd44b89c8, type: 3}
+  m_Name: Witch
+  m_EditorClassIdentifier: Assembly-CSharp::Ally
+  id: witch
+  life: 12
+  speed: 8
+  level: 1
+  experience: 0
+  actions:
+  - rid: 7219755510302245801
+  - rid: 7219755510302245802
+  - rid: 7219755510302245803
+  references:
+    version: 2
+    RefIds:
+    - rid: 7219755510302245801
+      type: {class: SimpleAttack, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+        mode: 0
+        damage: 5
+    - rid: 7219755510302245802
+      type: {class: Heal, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
+        amount: 8
+    - rid: 7219755510302245803
+      type: {class: Move, ns: , asm: Assembly-CSharp}
+      data:
+        nameKey: 
