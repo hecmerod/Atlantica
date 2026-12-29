@@ -46,6 +46,28 @@ public static class StartIntentPresentation {
         }
 
         if (
+            intent.Action is Summon
+            && view != null
+            && view.HasSummonAnimation
+        ) {
+            float clipLength = view.PlaySummon();
+            if (clipLength > 0f) {
+                presentation.Duration = clipLength;
+                presentation.ClipPlayed = true;
+                presentation.ResolveDelay = Mathf.Min(
+                    clipLength * CharacterController.AttackImpactNormalizedTime,
+                    clipLength
+                );
+            } else {
+                presentation.Duration = interval;
+                presentation.ResolveDelay = interval;
+                presentation.ClipPlayed = false;
+            }
+
+            return presentation;
+        }
+
+        if (
             (intent.Action is Attack || intent.Action is Heal || intent.Action is Summon)
             && view != null
             && view.HasAttackAnimation

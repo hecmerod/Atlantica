@@ -22,6 +22,8 @@ MonoBehaviour:
   moveClip: {fileID: 2667949614841947897, guid: ab5e74dbc0424b4ea4a6f055ded57c5b, type: 3}
   deathClip: {fileID: 6586043444319273020, guid: ab5e74dbc0424b4ea4a6f055ded57c5b, type: 3}
   hitClip: {fileID: 9179320512041422903, guid: ab5e74dbc0424b4ea4a6f055ded57c5b, type: 3}
+  guardClip: {fileID: 0}
+  summonClip: {fileID: 2153631316928860107, guid: ab5e74dbc0424b4ea4a6f055ded57c5b, type: 3}
 --- !u!136 &-4844123864651616767
 CapsuleCollider:
   m_ObjectHideFlags: 0
