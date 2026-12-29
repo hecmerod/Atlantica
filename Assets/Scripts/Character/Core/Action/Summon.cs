@@ -7,7 +7,11 @@ public class Summon : Action {
     [SerializeField]
     SummonMonster monster;
 
+    [SerializeField]
+    int turns = 2;
+
     public SummonMonster Monster => monster;
+    public int Turns => turns;
 
     protected override string DefaultNameKey => "Summon";
 
@@ -44,6 +48,7 @@ public class Summon : Action {
             intent.Cell.Column,
             summoned
         );
+        summoned.ApplyAffliction(new Doom { Turns = turns, SkipNextTick = true });
         return true;
     }
 }

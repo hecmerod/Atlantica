@@ -13,19 +13,19 @@ public class PreBattleController : MonoBehaviour {
 
     public void Enter() {
         FightController.SetPhase(BattlePhase.PreBattle);
-        TickRoster(BattleSession.Allies?.Characters);
-        TickRoster(BattleSession.Enemies?.Characters);
+        TickRoster(BattleSession.Allies?.Characters, AfflictionTick.PreBattle);
+        TickRoster(BattleSession.Enemies?.Characters, AfflictionTick.PreBattle);
         BattleSession.RegisterDeathsFromOccupancy();
         fight.StartBattle();
     }
 
-    static void TickRoster(List<Character> characters) {
+    public static void TickRoster(List<Character> characters, AfflictionTick when) {
         if (characters == null) {
             return;
         }
 
         for (int i = 0; i < characters.Count; i++) {
-            characters[i]?.TickAfflictions();
+            characters[i]?.TickAfflictions(when);
         }
     }
 }

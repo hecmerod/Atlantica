@@ -12,6 +12,9 @@ public class PostBattleController : MonoBehaviour {
 
     public void Enter() {
         FightController.SetPhase(BattlePhase.PostBattle);
+        PreBattleController.TickRoster(BattleSession.Allies?.Characters, AfflictionTick.PostBattle);
+        PreBattleController.TickRoster(BattleSession.Enemies?.Characters, AfflictionTick.PostBattle);
+        BattleSession.RegisterDeathsFromOccupancy();
         if (
             BattleSession.Allies != null
             && BattleSession.Enemies != null

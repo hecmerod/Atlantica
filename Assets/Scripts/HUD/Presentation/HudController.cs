@@ -138,8 +138,8 @@ public class HudController : MonoBehaviour {
             return;
         }
 
-        Character source = selected is Ally && selected.IsAlive ? selected : character;
-        if (source is Ally) {
+        Character source = CanPlan(selected) ? selected : character;
+        if (CanPlan(source)) {
             ShowActions(source.Actions, source);
         } else {
             HideActions();
@@ -258,8 +258,7 @@ public class HudController : MonoBehaviour {
     void OnActionClick(Action action) {
         if (
             BattleSession.Phase != BattlePhase.Planification
-            || selected is not Ally
-            || !selected.IsAlive
+            || !CanPlan(selected)
             || action == null
             || selected.Actions == null
         ) {
@@ -305,6 +304,9 @@ public class HudController : MonoBehaviour {
             }
         }
     }
+
+    static bool CanPlan(Character character) =>
+        character != null && character.IsAlive && character.Side() == BattleSide.Ally;
 
     void HideActions() {
         for (int i = 0; i < buttons.Count; i++) {

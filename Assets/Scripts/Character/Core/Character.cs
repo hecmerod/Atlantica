@@ -26,29 +26,40 @@ public abstract class Character {
         }
     }
 
-    public void ApplyAffliction(AfflictionType type, int turns, int value) {
-        for (int i = 0; i < afflictions.Count; i++) {
-            if (afflictions[i].Type != type) {
-                continue;
-            }
-
-            afflictions[i].Turns = turns;
-            afflictions[i].Value = value;
+    public void ApplyAffliction(Affliction affliction) {
+        if (affliction == null) {
             return;
         }
 
-        afflictions.Add(new Affliction { Type = type, Turns = turns, Value = value });
-    }
-
-    public void TickAfflictions() {
-        for (int i = afflictions.Count - 1; i >= 0; i--) {
-            Affliction affliction = afflictions[i];
-            if (affliction.Type == AfflictionType.Burn && IsAlive) {
-                ReceiveDamage(affliction.Value);
+        for (int i = 0; i < afflictions.Count; i++) {
+            if (afflictions[i].GetType() != affliction.GetType()) {
+                continue;
             }
 
-            affliction.Turns--;
-            if (affliction.Turns <= 0) {
+            afflictions[i].Turns = affliction.Turns;
+            if (afflictions[i] is Burn existing && affliction is Burn incoming) {
+                existing.Value = incoming.Value;
+            }
+
+            return;
+        }
+
+        afflictions.Add(affliction);
+    }
+
+    public void TickAfflictions(AfflictionTick when) {
+        for (int i = afflictions.Count - 1; i >= 0; i--) {
+            if (afflictions[i].TicksOn != when) {
+                continue;
+            }
+
+            if (afflictions[i].SkipNextTick) {
+                afflictions[i].SkipNextTick = false;
+                continue;
+            }
+
+            afflictions[i].Tick(this);
+            if (afflictions[i].Turns <= 0) {
                 afflictions.RemoveAt(i);
             }
         }

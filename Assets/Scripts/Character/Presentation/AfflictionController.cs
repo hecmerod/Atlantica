@@ -6,17 +6,22 @@ public class AfflictionController : MonoBehaviour {
     const string TurnsName = "Turns";
     const float IconWorldHeight = 0.75f;
     const float HeightPadding = 0.15f;
-    const float TurnsWorldHeight = 0.28f;
-    const int TurnsFontSize = 32;
+    const float TurnsWorldHeight = 0.34f;
+    const float ShadowWorldOffset = 0.03f;
+    const int TurnsFontSize = 40;
 
     [SerializeField]
     Sprite burnSprite;
+
+    [SerializeField]
+    Sprite doomSprite;
 
     CharacterController characterView;
     Collider unitCollider;
     Transform icon;
     SpriteRenderer iconRenderer;
     TextMesh turnsMesh;
+    TextMesh turnsShadowMesh;
 
     void Awake() {
         characterView = GetComponentInParent<CharacterController>();
@@ -26,8 +31,8 @@ public class AfflictionController : MonoBehaviour {
 
     void LateUpdate() {
         Character character = characterView == null ? null : characterView.Character;
-        Affliction burn = character == null || !character.IsAlive ? null : FindBurn(character);
-        if (burn == null) {
+        Affliction remaining = character == null || !character.IsAlive ? null : FindRemaining(character);
+        if (remaining == null) {
             SetIconActive(false);
             return;
         }
@@ -37,8 +42,21 @@ public class AfflictionController : MonoBehaviour {
             return;
         }
 
+        Sprite sprite = SpriteFor(remaining);
+        if (sprite == null) {
+            SetIconActive(false);
+            return;
+        }
+
+        SetSprite(sprite);
         SetIconActive(true);
-        turnsMesh.text = burn.Turns.ToString();
+        string turns = remaining.Turns.ToString();
+        turnsMesh.text = turns;
+        if (turnsShadowMesh != null) {
+            turnsShadowMesh.text = turns;
+        }
+
+        LayoutTurnsLabel();
         Bounds bounds = unitCollider.bounds;
         icon.position = new Vector3(bounds.center.x, bounds.max.y + HeightPadding, bounds.center.z);
 
@@ -58,46 +76,89 @@ public class AfflictionController : MonoBehaviour {
         icon = child.transform;
         icon.SetParent(transform, false);
         iconRenderer = child.AddComponent<SpriteRenderer>();
-        iconRenderer.sprite = burnSprite;
         iconRenderer.shadowCastingMode = ShadowCastingMode.Off;
         iconRenderer.receiveShadows = false;
+        iconRenderer.sortingOrder = 10;
         ScaleIcon();
         CreateTurnsLabel();
         child.SetActive(false);
     }
 
     void CreateTurnsLabel() {
-        GameObject turnsObject = new GameObject(TurnsName);
-        Transform turnsTransform = turnsObject.transform;
-        turnsTransform.SetParent(icon, false);
-        turnsMesh = turnsObject.AddComponent<TextMesh>();
-        turnsMesh.anchor = TextAnchor.LowerRight;
-        turnsMesh.alignment = TextAlignment.Right;
-        turnsMesh.color = Color.white;
-        turnsMesh.fontSize = TurnsFontSize;
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        turnsShadowMesh = CreateTurnsText("TurnsShadow", font, new Color(0f, 0f, 0f, 0.9f), 9);
+        turnsMesh = CreateTurnsText(TurnsName, font, Color.white, 10);
+    }
+
+    TextMesh CreateTurnsText(string objectName, Font font, Color color, int sortingOrder) {
+        GameObject turnsObject = new GameObject(objectName);
+        turnsObject.transform.SetParent(icon, false);
+        TextMesh mesh = turnsObject.AddComponent<TextMesh>();
+        mesh.anchor = TextAnchor.LowerRight;
+        mesh.alignment = TextAlignment.Right;
+        mesh.color = color;
+        mesh.fontSize = TurnsFontSize;
+        mesh.fontStyle = FontStyle.Bold;
         if (font != null) {
-            turnsMesh.font = font;
+            mesh.font = font;
             MeshRenderer meshRenderer = turnsObject.GetComponent<MeshRenderer>();
             meshRenderer.sharedMaterial = font.material;
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
+            meshRenderer.sortingOrder = sortingOrder;
+        }
+
+        return mesh;
+    }
+
+    void LayoutTurnsLabel() {
+        if (turnsMesh == null || iconRenderer.sprite == null) {
+            return;
         }
 
         float parentScale = icon.localScale.x;
-        if (parentScale > 0f) {
-            turnsTransform.localScale = Vector3.one / parentScale;
+        if (parentScale <= 0f) {
+            return;
         }
 
-        turnsMesh.characterSize = TurnsFontSize > 0
-            ? TurnsWorldHeight / (TurnsFontSize * 0.1f)
-            : TurnsWorldHeight;
+        float characterSize = TurnsWorldHeight / (TurnsFontSize * 0.1f);
+        Vector3 labelScale = Vector3.one / parentScale;
+        Bounds spriteBounds = iconRenderer.sprite.bounds;
+        Vector3 corner = new Vector3(spriteBounds.max.x, spriteBounds.min.y, -0.01f);
+        Vector3 shadowOffset = new Vector3(
+            -ShadowWorldOffset / parentScale,
+            -ShadowWorldOffset / parentScale,
+            0.002f
+        );
 
-        if (iconRenderer.sprite != null) {
-            Bounds spriteBounds = iconRenderer.sprite.bounds;
-            turnsTransform.localPosition = new Vector3(spriteBounds.max.x, spriteBounds.min.y, -0.01f);
+        ApplyTurnsLayout(turnsMesh.transform, characterSize, labelScale, corner);
+        if (turnsShadowMesh != null) {
+            turnsShadowMesh.characterSize = characterSize;
+            ApplyTurnsLayout(turnsShadowMesh.transform, characterSize, labelScale, corner + shadowOffset);
         }
     }
+
+    static void ApplyTurnsLayout(Transform label, float characterSize, Vector3 labelScale, Vector3 localPosition) {
+        label.localScale = labelScale;
+        label.localPosition = localPosition;
+        TextMesh mesh = label.GetComponent<TextMesh>();
+        if (mesh != null) {
+            mesh.characterSize = characterSize;
+        }
+    }
+
+    void SetSprite(Sprite sprite) {
+        if (iconRenderer.sprite == sprite) {
+            return;
+        }
+
+        iconRenderer.sprite = sprite;
+        ScaleIcon();
+        LayoutTurnsLabel();
+    }
+
+    Sprite SpriteFor(Affliction affliction) =>
+        affliction is Doom ? doomSprite : burnSprite;
 
     void ScaleIcon() {
         if (iconRenderer.sprite == null) {
@@ -120,13 +181,6 @@ public class AfflictionController : MonoBehaviour {
         icon.gameObject.SetActive(active);
     }
 
-    static Affliction FindBurn(Character character) {
-        for (int i = 0; i < character.Afflictions.Count; i++) {
-            if (character.Afflictions[i].Type == AfflictionType.Burn) {
-                return character.Afflictions[i];
-            }
-        }
-
-        return null;
-    }
+    static Affliction FindRemaining(Character character) =>
+        character.Afflictions.Count > 0 ? character.Afflictions[0] : null;
 }

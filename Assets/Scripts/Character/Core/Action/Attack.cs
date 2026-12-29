@@ -49,13 +49,17 @@ public abstract class Attack : Action {
         return hit;
     }
 
-    protected Character ApplyAffliction(Character intended, AfflictionType type, int turns, int value) {
+    protected Character ApplyAffliction(Character intended, Affliction affliction) {
         if (intended == null) {
             return null;
         }
 
         Character hit = GuardHelper.Intercept(intended, BattleSession.Occupants(intended.Side()));
-        hit.ApplyAffliction(type, turns, value);
+        if (hit == null) {
+            return null;
+        }
+
+        hit.ApplyAffliction(affliction);
         return hit;
     }
 

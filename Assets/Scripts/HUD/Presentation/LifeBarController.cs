@@ -15,6 +15,9 @@ public class LifeBarController : MonoBehaviour {
     [SerializeField]
     Sprite burnSprite;
 
+    [SerializeField]
+    Sprite doomSprite;
+
     Image afflictionIcon;
     Text turns;
 
@@ -76,44 +79,47 @@ public class LifeBarController : MonoBehaviour {
         turnsRect.anchorMin = new Vector2(1f, 0f);
         turnsRect.anchorMax = new Vector2(1f, 0f);
         turnsRect.pivot = new Vector2(1f, 0f);
-        turnsRect.sizeDelta = new Vector2(18f, 16f);
+        turnsRect.sizeDelta = new Vector2(22f, 18f);
         turnsRect.anchoredPosition = Vector2.zero;
         turns = turnsObject.GetComponent<Text>();
         turns.alignment = TextAnchor.LowerRight;
         turns.color = Color.white;
-        turns.fontSize = 12;
+        turns.fontSize = 14;
+        turns.fontStyle = FontStyle.Bold;
         turns.horizontalOverflow = HorizontalWrapMode.Overflow;
         turns.verticalOverflow = VerticalWrapMode.Overflow;
         turns.raycastTarget = false;
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
         if (font != null) {
             turns.font = font;
         }
+
+        Outline outline = turnsObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
 
         iconObject.SetActive(false);
     }
 
     void RefreshBurn(Character character) {
         EnsureOverlay();
-        Affliction burn = character == null || !character.IsAlive ? null : FindBurn(character);
-        if (burn == null) {
+        Affliction remaining = character == null || !character.IsAlive ? null : FindRemaining(character);
+        if (remaining == null) {
             afflictionIcon.gameObject.SetActive(false);
             return;
         }
 
-        afflictionIcon.sprite = burnSprite;
-        afflictionIcon.gameObject.SetActive(true);
-        turns.text = burn.Turns.ToString();
-    }
-
-    static Affliction FindBurn(Character character) {
-        for (int i = 0; i < character.Afflictions.Count; i++) {
-            if (character.Afflictions[i].Type == AfflictionType.Burn) {
-                return character.Afflictions[i];
-            }
+        Sprite sprite = remaining is Doom ? doomSprite : burnSprite;
+        if (sprite == null) {
+            afflictionIcon.gameObject.SetActive(false);
+            return;
         }
 
-        return null;
+        afflictionIcon.sprite = sprite;
+        afflictionIcon.gameObject.SetActive(true);
+        turns.text = remaining.Turns.ToString();
     }
+
+    static Affliction FindRemaining(Character character) =>
+        character.Afflictions.Count > 0 ? character.Afflictions[0] : null;
 }

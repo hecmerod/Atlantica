@@ -4959,6 +4959,7 @@ MonoBehaviour:
   fill: {fileID: 1553538815}
   label: {fileID: 1553538807}
   burnSprite: {fileID: 21300000, guid: e1a7c4b89f2d4a6c9b3e5d8f0a1c2e4b, type: 3}
+  doomSprite: {fileID: 21300000, guid: a378f00c3a7244b86b56f9f0b91d6ad1, type: 3}
 --- !u!222 &1553538808
 CanvasRenderer:
   m_ObjectHideFlags: 0

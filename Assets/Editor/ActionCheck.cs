@@ -22,6 +22,7 @@ public static class ActionCheck {
             CheckHeal();
             CheckGuard();
             CheckSummon();
+            CheckDoom();
             CheckSortOrder();
             CheckCharacterAssets();
             Debug.Log("Atlantica/Check Actions finished.");
@@ -366,20 +367,20 @@ public static class ActionCheck {
         FailIf(!hit || target.Life.Current != 10, "BurnAttack should not deal damage on hit.");
         FailIf(
             target.Afflictions.Count != 1
-            || target.Afflictions[0].Type != AfflictionType.Burn
-            || target.Afflictions[0].Turns != 2
-            || target.Afflictions[0].Value != 4,
+            || target.Afflictions[0] is not Burn hitBurn
+            || hitBurn.Turns != 2
+            || hitBurn.Value != 4,
             "BurnAttack should apply Burn with Turns 2 and Value 4."
         );
 
-        target.TickAfflictions();
+        target.TickAfflictions(AfflictionTick.PreBattle);
         FailIf(target.Life.Current != 6, "First Burn tick should deal Value damage.");
         FailIf(
             target.Afflictions.Count != 1 || target.Afflictions[0].Turns != 1,
             "First Burn tick should leave Turns 1."
         );
 
-        target.TickAfflictions();
+        target.TickAfflictions(AfflictionTick.PreBattle);
         FailIf(target.Life.Current != 2, "Second Burn tick should deal Value damage.");
         FailIf(target.Afflictions.Count != 0, "Burn should expire after its last tick.");
 
@@ -390,17 +391,17 @@ public static class ActionCheck {
         FailIf(refresh.Life.Current != 10, "Refreshing Burn should not deal damage.");
         FailIf(
             refresh.Afflictions.Count != 1
-            || refresh.Afflictions[0].Type != AfflictionType.Burn
-            || refresh.Afflictions[0].Turns != 5
-            || refresh.Afflictions[0].Value != 7,
+            || refresh.Afflictions[0] is not Burn refreshedBurn
+            || refreshedBurn.Turns != 5
+            || refreshedBurn.Value != 7,
             "Same-type Burn should refresh Turns and Value."
         );
 
         Enemy kill = MakeEnemy("kill");
         kill.Life.Current = 3;
-        kill.ApplyAffliction(AfflictionType.Burn, 1, 5);
+        kill.ApplyAffliction(new Burn { Turns = 1, Value = 5 });
         BattleSession.EnemyOccupants.Place(0, 0, kill);
-        kill.TickAfflictions();
+        kill.TickAfflictions(AfflictionTick.PreBattle);
         FailIf(kill.IsAlive, "Burn tick should kill when Value exceeds remaining life.");
         BattleSession.RegisterDeathsFromOccupancy();
     }
@@ -690,7 +691,7 @@ public static class ActionCheck {
         FailIf(!burned || tank.Life.Current != 10, "BurnAttack should apply no execute damage.");
         FailIf(
             tank.Afflictions.Count != 1
-            || tank.Afflictions[0].Type != AfflictionType.Burn
+            || tank.Afflictions[0] is not Burn
             || archer.Afflictions.Count != 0,
             "BurnAttack should apply Burn on the guardian only."
         );
@@ -701,7 +702,7 @@ public static class ActionCheck {
         FailIf(!burnedEmpty || tank.Life.Current != 10, "BurnAttack on empty (1,0) behind a guarding tank should apply no execute damage.");
         FailIf(
             tank.Afflictions.Count != 1
-            || tank.Afflictions[0].Type != AfflictionType.Burn
+            || tank.Afflictions[0] is not Burn
             || archer.Afflictions.Count != 0,
             "BurnAttack on empty (1,0) behind a guarding tank should apply Burn to the tank only."
         );
@@ -830,6 +831,81 @@ public static class ActionCheck {
         }
     }
 
+    static void CheckDoom() {
+        CharacterSO skeletonSoldier = AssetDatabase.LoadAssetAtPath<CharacterSO>(
+            "Assets/Assets/Enemies/Metin2/skeletonSoldier/SkeletonSoldier.asset"
+        );
+        FailIf(skeletonSoldier == null, "Doom needs SkeletonSoldier.asset.");
+        BatallionSO allies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
+            "Assets/Assets/Batallions/Allies/AllyBatallion.asset"
+        );
+        BatallionSO enemies = AssetDatabase.LoadAssetAtPath<BatallionSO>(
+            "Assets/Assets/Batallions/Enemies/EnemyBatallion.asset"
+        );
+        FailIf(allies == null || enemies == null, "Doom needs battalion assets.");
+        BattleSession.Set(allies, enemies);
+
+        Ally actor = MakeAlly("witch");
+        Summon summon = MakeSummon(SummonMonster.SkeletonSoldier);
+        FailIf(summon.Turns != 3, "Summon Turns should default to 3.");
+        BattleSession.AllyOccupants = Grid3();
+        BattleSession.EnemyOccupants = Grid3();
+        BattleSession.AllyOccupants.Place(0, 0, actor);
+
+        Intent planned = summon.Plan(actor, new GridCell(2, 2));
+        bool summoned = summon.Execute(planned);
+        Character occupant = OccupiedByHelper.Get(
+            BattleSession.AllyOccupants.All,
+            2,
+            2
+        );
+        FailIf(
+            !summoned
+            || occupant is not Summoned
+            || occupant.Afflictions.Count != 1
+            || occupant.Afflictions[0] is not Doom spawnDoom
+            || spawnDoom.Turns != 3
+            || occupant.Life.Current != occupant.Life.MaxValue,
+            "Summon Execute should Place a Summoned with Doom Turns 3 and not tick that frame."
+        );
+
+        int life = occupant.Life.Current;
+        occupant.TickAfflictions(AfflictionTick.PostBattle);
+        FailIf(
+            !occupant.IsAlive
+            || occupant.Life.Current != life
+            || occupant.Afflictions.Count != 1
+            || occupant.Afflictions[0] is not Doom { Turns: 3 },
+            "First PostBattle after summon should skip Doom tick."
+        );
+
+        occupant.TickAfflictions(AfflictionTick.PostBattle);
+        occupant.TickAfflictions(AfflictionTick.PostBattle);
+        FailIf(
+            !occupant.IsAlive
+            || occupant.Life.Current != life
+            || occupant.Afflictions.Count != 1
+            || occupant.Afflictions[0] is not Doom midDoom
+            || midDoom.Turns != 1,
+            "Doom PostBattle ticks 2 and 3 should leave the summoned unit alive with unchanged life."
+        );
+
+        occupant.TickAfflictions(AfflictionTick.PostBattle);
+        FailIf(occupant.IsAlive || occupant.Afflictions.Count != 0, "Doom tick 3 should kill.");
+        BattleSession.RegisterDeathsFromOccupancy();
+
+        Enemy refresh = MakeEnemy("refreshDoom");
+        refresh.ApplyAffliction(new Doom { Turns = 2 });
+        refresh.ApplyAffliction(new Doom { Turns = 7 });
+        FailIf(
+            refresh.Afflictions.Count != 1
+            || refresh.Afflictions[0] is not Doom refreshedDoom
+            || refreshedDoom.Turns != 7
+            || refresh.Life.Current != 10,
+            "Same-type Doom should refresh Turns."
+        );
+    }
+
     static void CheckSortOrder() {
         Ally first = MakeAlly("first", 5);
         Enemy enemy = MakeEnemy("enemy", 5);
@@ -907,9 +983,9 @@ public static class ActionCheck {
         return heal;
     }
 
-    static Summon MakeSummon(SummonMonster monster) {
+    static Summon MakeSummon(SummonMonster monster, int turns = 3) {
         Summon summon = new Summon();
-        JsonUtility.FromJsonOverwrite($"{{\"monster\":{(int)monster}}}", summon);
+        JsonUtility.FromJsonOverwrite($"{{\"monster\":{(int)monster},\"turns\":{turns}}}", summon);
         return summon;
     }
 
